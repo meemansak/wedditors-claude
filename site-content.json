@@ -36,7 +36,43 @@
       "quote": "I had a great experience with Wedditors. I sent over the files and they executed the edit perfect. I would recommend them to anyone that needs editing services."
     }
   ],
-  "videoTestimonials": [],
+  "videoTestimonials": [
+    {
+      "poster": "/assets/testimonials/joey.jpg",
+      "caption": "Joey",
+      "aspect": "9 / 16",
+      "file": "/assets/testimonials/joey.mp4",
+      "name": "Joey"
+    },
+    {
+      "poster": "/assets/testimonials/justin-lovelife.jpg",
+      "caption": "Justin · Lovelife",
+      "aspect": "16 / 9",
+      "file": "/assets/testimonials/justin-lovelife.mp4",
+      "name": "Justin · Lovelife"
+    },
+    {
+      "poster": "/assets/testimonials/mariah-galaxy.jpg",
+      "caption": "Mariah · Galaxy",
+      "aspect": "16 / 9",
+      "file": "/assets/testimonials/mariah-galaxy.mp4",
+      "name": "Mariah · Galaxy"
+    },
+    {
+      "poster": "/assets/testimonials/tina-llc.jpg",
+      "caption": "Tina · LLC",
+      "aspect": "16 / 9",
+      "file": "/assets/testimonials/tina-llc.mp4",
+      "name": "Tina · LLC"
+    },
+    {
+      "poster": "/assets/testimonials/urray.jpg",
+      "caption": "Urray",
+      "aspect": "16 / 9",
+      "file": "/assets/testimonials/urray.mp4",
+      "name": "Urray"
+    }
+  ],
   "reels": [],
   "clients": [],
   "filmMedia": {},
