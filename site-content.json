@@ -38,38 +38,38 @@
   ],
   "videoTestimonials": [
     {
-      "poster": "/assets/testimonials/joey.jpg",
+      "poster": "/assets/testimonials/joey-vertical.jpg",
       "caption": "Joey",
       "aspect": "9 / 16",
-      "file": "/assets/testimonials/joey.mp4",
+      "file": "/assets/testimonials/joey-vertical.mp4",
       "name": "Joey"
     },
     {
-      "poster": "/assets/testimonials/justin-lovelife.jpg",
+      "poster": "/assets/testimonials/justin-lovelife-vertical.jpg",
       "caption": "Justin · Lovelife",
-      "aspect": "16 / 9",
-      "file": "/assets/testimonials/justin-lovelife.mp4",
+      "aspect": "9 / 16",
+      "file": "/assets/testimonials/justin-lovelife-vertical.mp4",
       "name": "Justin · Lovelife"
     },
     {
-      "poster": "/assets/testimonials/mariah-galaxy.jpg",
+      "poster": "/assets/testimonials/mariah-galaxy-vertical.jpg",
       "caption": "Mariah · Galaxy",
-      "aspect": "16 / 9",
-      "file": "/assets/testimonials/mariah-galaxy.mp4",
+      "aspect": "9 / 16",
+      "file": "/assets/testimonials/mariah-galaxy-vertical.mp4",
       "name": "Mariah · Galaxy"
     },
     {
-      "poster": "/assets/testimonials/tina-llc.jpg",
+      "poster": "/assets/testimonials/tina-llc-vertical.jpg",
       "caption": "Tina · LLC",
-      "aspect": "16 / 9",
-      "file": "/assets/testimonials/tina-llc.mp4",
+      "aspect": "9 / 16",
+      "file": "/assets/testimonials/tina-llc-vertical.mp4",
       "name": "Tina · LLC"
     },
     {
-      "poster": "/assets/testimonials/urray.jpg",
+      "poster": "/assets/testimonials/urray-vertical.jpg",
       "caption": "Urray",
-      "aspect": "16 / 9",
-      "file": "/assets/testimonials/urray.mp4",
+      "aspect": "9 / 16",
+      "file": "/assets/testimonials/urray-vertical.mp4",
       "name": "Urray"
     }
   ],
