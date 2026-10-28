@@ -7,3 +7,4 @@ source/before-*/
 !.env.example
 node_modules/
 *.log
+.pages/
