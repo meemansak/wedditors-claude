@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-10-28T17:15:51.192Z",
+  "routes": [
+    {
+      "route": "/",
+      "status": 200
+    },
+    {
+      "route": "/portfolio/",
+      "status": 200
+    },
+    {
+      "route": "/contact/",
+      "status": 200
+    },
+    {
+      "route": "/missing-page",
+      "status": 404
+    }
+  ],
+  "missingLocalAssets": [],
+  "filmCounts": {
+    "Highlights": 20,
+    "Short Films": 5,
+    "Documentary Films": 6,
+    "Teasers": 4
+  },
+  "rangeRequest": {
+    "status": 206,
+    "bytes": 1024
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "filmsEdited": 2300,
+  "markets": [
+    "USA",
+    "UK",
+    "Canada",
+    "Europe",
+    "New Zealand",
+    "Australia"
+  ],
+  "founders": [
+    {
+      "name": "Meemansak Bharti",
+      "role": "Director of Operations and Post Production",
+      "imageAlt": "Meemansak 2.jpg",
+      "bio": "Co-founder. Leading operations and post production, with care for every project and every frame."
+    },
+    {
+      "name": "Swapnil",
+      "role": "Business Development & Creative Strategy",
+      "imageAlt": "Swapnil Co-Founder Wedditors",
+      "bio": "Co-founder. Building filmmaker partnerships and shaping the creative direction behind the work."
+    }
+  ],
+  "testimonials": [
+    {
+      "name": "Tony",
+      "quote": "Wedditors editing firm has consistently met and exceeded our expectations."
+    },
+    {
+      "name": "Aakash",
+      "quote": "They really strive to understand your preferences & style, listen to and encourage feedback, and are obviously focused on making great work."
+    },
+    {
+      "name": "Michael",
+      "quote": "I had a great experience with Wedditors. I sent over the files and they executed the edit perfect. I would recommend them to anyone that needs editing services."
+    }
+  ],
+  "videoTestimonials": [],
+  "reels": [],
+  "clients": [],
+  "filmMedia": {},
+  "instagramFeed": {
+    "username": "wedditors",
+    "mode": "latest",
+    "limit": 5,
+    "mediaFilter": "all",
+    "refreshMinutes": 30,
+    "connectionStatus": "pending"
+  }
+}

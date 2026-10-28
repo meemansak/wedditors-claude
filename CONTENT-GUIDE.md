@@ -1,0 +1,66 @@
+# Updating Wedditors content
+
+Edit `site-content.json` in the project root, then run this from `D:\Wedditors Website`:
+
+```powershell
+node tools/build-local.mjs .
+```
+
+The output is regenerated in `dist/`. Existing downloaded imagery stays in `dist/assets/`. Place new media there before using its path in the content file. Edits made directly to generated HTML are overwritten on the next build.
+
+## Current content
+
+The achievement is 2,300+ wedding films, as supplied by the owner. The markets are USA, UK, Canada, Europe, New Zealand and Australia. These are presented as markets rather than an invented country count.
+
+Meemansak Bharti appears on the left, then Swapnil on the right. Both are labelled Co-founder and use equal portrait dimensions. Meemansak’s title is Director of Operations and Post Production.
+
+Three genuine excerpts are included from the original public Wix testimonials. The recovered original entries are retained in `source/recovered-reviews.json`.
+
+## Add a client logo
+
+Add an entry to `clients`. The original logos stay; extra entries append to the same moving row. An entry with the same image path updates its label.
+
+```json
+{"name":"Client studio name","image":"/assets/client-studio.png"}
+```
+
+## Add a vertical video testimonial
+
+Add to `videoTestimonials`:
+
+```json
+{"name":"Client name","caption":"Client studio","file":"/assets/client-testimonial.mp4","poster":"/assets/client-poster.jpg"}
+```
+
+Portrait 9:16 video is the intended format. Videos use native controls and do not preload the entire file. You can instead supply a YouTube ID:
+
+```json
+{"caption":"Client studio","youtubeId":"YOUR_11_CHAR_ID"}
+```
+
+Until real media is added, the section honestly displays coming-soon panels, with no fake playback button.
+
+## Add an Instagram reel or another vertical film
+
+Add a public reel URL to `reels`:
+
+```json
+{"caption":"Film title","instagramUrl":"https://www.instagram.com/reel/YOUR_REEL_ID/"}
+```
+
+Alternatively use the same `file`, `poster`, or `youtubeId` fields as video testimonials. Instagram playback depends on the post allowing embeds; test each supplied URL before launch. No real reel URL has been supplied yet, so current live embeds cannot be verified.
+
+## Update reviews or founders
+
+`testimonials` contains `name` and `quote`. `founders` contains `name`, `role`, `imageAlt` and `bio`. The order in `founders` is the displayed left-to-right order. `imageAlt` maps to the archived asset names. To use a new portrait, add an `image` field such as `/assets/meemansak-portrait.jpg`; it takes priority over `imageAlt`.
+
+## Preview and deployment
+
+Start the local preview with `node server.mjs dist 4174`. The page remains a local design draft; private Wix data, automatic enquiry delivery and deployment are still separate production tasks.
+
+
+## Self-hosted portfolio films
+Add filmMedia to site-content.json, keyed by existing film ID from dist/films.json. Example: "filmMedia": {"7y0stmMmj7w":{"file":"/assets/videos/emily-daniel.mp4","poster":"/assets/poster.jpg"}}. Copy your licensed MP4 to that path in dist; rebuild. Configured films use the native player with no YouTube link. Other films retain existing YouTube playback until replaced. Browser-playable media URLs can still be discovered; this is not download protection. Testimonials remain an editable array; append entries freely. Instagram reels require individual public post/reel URLs in reels; a profile URL cannot supply a curated films-only feed.
+
+Instagram feed requirement: show latest 5 posts, newest first, all post types, automatic refresh target 30 minutes. instagramFeed settings are recorded in site-content.json. Live fetching is pending an authorized Instagram account connection and server integration; this configuration alone does not activate a feed.
+

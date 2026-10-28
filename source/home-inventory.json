@@ -1,0 +1,1253 @@
+{
+  "fonts": [
+    "@font-face {\nfont-display: swap;\nfont-family: wf_181d84111b824936ab91a6e1f;\nsrc: url(\"https://static.wixstatic.com/ufonts/607006_181d84111b824936ab91a6e1fc3c37e4/woff2/file.woff2\") format(\"woff2\"),\nurl(\"https://static.wixstatic.com/ufonts/607006_181d84111b824936ab91a6e1fc3c37e4/woff/file.woff\") format(\"woff\"),\nurl(\"https://static.wixstatic.com/ufonts/607006_181d84111b824936ab91a6e1fc3c37e4/ttf/file.ttf\") format(\"ttf\");\n}",
+    "@font-face {\nfont-display: swap;\nfont-family: wf_5769dfb7aa9a4878a387df45b;\nsrc: url(\"https://static.wixstatic.com/ufonts/78bdae_5769dfb7aa9a4878a387df45b515a469/woff2/file.woff2\") format(\"woff2\"),\nurl(\"https://static.wixstatic.com/ufonts/78bdae_5769dfb7aa9a4878a387df45b515a469/woff/file.woff\") format(\"woff\"),\nurl(\"https://static.wixstatic.com/ufonts/78bdae_5769dfb7aa9a4878a387df45b515a469/ttf/file.ttf\") format(\"ttf\");\n}",
+    "@font-face {font-family: 'helvetica-w01-roman'; font-style: normal; font-weight: 400; src: url('//static.parastorage.com/fonts/v2/2af1bf48-e783-4da8-9fa0-599dde29f2d5/v1/helvetica-lt-w10-roman.woff2') format('woff2'); unicode-range: U+0000, U+000D, U+0020-007E, U+00A0, U+00A4, U+00A6-00A7, U+00A9, U+00AB-00AE, U+00B0-00B1, U+00B5-00B7, U+00BB, U+0401-040C, U+040E-044F, U+0451-045C, U+045E-045F, U+0490-0491, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2116, U+2122;font-display: swap;\n}",
+    "@font-face {font-family: 'helvetica-w01-roman'; font-style: normal; font-weight: 400; src: url('//static.parastorage.com/fonts/v2/2af1bf48-e783-4da8-9fa0-599dde29f2d5/v1/helvetica-w02-roman.woff2') format('woff2'); unicode-range: U+000D, U+0020-007E, U+00A0-012B, U+012E-0137, U+0139-0149, U+014C-017E, U+0192, U+0218-021B, U+0237, U+02C6-02C7, U+02C9, U+02D8-02DD, U+0394, U+03A9, U+03BC, U+03C0, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2113, U+2122, U+2126, U+212E, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+E301-E304, U+E306-E30D, U+FB01-FB02;font-display: swap;\n}",
+    "@font-face {font-family: 'helvetica-w01-roman'; font-style: normal; font-weight: 400; src: url('//static.parastorage.com/fonts/v2/2af1bf48-e783-4da8-9fa0-599dde29f2d5/v1/helvetica-w01-roman.woff2') format('woff2'); unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-012B, U+012E-0137, U+0139-0149, U+014C-017E, U+0192, U+0218-021B, U+0237, U+02C6-02C7, U+02C9, U+02D8-02DD, U+0394, U+03A9, U+03BC, U+03C0, U+0401-040C, U+040E-044F, U+0451-045C, U+045E-045F, U+0462-0463, U+0472-0475, U+0490-0491, U+04D9, U+1E9E, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+20B9-20BA, U+20BC-20BD, U+2113, U+2116, U+2122, U+2126, U+212E, U+2202, U+2206, U+220F, U+2211-2212, U+2215, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+E300-E30D, U+F6C5, U+F6C9-F6D8, U+F8FF, U+FB01-FB02;font-display: swap;\n}"
+  ],
+  "images": [
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_74c8b286f1b74b01b16d0a0ef91a9b30f002.jpg/v1/fill/w_1265,h_720,al_c,q_85,usm_0.33_1.00_0.00,enc_avif,quality_auto/142b26_74c8b286f1b74b01b16d0a0ef91a9b30f002.jpg"
+    },
+    {
+      "alt": "4.png",
+      "src": "https://static.wixstatic.com/media/142b26_897985b6f68e466e8509e43710eb0287~mv2.png/v1/crop/x_595,y_489,w_845,h_845/fill/w_93,h_93,fp_0.50_0.50,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/4.png"
+    },
+    {
+      "alt": "bride-2566244.jpg",
+      "src": "https://static.wixstatic.com/media/142b26_860ba5a46ab443ac89a93d2886c4941a~mv2.jpg/v1/fill/w_147,h_98,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/bride-2566244.jpg"
+    },
+    {
+      "alt": "Image by Ben Atkins",
+      "src": "https://static.wixstatic.com/media/nsplsh_17cab1d7501944a4a968c73c474c2f67~mv2.jpg/v1/fill/w_147,h_110,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/Image%20by%20Ben%20Atkins.jpg"
+    },
+    {
+      "alt": "bride-4239982.jpg",
+      "src": "https://static.wixstatic.com/media/142b26_d4b3555f96404ede9ced4c98696c25c1~mv2.jpg/v1/fill/w_147,h_221,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/bride-4239982.jpg"
+    },
+    {
+      "alt": "Post Production",
+      "src": "https://static.wixstatic.com/media/d6444cd3737247e88beb3126b818f371.jpg/v1/fill/w_147,h_108,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/Post%20Production.jpg"
+    },
+    {
+      "alt": "love-6600903.jpg",
+      "src": "https://static.wixstatic.com/media/142b26_d9eb3df3f9f74a609422b6941f659902~mv2.jpg/v1/fill/w_147,h_221,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/love-6600903.jpg"
+    },
+    {
+      "alt": "bride-6825609.jpg",
+      "src": "https://static.wixstatic.com/media/142b26_662ecc1ed9144accbee498557eb32930~mv2.jpg/v1/fill/w_147,h_98,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/bride-6825609.jpg"
+    },
+    {
+      "alt": "Image by Sebastian Romero",
+      "src": "https://static.wixstatic.com/media/nsplsh_fdb25bb0f8f74ef0a256edc38f889276~mv2.jpg/v1/fill/w_147,h_98,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/Image%20by%20Sebastian%20Romero.jpg"
+    },
+    {
+      "alt": "Wedding ceremony under canopy",
+      "src": "https://static.wixstatic.com/media/11062b_bfb36fc2d69048db8ec2321ca40b9f26~mv2.jpg/v1/fill/w_147,h_96,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/Wedding%20ceremony%20under%20canopy.jpg"
+    },
+    {
+      "alt": "wired-outline-948-stock-share-hover-pinch (4).webp",
+      "src": "https://static.wixstatic.com/media/142b26_72255c1470d94cbda0ccd9bd2bb88bb4~mv2.webp/v1/fill/w_100,h_100,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto,pstr/wired-outline-948-stock-share-hover-pinch%20(4).webp"
+    },
+    {
+      "alt": "wired-outline-453-savings-pig-hover-pinch (5).webp",
+      "src": "https://static.wixstatic.com/media/142b26_4d5ef9ce938445d69cae9946bd615352~mv2.webp/v1/fill/w_100,h_100,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto,pstr/wired-outline-453-savings-pig-hover-pinch%20(5).webp"
+    },
+    {
+      "alt": "wired-outline-45-clock-time-hover-pinch (3).webp",
+      "src": "https://static.wixstatic.com/media/142b26_4d98e2167e45467cb56b8a64045ef2a0~mv2.webp/v1/fill/w_100,h_100,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto,pstr/wired-outline-45-clock-time-hover-pinch%20(3).webp"
+    },
+    {
+      "alt": "wired-outline-1037-vlog-camera-hover-pinch.webp",
+      "src": "https://static.wixstatic.com/media/142b26_8133d8c7e93e450984cbe02cbc65438c~mv2.webp/v1/fill/w_100,h_100,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto,pstr/wired-outline-1037-vlog-camera-hover-pinch.webp"
+    },
+    {
+      "alt": "wired-outline-35-edit-hover-circle (7).webp",
+      "src": "https://static.wixstatic.com/media/142b26_d7469fb61ee84443b70e8d685a5456dd~mv2.webp/v1/fill/w_100,h_100,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto,pstr/wired-outline-35-edit-hover-circle%20(7).webp"
+    },
+    {
+      "alt": "wired-outline-966-privacy-policy-hover-swipe (2).webp",
+      "src": "https://static.wixstatic.com/media/142b26_b5cfee3adc6a48329a0cb352c004b45f~mv2.webp/v1/fill/w_100,h_100,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto,pstr/wired-outline-966-privacy-policy-hover-swipe%20(2).webp"
+    },
+    {
+      "alt": "4.png",
+      "src": "https://static.wixstatic.com/media/142b26_9f3fb9353a7447649d56d61103d06e45~mv2.png/v1/fill/w_49,h_87,al_c,q_85,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/4.png"
+    },
+    {
+      "alt": "13.png",
+      "src": "https://static.wixstatic.com/media/142b26_89d80a4633ba4114b919229470077dc7~mv2.png/v1/fill/w_49,h_87,al_c,q_85,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/13.png"
+    },
+    {
+      "alt": "7.png",
+      "src": "https://static.wixstatic.com/media/142b26_0425c414bb0546cc9ece9d69bcf54935~mv2.png/v1/fill/w_49,h_87,al_c,q_85,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/7.png"
+    },
+    {
+      "alt": "5.png",
+      "src": "https://static.wixstatic.com/media/142b26_abc4809fb3314cf29d4098ff70f8e6ae~mv2.png/v1/fill/w_49,h_87,al_c,q_85,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/5.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_dbed9409f6424d1d8dae64751e7f4951~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_dbed9409f6424d1d8dae64751e7f4951~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_7372d9a8f4e84468b6a3a533f5fff579~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_7372d9a8f4e84468b6a3a533f5fff579~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_ee53c8d7d18140de918a3bdbf91879e8~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_ee53c8d7d18140de918a3bdbf91879e8~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_e0670d3dbd9e4041b1f926c40c310062~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_e0670d3dbd9e4041b1f926c40c310062~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_1ea91dc48f724185af5e5ba6f99113f8~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_1ea91dc48f724185af5e5ba6f99113f8~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_aee7c01e468041c09146a12ada2c4d34~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_aee7c01e468041c09146a12ada2c4d34~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_c527f14767774296b87389a332e3934b~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_c527f14767774296b87389a332e3934b~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_3c505bbd542a446fbb5d94e824b98b78~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_3c505bbd542a446fbb5d94e824b98b78~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_b4c5f7d5448345349f2b34ed4791786e~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_b4c5f7d5448345349f2b34ed4791786e~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_0c41880f6d8647a999ac87c3874c4d6d~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_0c41880f6d8647a999ac87c3874c4d6d~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_a9a5d525813b493f9a2cf832ce029b4f~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_a9a5d525813b493f9a2cf832ce029b4f~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_da120f564cb94523b019af722999c267~mv2.png/v1/fit/w_500,h_493,q_90,enc_avif,quality_auto/142b26_da120f564cb94523b019af722999c267~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_dbed9409f6424d1d8dae64751e7f4951~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_dbed9409f6424d1d8dae64751e7f4951~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_7372d9a8f4e84468b6a3a533f5fff579~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_7372d9a8f4e84468b6a3a533f5fff579~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_ee53c8d7d18140de918a3bdbf91879e8~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_ee53c8d7d18140de918a3bdbf91879e8~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_e0670d3dbd9e4041b1f926c40c310062~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_e0670d3dbd9e4041b1f926c40c310062~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_1ea91dc48f724185af5e5ba6f99113f8~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_1ea91dc48f724185af5e5ba6f99113f8~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_aee7c01e468041c09146a12ada2c4d34~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_aee7c01e468041c09146a12ada2c4d34~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_c527f14767774296b87389a332e3934b~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_c527f14767774296b87389a332e3934b~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_3c505bbd542a446fbb5d94e824b98b78~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_3c505bbd542a446fbb5d94e824b98b78~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_b4c5f7d5448345349f2b34ed4791786e~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_b4c5f7d5448345349f2b34ed4791786e~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_0c41880f6d8647a999ac87c3874c4d6d~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_0c41880f6d8647a999ac87c3874c4d6d~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_a9a5d525813b493f9a2cf832ce029b4f~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_a9a5d525813b493f9a2cf832ce029b4f~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_da120f564cb94523b019af722999c267~mv2.png/v1/fit/w_500,h_493,q_90,enc_avif,quality_auto/142b26_da120f564cb94523b019af722999c267~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_dbed9409f6424d1d8dae64751e7f4951~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_dbed9409f6424d1d8dae64751e7f4951~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_7372d9a8f4e84468b6a3a533f5fff579~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_7372d9a8f4e84468b6a3a533f5fff579~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_ee53c8d7d18140de918a3bdbf91879e8~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_ee53c8d7d18140de918a3bdbf91879e8~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_e0670d3dbd9e4041b1f926c40c310062~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_e0670d3dbd9e4041b1f926c40c310062~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_1ea91dc48f724185af5e5ba6f99113f8~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_1ea91dc48f724185af5e5ba6f99113f8~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_aee7c01e468041c09146a12ada2c4d34~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_aee7c01e468041c09146a12ada2c4d34~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_c527f14767774296b87389a332e3934b~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_c527f14767774296b87389a332e3934b~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_3c505bbd542a446fbb5d94e824b98b78~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_3c505bbd542a446fbb5d94e824b98b78~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_b4c5f7d5448345349f2b34ed4791786e~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_b4c5f7d5448345349f2b34ed4791786e~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_0c41880f6d8647a999ac87c3874c4d6d~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_0c41880f6d8647a999ac87c3874c4d6d~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_a9a5d525813b493f9a2cf832ce029b4f~mv2.png/v1/fit/w_493,h_493,q_90,enc_avif,quality_auto/142b26_a9a5d525813b493f9a2cf832ce029b4f~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_da120f564cb94523b019af722999c267~mv2.png/v1/fit/w_500,h_493,q_90,enc_avif,quality_auto/142b26_da120f564cb94523b019af722999c267~mv2.png"
+    },
+    {
+      "alt": "Swapnil Co-Founder Wedditors",
+      "src": "https://static.wixstatic.com/media/142b26_4dcb666b2bf8453a8c94968091cff63f~mv2.jpeg/v1/fill/w_147,h_184,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/Swapnil.jpeg"
+    },
+    {
+      "alt": "Meemansak 2.jpg",
+      "src": "https://static.wixstatic.com/media/63e8a7_bb14b13ebcd54dcaa015ca2909eb9c84~mv2.jpg/v1/crop/x_105,y_21,w_1582,h_1871/fill/w_147,h_174,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/Meemansak%202.jpg"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_3cf734bd51a44f94a4a31a5d065e8e4e~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_3cf734bd51a44f94a4a31a5d065e8e4e~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_1121006c189448639d4b902e770cc0a7~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_1121006c189448639d4b902e770cc0a7~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_3e590cb456bf4f38912fb3af7784a3f7~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_3e590cb456bf4f38912fb3af7784a3f7~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_e81cb830cdfa44b88364e378d05ca9f0~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_e81cb830cdfa44b88364e378d05ca9f0~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_4f9fb60e2fa343b694c1a9b0970adbb1~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_4f9fb60e2fa343b694c1a9b0970adbb1~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_08ca9794136f472aabc9ee98eddfbc93~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_08ca9794136f472aabc9ee98eddfbc93~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_d50a2897ae1044b3a4ba4d2555d51209~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_d50a2897ae1044b3a4ba4d2555d51209~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_44fceab70a614ba3b075837778e44e24~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_44fceab70a614ba3b075837778e44e24~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_2ad69b39343b4cbd896196d24c7add85~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_2ad69b39343b4cbd896196d24c7add85~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_5b2788bad6d44ea89bedd32755ff536c~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_5b2788bad6d44ea89bedd32755ff536c~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_3cf734bd51a44f94a4a31a5d065e8e4e~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_3cf734bd51a44f94a4a31a5d065e8e4e~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_1121006c189448639d4b902e770cc0a7~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_1121006c189448639d4b902e770cc0a7~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_3e590cb456bf4f38912fb3af7784a3f7~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_3e590cb456bf4f38912fb3af7784a3f7~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_e81cb830cdfa44b88364e378d05ca9f0~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_e81cb830cdfa44b88364e378d05ca9f0~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_4f9fb60e2fa343b694c1a9b0970adbb1~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_4f9fb60e2fa343b694c1a9b0970adbb1~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_08ca9794136f472aabc9ee98eddfbc93~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_08ca9794136f472aabc9ee98eddfbc93~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_d50a2897ae1044b3a4ba4d2555d51209~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_d50a2897ae1044b3a4ba4d2555d51209~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_44fceab70a614ba3b075837778e44e24~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_44fceab70a614ba3b075837778e44e24~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_2ad69b39343b4cbd896196d24c7add85~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_2ad69b39343b4cbd896196d24c7add85~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_5b2788bad6d44ea89bedd32755ff536c~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_5b2788bad6d44ea89bedd32755ff536c~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_3cf734bd51a44f94a4a31a5d065e8e4e~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_3cf734bd51a44f94a4a31a5d065e8e4e~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_1121006c189448639d4b902e770cc0a7~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_1121006c189448639d4b902e770cc0a7~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_3e590cb456bf4f38912fb3af7784a3f7~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_3e590cb456bf4f38912fb3af7784a3f7~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_e81cb830cdfa44b88364e378d05ca9f0~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_e81cb830cdfa44b88364e378d05ca9f0~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_4f9fb60e2fa343b694c1a9b0970adbb1~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_4f9fb60e2fa343b694c1a9b0970adbb1~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_08ca9794136f472aabc9ee98eddfbc93~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_08ca9794136f472aabc9ee98eddfbc93~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_d50a2897ae1044b3a4ba4d2555d51209~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_d50a2897ae1044b3a4ba4d2555d51209~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_44fceab70a614ba3b075837778e44e24~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_44fceab70a614ba3b075837778e44e24~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_2ad69b39343b4cbd896196d24c7add85~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_2ad69b39343b4cbd896196d24c7add85~mv2.png"
+    },
+    {
+      "alt": "",
+      "src": "https://static.wixstatic.com/media/142b26_5b2788bad6d44ea89bedd32755ff536c~mv2.png/v1/fit/w_960,h_960,q_90,enc_avif,quality_auto/142b26_5b2788bad6d44ea89bedd32755ff536c~mv2.png"
+    },
+    {
+      "alt": "4.png",
+      "src": "https://static.wixstatic.com/media/142b26_897985b6f68e466e8509e43710eb0287~mv2.png/v1/crop/x_565,y_450,w_918,h_918/fill/w_49,h_49,al_c,q_85,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/4.png"
+    },
+    {
+      "alt": "bride-6552057.jpg",
+      "src": "https://static.wixstatic.com/media/142b26_10b52ec13eec4eef8ede1b2512be9888~mv2.jpg/v1/fill/w_147,h_87,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/bride-6552057.jpg"
+    }
+  ],
+  "links": [
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "WEDDITORS"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "About"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "Services"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "Process"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "Deliverables"
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": "Portfolio"
+    },
+    {
+      "href": "https://www.wedditors.com/contact",
+      "text": "Contact"
+    },
+    {
+      "href": "https://wa.me/919329911533",
+      "text": "Let's Connect\r\n\n    \n        \n    \n\n"
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": "Our Work\r\n\n    \n        \n    \n\n"
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": ""
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": ""
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": ""
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": ""
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": ""
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": ""
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": ""
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": ""
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "WEDDITORS"
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": "Highlights\nReels\nTeasers\nShortfilms"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "About"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "Services"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "Process"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "Deliverables"
+    },
+    {
+      "href": "https://www.wedditors.com/contact",
+      "text": "Contact"
+    },
+    {
+      "href": "mailto:contact@wedditors.com",
+      "text": "contact@wedditors.com"
+    },
+    {
+      "href": "https://www.linkedin.com/company/wedditors",
+      "text": ""
+    },
+    {
+      "href": "https://www.facebook.com/wedditors",
+      "text": ""
+    },
+    {
+      "href": "http://www.instagram.com/wedditors",
+      "text": ""
+    },
+    {
+      "href": "http://www.asterisks.media/",
+      "text": "Asterisks.Inc"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "About"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "Services"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "Process"
+    },
+    {
+      "href": "https://www.wedditors.com/",
+      "text": "Deliverables"
+    },
+    {
+      "href": "https://www.wedditors.com/portfolio",
+      "text": "Portfolio"
+    },
+    {
+      "href": "https://www.wedditors.com/contact",
+      "text": "Contact"
+    }
+  ],
+  "styles": [
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Unlimited revisions on first project."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "WEDDITORS"
+    },
+    {
+      "color": "rgb(244, 241, 232)",
+      "font": "wfont_607006_181d84111b824936ab91a6e1fc3c37e4, wf_181d84111b824936ab91a6e1f, orig_ivypresto_display_light_italic",
+      "text": "Wedding Films, Edited Like You Shot Them Fast,Consistent, In Your Style"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "A partner, not just an editor."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Wedditors began with two filmmakers and one shared frustration: the endless editing cycle that takes time away from creativity, clients, and growth."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "​"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Co Founded by Swapnil (Business Development & Creative Strategy) and Meemansak (Operations & Post Production), Wedditors was built to give wedding filmmakers a reliable post production partner who understands the pressure because we’ve lived it ourselves."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "​"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "We’re not an agency."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "We’re your backstage partner."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "​"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "For over 5 years, we’ve helped wedding filmmakers scale their business while delivering films that feel personal, polished, and true to their vision."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Before"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Clips, moments, and shots scattered across drives beautiful but unorganized, waiting to be shaped into a narrative."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "After"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "A seamless, emotion-driven wedding film that elevates raw moments into a masterpiece your clients will treasure forever."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Our Services"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "OUR TOP NOTCH SERVICES"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Teaser"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Short, powerful previews that spark emotion and excitement."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Creative Highlight Cuts"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Artistic storytelling that captures the soul of the wedding day."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Short Film"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Cinematic edits that bring the full celebration to life in minutes."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Full Post-Production Suite"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "From colour grading to audio design, we handle every frame and every detail."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Feature Film"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Long-form, timeless edits that preserve the entire day’s magic."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Reels"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Fast-paced, share-worthy cuts optimised for Instagram & beyond."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Vows & Speeches"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "From syncing, sorting, audio balancing, to final exports, we handle it all so you don’t have to."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Ceremony"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Where every ‘I do’ becomes cinematic magic crafted frame by frame by Wedditors"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Our Process: Structured for Scale"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "No chaos. No follow-ups. Just smooth delivery."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "01."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Onboarding"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "We understand your style, tone, and goals. Share past films or a moodboard we’ll study it in detail."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "02."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Intake & Planning"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "You send footage, briefs, and timelines. We plan the edit with a clear roadmap."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "03."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Editing & Review"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "You get your first cut, aligned with your tone. A one-click feedback system keeps it efficient."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "04."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Final Delivery"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "White-labeled, ready-to-send, client-ready films. Delivered on time, every time."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "WHY TRUST US"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Creative editors crafting customised wedding films as per client's taste and style"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "No Upfront Risk"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "You pay only when you’re happy. We earn your trust before we earn your invoice."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Pocket-Friendly Plans"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "Premium edits starting at just $49 so outsourcing doesn’t break your margins."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Lightning-Fast Delivery"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "Films in 8–10 days, beating the industry’s slowest timelines by miles."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Your Style, Perfected"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "We listen, analyze your past films, and edit exactly to your creative taste."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Unlimited Revisions"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "Until your first project feels spot-on, we keep refining no limits."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Total Privacy,  Always"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "Your footage stays safe, and your brand stays yours. No sharing, no credit grabs"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "DELIVERABLES"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "An Investment in Story, Not Just a Video"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "Because the Right Videos don't just stay - they preserve"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Trailer/Teaser Cuts"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "1 min Insta-ready cut"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Custom music"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Social-ready exports"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Highlights"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "3–6 min cinematic cut"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Music synced"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "2 rounds of revisions"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Client-ready final export"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Short Films"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "12-15 Mins Film"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Ceremony & Speech Syncing"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Multi-cam edits"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Storyline Focused Timeline"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Full Day Video Compressed into a Single Film Branded with your Logo"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Documentary Films"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "45-90 Mins Film"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Ceremony & Speech Syncing"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Multi-cam edits"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Storyline Focused Timeline"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Full Day Video into a Single Film Branded with your Logo"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "TESTIMONIALS"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Where Filmmakers Share Their Wedditors Experience."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "We have engaged the services of  Wedditors for the editing of our wedding films. Maintaining exceptionally high standards and exclusively delivering premium products, we are pleased to note that Wedditors editing firm has consistently met and exceeded our expectations."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Their professional demeanor and reliability have contributed significantly to the overall positive experience of our collaboration. The team's proficiency and steadfast approach to their work have underscored their commitment to excellence. In light of our satisfying association, we wholeheartedly endorse Capture Camera Weddings and encourage others seeking top-tier services to consider their expertise."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Tony"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "“Great experience working with Wedditors. Swapnil and Meemansak are very responsive professional, their follow-up & delivery time has been unmatched. They really strive to understand your preferences & style, listen to and encourage feedback, and are obviously focused on making great work. Very happy to have found them and highly recommend.\""
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Aakash"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "\"I had a great experience with Wedditors. I sent over the files and they executed the edit perfect. I would recommend them to anyone that needs editing services.\""
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Michael"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "\"Great experience working with Wedditors. Swapnil and Meemansak are very responsive professional, their follow-up & delivery time has been unmatched. They really strive to understand your preferences & style, listen to and encourage feedback, and are obviously focused on making great work. Very happy to have found them and highly recommend.\""
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Sabrina"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Swapnil and Meem are a fantastic duo that has been serving me and my company for years. They are super detailed oriented and their customer service is top notch. Even though we are miles apart, I always have the peace of mind of my company's projects being edited by them. If you wish to look at samples of some of the work they have done - do not hesitate to reach out."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "I got in touch with them during COVID and we worked remotely for 2 years and in 2022 is when we finally met in India. I am very lucky to have them by my side and they have helped me grow my business by over 110%."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Joey Gaskell"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "\"Excellent service and flexible. Love these guys. They are like family.\""
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Justin"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "\"Wedditors has been a great team to work with! They're easy to communicate with, they produce top notch edits, and they get the edits done in a very timely manner. Love working with this team!\""
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Brent"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "\"We recently worked with Wedditors editingcompany on editing our wedding films and I have to say, I was blown away by the results. From start to finish, the team was professional, communicative, and passionate about their work."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "The editing was flawless, with a great balance of capturing all of the special moments from the wedding day and telling the couples story in a meaningful way. The team was able to take our raw footage and turn it into a beautiful and emotional film that truly captures the essence of our clients special day."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "The team was also very accommodating and worked with us to ensure that the final product was exactly what we wanted. They were open to feedback and made sure to address all of our concerns and requests."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "I would highly recommend Wedditors editing company to anyone in need of top-notch editing services. Their attention to detail and commitment to delivering high-quality results is truly exceptional. We are so grateful to have worked with such a talented and professional team. 5 stars\""
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Riddhish"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "\"Hey guys, the best part of my business is it's running very smoothly since i hire you guys to take care of my post production part."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "I am able to enjoy time with my friends and family instead getting stuck it my business and since i hired you my business is sky rocketed. I feel so greatful that you guys are upto the mark and make sure quality is always top notch. I recommend you guys 10/10!"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Thanks for the business!\""
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Urray"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "\"The Wedditors team are a committed and organized team. They genuinely care about your needs and put great effort into your projects until you're satisfied. They've been a great help in my wedding business\""
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - DreamArtz"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "\"We are a wedding film maker based in Canada, having to find the time to edit all the heavy files is a very time consuming task. I tried reaching out to multiple editing company overtime and being able to find someone who can edit with your style and your expectations is very hard."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Fortunately, I was able to find Wedditors, who I have been using for the past 3 years. We have been able to deliver weddings a lot faster with high quality output.\""
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Brandon"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "\"I've had the absolute pleasure of working with Wedditors across multiple projects - both within my own company and during collaborations with other industry professionals"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "- and I can confidently say they are one of the most talented and reliable teams I've ever worked with."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "From social media reels to highlight films, their work is consistently fast, efficient, and creatively on point. What sets them apart is not just their incredible eye for storytelling and pacing, but their unshakable work ethic and commitment to quality."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "They understand the fast-paced nature of the wedding industry and always deliver with excellence, no matter the deadline or complexity of the project."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "Their professionalism and consistency have made them an invaluable part of our workflow. I'm genuinely amazed by the way they represent themselves and the level of care they put into every single edit."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5fac3a5e66784755b3ffcd8c157784de, wf_5fac3a5e66784755b3ffcd8c1, orig_baskervville_regular",
+      "text": "If you're looking for a team that gets it, delivers results, and treats your work like their own — Wedditors are it. Highly, highly recommend!\""
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": " - Jonatan"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "OUR CLIENTS"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "We Believe Every Client is a Valuable Long-term Partner."
+    },
+    {
+      "color": "rgb(0, 0, 0)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Wedditors"
+    },
+    {
+      "color": "rgb(0, 0, 0)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "What began as a chance meeting over a glass of juice has grown into Wedditors\na trusted post-production partner built by filmmakers, for filmmakers, to bring artistry, consistency, and freedom back to wedding storytelling."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "Questions and Answers"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "A Few Things You Might Be Wondering"
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "Planning something this meaningful brings up questions."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "Here are ours, answered with care."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "For the first project we offer unlimited revisions; for the second project we offer up to two rounds of complimentary revisions to ensure you are completely satisfied with your wedding film. Additional revisions can be accommodated for a small fee."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "Our experienced editors use state-of-the-art editing software and techniques to craft a high-quality, cinematic wedding film. We pay meticulous attention to detail to ensure every moment is captured beautifully."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "Our pricing varies based on the package and customization options you choose. We offer a range of packages to fit different budgets. Please contact us for a detailed quote based on your specific requirements."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "You can book our services by filling out the contact form on our website or by calling us directly. We recommend booking as early as possible to secure your spot, especially during peak wedding season."
+    },
+    {
+      "color": "rgb(19, 35, 25)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "If you are looking for bulk editing for a season or a couple of seasons then we can discuss accordingly."
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "WEDDITORS"
+    },
+    {
+      "color": "rgb(244, 241, 232)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Our Work"
+    },
+    {
+      "color": "rgb(244, 241, 232)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "Highlights\nReels\nTeasers\nShortfilms"
+    },
+    {
+      "color": "rgb(244, 241, 232)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Menu"
+    },
+    {
+      "color": "rgb(244, 241, 232)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "About\nServices\nProcess\nDeliverables\nContact"
+    },
+    {
+      "color": "rgb(244, 241, 232)",
+      "font": "wfont_78bdae_5769dfb7aa9a4878a387df45b515a469, wf_5769dfb7aa9a4878a387df45b, orig_baskervville_medium",
+      "text": "Contact Us"
+    },
+    {
+      "color": "rgb(244, 241, 232)",
+      "font": "helvetica-w01-roman, sans-serif",
+      "text": "contact@wedditors.com\n+91 7247215501\n+91 8700709969 "
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "font": "wfont_6a6e1e_17338cbd6da44a96b5bc06c8ff059a0e, wf_17338cbd6da44a96b5bc06c8f, orig_inter_tight_regular",
+      "text": "© by WEDDITORS 2025, built by Asterisks.Inc"
+    }
+  ],
+  "text": "Skip to Main Content\nUNLIMITED REVISIONS ON FIRST PROJECT.\nWEDDITORS\nABOUT\nSERVICES\nPROCESS\nDELIVERABLES\nPORTFOLIO\nCONTACT\nWedding Films, Edited Like You Shot Them Fast,\nConsistent, In Your Style\nLET'S CONNECT\nOUR WORK\nA PARTNER, NOT JUST AN EDITOR.\n\nWedditors Began With Two Filmmakers And One Shared Frustration: The Endless Editing Cycle That Takes Time Away From Creativity, Clients, And Growth.\n\n​\n\nCo Founded By Swapnil (Business Development & Creative Strategy) And Meemansak (Operations & Post Production), Wedditors Was Built To Give Wedding Filmmakers A Reliable Post Production Partner Who Understands The Pressure Because We’ve Lived It Ourselves.\n\n​\n\nWe’re Not An Agency.\n\nWe’re Your Backstage Partner.\n\n​\n\nFor Over 5 Years, We’ve Helped Wedding Filmmakers Scale Their Business While Delivering Films That Feel Personal, Polished, And True To Their Vision.\n\nBefore\nClips, moments, and shots scattered across drives beautiful but unorganized, waiting to be shaped into a narrative.\nAfter\nA seamless, emotion-driven wedding film that elevates raw moments into a masterpiece your clients will treasure forever.\nOur Services\nOUR TOP NOTCH SERVICES\nTeaser\n\nShort, Powerful Previews That Spark Emotion And Excitement.\n\nCreative Highlight Cuts\n\nArtistic Storytelling That Captures The Soul Of The Wedding Day.\n\nShort Film\n\nCinematic Edits That Bring The Full Celebration To Life In Minutes.\n\nFull Post-Production Suite\n\nFrom Colour Grading To Audio Design, We Handle Every Frame And Every Detail.\n\nFeature Film\n\nLong-Form, Timeless Edits That Preserve The Entire Day’s Magic.\n\nReels\n\nFast-Paced, Share-Worthy Cuts Optimised For Instagram & Beyond.\n\nVows & Speeches\nFrom Syncing, Sorting, Audio Balancing, To Final Exports, We Handle It All So You Don’t Have To.\nCeremony\nWhere Every ‘I Do’ Becomes Cinematic Magic Crafted Frame By Frame By Wedditors\nOur Process: Structured for Scale\nNo chaos. No follow-ups. Just smooth delivery.\n01.\nOnboarding\nWe understand your style, tone, and goals. Share past films or a moodboard we’ll study it in detail.\n02.\nIntake & Planning\nYou send footage, briefs, and timelines. We plan the edit with a clear roadmap.\n03.\nEditing & Review\nYou get your first cut, aligned with your tone. A one-click feedback system keeps it efficient.\n04.\nFinal Delivery\nWhite-labeled, ready-to-send, client-ready films. Delivered on time, every time.\nWHY TRUST US\nCreative Editors Crafting Customised Wedding Films As Per Client's Taste And Style\n\nNo Upfront Risk\n\nYou pay only when you’re happy. We earn your trust before we earn your invoice.\n\nPocket-Friendly Plans\n\nPremium edits starting at just $49 so outsourcing doesn’t break your margins.\n\nLightning-Fast Delivery\n\nFilms in 8–10 days, beating the industry’s slowest timelines by miles.\n\nYour Style, Perfected\n\nWe listen, analyze your past films, and edit exactly to your creative taste.\n\nUnlimited Revisions\n\nUntil your first project feels spot-on, we keep refining no limits.\n\nTotal Privacy,  Always\n\nYour footage stays safe, and your brand stays yours. No sharing, no credit grabs\n\nDELIVERABLES\nAn Investment in Story, Not Just a Video\nBecause the Right Videos don't just stay - they preserve\nTrailer/Teaser Cuts\n\n1 Min Insta-Ready Cut\n\nCustom Music\n\nSocial-Ready Exports\n\nHighlights\n\n3–6 Min Cinematic Cut\n\nMusic Synced\n\n2 Rounds Of Revisions\n\nClient-Ready Final Export\n\nShort Films\n\n12-15 Mins Film\n\nCeremony & Speech Syncing\n\nMulti-Cam Edits\n\nStoryline Focused Timeline\n\nFull Day Video Compressed Into A Single Film Branded With Your Logo\n\nDocumentary Films\n\n45-90 Mins Film\n\nCeremony & Speech Syncing\n\nMulti-Cam Edits\n\nStoryline Focused Timeline\n\nFull Day Video Into A Single Film Branded With Your Logo\n\nTESTIMONIALS\nWhere Filmmakers Share Their Wedditors Experience.\n\nWe have engaged the services of  Wedditors for the editing of our wedding films. Maintaining exceptionally high standards and exclusively delivering premium products, we are pleased to note that Wedditors editing firm has consistently met and exceeded our expectations.\n\nTheir professional demeanor and reliability have contributed significantly to the overall positive experience of our collaboration. The team's proficiency and steadfast approach to their work have underscored their commitment to excellence. In light of our satisfying association, we wholeheartedly endorse Capture Camera Weddings and encourage others seeking top-tier services to consider their expertise.\n\n - Tony\nOUR CLIENTS\nWe Believe Every Client is a Valuable Long-term Partner.\nWEDDITORS\nWhat began as a chance meeting over a glass of juice has grown into Wedditors\na trusted post-production partner built by filmmakers, for filmmakers, to bring artistry, consistency, and freedom back to wedding storytelling.\nQuestions and Answers\nA Few Things You Might Be Wondering\n\nPlanning something this meaningful brings up questions.\n\nHere are ours, answered with care.\n\nWhat if we want revisions after seeing the first draft?\n\nFor the first project we offer unlimited revisions; for the second project we offer up to two rounds of complimentary revisions to ensure you are completely satisfied with your wedding film. Additional revisions can be accommodated for a small fee.\n\nHow do you ensure the quality of the final product?\nHow much do your services cost?\nHow do we book your services?\nDo you offer any discounts or promotions?\nWEDDITORS\nOur Work\nHighlights\nReels\nTeasers\nShortfilms\nMenu\nAbout\nServices\nProcess\nDeliverables\nContact\nContact Us\ncontact@wedditors.com\n+91 7247215501\n+91 8700709969 \n\n© by WEDDITORS 2025, built by Asterisks.Inc",
+  "url": "https://www.wedditors.com/",
+  "videos": [
+    {
+      "poster": "",
+      "src": "https://video.wixstatic.com/video/142b26_74c8b286f1b74b01b16d0a0ef91a9b30/1080p/mp4/file.mp4"
+    }
+  ]
+}

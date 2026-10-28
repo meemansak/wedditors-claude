@@ -1,0 +1,9 @@
+.private/
+backups/
+workspace-support-*/
+source/before-*/
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
