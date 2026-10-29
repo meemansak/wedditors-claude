@@ -83,5 +83,32 @@
     "mediaFilter": "all",
     "refreshMinutes": 30,
     "connectionStatus": "pending"
-  }
+  },
+  "filmCollections": [
+    {
+      "name": "Teaser",
+      "description": "A glimpse. A feeling. The beginning of a story.",
+      "playlist": "PLTJYgOv-gLGxnwtKaJUSAVhdEFetGIQ0l"
+    },
+    {
+      "name": "Highlights",
+      "description": "The moments that stay, brought together.",
+      "playlist": "PLTJYgOv-gLGyGXBqcTp2KVwifuH-9bVqJ"
+    },
+    {
+      "name": "Short Films",
+      "description": "A complete story, beautifully considered.",
+      "playlist": "PLTJYgOv-gLGzYg4VT92ZYntRnNjRx0Yym"
+    },
+    {
+      "name": "Feature Film",
+      "description": "More of the day. More room for the story.",
+      "playlist": "PLTJYgOv-gLGzKwHuoKmDO-195R_iY17FO"
+    },
+    {
+      "name": "Traditional Films NRI",
+      "description": "Every tradition. Every celebration. Held close.",
+      "playlist": "PLTJYgOv-gLGwqnnWWfL8VfENibNW5Sh1J"
+    }
+  ]
 }

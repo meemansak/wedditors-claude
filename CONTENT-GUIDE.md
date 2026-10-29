@@ -64,3 +64,7 @@ Add filmMedia to site-content.json, keyed by existing film ID from dist/films.js
 
 Instagram feed requirement: show latest 5 posts, newest first, all post types, automatic refresh target 30 minutes. instagramFeed settings are recorded in site-content.json. Live fetching is pending an authorized Instagram account connection and server integration; this configuration alone does not activate a feed.
 
+
+## Film collections and rotating testimonials
+Edit filmCollections in site-content.json to change the five category names, descriptions and YouTube playlist IDs. Cards open the matching playlist in the on-page collection viewer. videoTestimonials remains editable; each entry needs name, file and poster. Testimonials rotate with page scroll and open in the custom play/pause lightbox. Run node tools/build-local.mjs before deploying generated dist files.
+

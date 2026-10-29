@@ -16,7 +16,7 @@ async function walk(dir) {
   if(!['.html','.css','.js','.json'].includes(ext)) continue;
   let text=await fs.readFile(file,'utf8');
   if(ext==='.json') text=JSON.stringify(mapJson(JSON.parse(text)));
-  if(ext==='.html') text=text.replace(/\b(src|href|poster)="\/(?!\/)/g, '$1="'+base+'/').replace(/https:\/\/www\.wedditors\.com(?=["<])/g,'https://meemansak.github.io'+base+'/').replace(/https:\/\/www\.wedditors\.com\/(portfolio|contact)/g,'https://meemansak.github.io'+base+'/$1');
+  if(ext==='.html') text=text.replace(/\b(src|href|poster|data-video|data-poster)="\/(?!\/)/g, '$1="'+base+'/').replace(/https:\/\/www\.wedditors\.com(?=["<])/g,'https://meemansak.github.io'+base+'/').replace(/https:\/\/www\.wedditors\.com\/(portfolio|contact)/g,'https://meemansak.github.io'+base+'/$1');
   if(ext==='.css') text=text.replace(/url\((['"]?)\/(?!\/)/g,'url($1'+base+'/');
   if(ext==='.js') text=text.replace(/(['"])\/(assets\/|film-media\.json|films\.json|asset-map\.json|portfolio\/|contact\/)/g,'$1'+base+'/$2');
   await fs.writeFile(file,text);
@@ -34,3 +34,4 @@ for (const relative of ['index.html','portfolio/index.html','contact/index.html'
  }
 }
 console.log('All page routes and local asset references verified.');
+

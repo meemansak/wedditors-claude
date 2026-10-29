@@ -67,3 +67,8 @@ for(const name of ['italiana.ttf','Italiana-OFL.txt'])await fs.copyFile(path.joi
 
 await fs.writeFile(path.join(dist,'film-media.json'),JSON.stringify(content.filmMedia||{}));
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'flow-refinement.css'),'utf8'));
+// Scroll-driven testimonials and category playlist viewers.
+const {modernMedia}=await import('./modern-media.mjs');
+await fs.writeFile(path.join(dist,'index.html'),modernMedia(await fs.readFile(path.join(dist,'index.html'),'utf8'),content));
+await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'modern-media.css'),'utf8'));
+await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(toolDir,'modern-media.js'),'utf8'));
