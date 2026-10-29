@@ -72,3 +72,8 @@ const {modernMedia}=await import('./modern-media.mjs');
 await fs.writeFile(path.join(dist,'index.html'),modernMedia(await fs.readFile(path.join(dist,'index.html'),'utf8'),content));
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'modern-media.css'),'utf8'));
 await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(toolDir,'modern-media.js'),'utf8'));
+
+// Packages, homepage overview and contact context.
+const {buildPackages}=await import('./packages.mjs');
+await buildPackages(root);
+await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(toolDir,'package-selection.js'),'utf8'));

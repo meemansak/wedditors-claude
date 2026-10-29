@@ -68,3 +68,7 @@ Instagram feed requirement: show latest 5 posts, newest first, all post types, a
 ## Film collections and rotating testimonials
 Edit filmCollections in site-content.json to change the five category names, descriptions and YouTube playlist IDs. Cards open the matching playlist in the on-page collection viewer. videoTestimonials remains editable; each entry needs name, file and poster. Testimonials rotate with page scroll and open in the custom play/pause lightbox. Run node tools/build-local.mjs before deploying generated dist files.
 
+
+## Packages
+Edit packages-content.json for the three partnerships, comparison rows, add-ons, pricing explanation and FAQs. tools/packages.mjs generates /packages/, adds the homepage overview and the Packages navigation link to every page. WhatsApp: +91 8700709969. Plan links pass the package name to the contact form and prepared email. The form still uses mailto; see ENQUIRY-SETUP.md for the recommended hosted form service and activation steps.
+

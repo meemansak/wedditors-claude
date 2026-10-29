@@ -1,0 +1,64 @@
+{
+  "intro": "Every tier carries the same non-negotiables: no upfront cost, a dedicated editor, quality checks before delivery, and delivery in under ten days. What changes is scale, capacity, and how closely we sit inside your workflow.",
+  "plans": [
+    {
+      "name": "The First Cut",
+      "audience": "One-time / independent filmmaker",
+      "description": "For filmmakers exploring Wedditors for the first time — one project, no commitment, full trust-building.",
+      "structure": "Per-project · priced by deliverable & footage volume",
+      "highlights": "One project. A dedicated editor. Pay only once you’re satisfied.",
+      "features": ["Pay only once you’re satisfied", "Dedicated editor for this project", "Unlimited revisions on this project", "Quality checked before delivery", "Delivered in under 10 days", "Standard delivery queue"],
+      "cta": "Start your first project"
+    },
+    {
+      "name": "Season Partner",
+      "audience": "Mid-size filmmaker",
+      "description": "For filmmakers running a full season solo — a standing retainer that removes backlog risk entirely.",
+      "structure": "Monthly or season retainer · bundles a set number of projects, discounted vs. per-project rate",
+      "highlights": "Your whole season. The same editor. Reserved priority capacity.",
+      "features": ["Everything in The First Cut", "Same dedicated editor across every project", "Reserved priority capacity, even at peak season", "Unlimited revisions on first project, 2 rounds after", "Monthly capacity check-in", "Overage projects priced at a fixed rate, no surprises"],
+      "cta": "Book a capacity call"
+    },
+    {
+      "name": "Studio Partnership",
+      "audience": "Studio",
+      "description": "For studios running multiple crews and high peak-season volume — a custom contract built around your calendar.",
+      "structure": "Custom annual/season contract · minimum committed volume",
+      "highlights": "Multiple crews. A dedicated editing pod. Capacity built around you.",
+      "features": ["Everything in Season Partner", "Dedicated editing pod (2+ editors), not a single editor", "Guaranteed reserved capacity across your full season", "Studio-specific style guide compliance in QC", "Dedicated account manager", "Negotiable SLA — tighter turnaround available"],
+      "cta": "Request a custom quote"
+    }
+  ],
+  "comparison": [
+    ["Upfront cost", "None", "None", "None"],
+    ["Editor assignment", "Dedicated, per project", "Dedicated, ongoing", "Dedicated pod (2+)"],
+    ["Revisions", "Unlimited (this project)", "Unlimited first, 2 rounds after", "Custom SLA"],
+    ["Quality check before delivery", "Yes", "Yes", "Yes + style guide check"],
+    ["Turnaround", "Under 10 days", "Under 10 days", "Negotiable, can be tighter"],
+    ["Capacity priority", "Standard queue", "Priority queue", "Guaranteed reserved capacity"],
+    ["Peak-season protection", "Not included", "Yes", "Yes, contractual"],
+    ["Billing", "Per project", "Monthly / season retainer", "Custom annual contract"],
+    ["Account support", "Standard onboarding", "Monthly check-in", "Dedicated account manager"],
+    ["Multi-day / multi-event coverage", "Yes", "Yes", "Yes"]
+  ],
+  "addons": [
+    ["Rush Delivery", "Need it faster than 10 days? Available for a fixed rush fee, capacity permitting."],
+    ["Additional Revision Rounds", "Beyond what’s included in your tier, extra rounds are billed individually."],
+    ["Extra Event Coverage", "Add a same-day edit, an extra ceremony cut, or a bonus social teaser to any project."],
+    ["Raw Footage Archiving", "Secure long-term backup of your raw footage beyond the standard project window."],
+    ["Multi-Language Subtitling", "For NRI and destination weddings with multilingual guests or family abroad."],
+    ["Additional Editor, On Demand", "Temporarily expand your pod for a single high-volume month without a full contract change."]
+  ],
+  "pricing": [
+    "We don’t publish flat prices, and that’s deliberate. A one-day ceremony edit and a five-day multi-event Indian wedding aren’t the same job, and pricing them identically would either overcharge simple projects or undercut complex ones.",
+    "Every quote is built from your actual footage volume, event count, and turnaround needs — the same way a studio quotes a couple based on their day, not a generic package.",
+    "What never changes, regardless of quote size: no upfront cost, a dedicated editor, quality checks before every delivery, and delivery in under ten days."
+  ],
+  "faqs": [
+    ["Can I switch tiers mid-season?", "Yes — most filmmakers start on The First Cut and move to Season Partner once the working relationship is proven. Studio Partnership contracts are set up at the start of a season or contract term."],
+    ["What happens if we exceed our retainer’s project volume?", "Overage projects are billed at a fixed, pre-agreed rate — never a surprise renegotiation mid-season."],
+    ["Is there a discount for annual commitment?", "Studio Partnership contracts are structured around annual or full-season commitments and are priced accordingly during your custom quote."],
+    ["How does footage volume affect the quote?", "Multi-day, multi-event weddings (haldi, sangeet, ceremony, reception) involve more raw footage and sync work than a single-day wedding — this is factored directly into your project or retainer quote."],
+    ["What if we want to cancel a retainer?", "Season Partner retainers run month-to-month with notice; Studio Partnership terms are defined in your contract at signing."]
+  ]
+}
