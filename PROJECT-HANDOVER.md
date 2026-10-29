@@ -1,0 +1,221 @@
+# Wedditors website — continue on another laptop
+
+Prepared: 29 October 2026. Owner: **Meemansak Bharti**.
+
+This is the project handover, not a copy of the chat history. Read it with `CONTENT-GUIDE.md` and `ENQUIRY-SETUP.md`, then inspect the actual checkout before making changes. The repository's current state takes priority over this dated summary.
+
+## 1. Start here
+
+Give the new Codex chat this message:
+
+> This is Meemansak Bharti's existing Wedditors website. Read PROJECT-HANDOVER.md, CONTENT-GUIDE.md and ENQUIRY-SETUP.md before editing. Inspect Git status and the current branch. If the working tree is clean, pull the latest main branch without overwriting local work. Continue this existing design and implementation; do not rebuild it from scratch. Explain what is already live and what remains pending, then follow my next request. Preserve the brand colors, thin luxury typography and completed interactions. Never publish private tokens. Make a backup before significant changes. Rebuild and verify affected pages before any requested GitHub push.
+
+### Project identity
+
+- Repository: https://github.com/meemansak/Wedditor-Website
+- Branch: `main`; remote: `origin`.
+- Live preview: https://meemansak.github.io/Wedditor-Website/
+- Packages: https://meemansak.github.io/Wedditor-Website/packages/
+- Existing production website: https://www.wedditors.com/ (Wix Studio).
+- The Wix website and domain have **not** been migrated to Hostinger.
+- Current authoritative checkout on the original PC: `D:\Wedditors Website`.
+- The old app workspace `C:\Users\Mannu\Documents\ChatGPT\Wedditors Website` was used for staging. Do not treat it as the current deployed source on the original PC.
+- On the new laptop, use the chosen clone location. Do not assume a D: drive exists.
+
+Latest website implementation commit at handover: `15f21c8` — packages page, overview and specifications. Before that: `6826677` — rotating testimonials and film collection viewers. This document will be committed after those commits; use `git log` for the latest state.
+
+## 2. Set up the second laptop once
+
+Install Git, a supported Node.js version (the deployment workflow uses Node 22), and Codex. Sign in to Codex and authenticate GitHub for repository access/push. A Codex login alone does not authenticate Git pushes.
+
+Clone the repository into a location you choose. Example PowerShell commands:
+
+```powershell
+# Run in the parent folder where you want the project.
+git clone https://github.com/meemansak/Wedditor-Website.git "Wedditors Website"
+Set-Location -LiteralPath ".\Wedditors Website"
+git status
+git log -3 --oneline
+node --version
+```
+
+Open that cloned folder as the project in Codex. The required website code, generated site, fonts and optimized public testimonial videos are tracked. The basic build uses Node's built-in modules; it does not require an npm dependency installation.
+
+### Switching between laptops
+
+Before leaving laptop A: review changes, commit them, then push. On laptop B: check `git status`, then pull before editing. Do the same when returning to A.
+
+```powershell
+# Start only after confirming there is no uncommitted work to preserve.
+git status
+git pull --ff-only origin main
+
+# After edits, rebuild and verify first. Stage the intended files, then:
+git commit -m "Describe the actual change"
+git push origin main
+```
+
+If there are uncommitted changes, preserve them before pulling. If Git reports divergent history or conflicts, inspect and resolve them; never use a force push, hard reset or deletion to bypass the problem. Avoid editing the same files on both laptops simultaneously.
+
+GitHub syncs committed code and assets. It does not carry this entire conversation, running preview servers, browser logins, local backups or ignored secrets. Account sign-in should not be treated as a guarantee that this local Codex chat appears on the other machine.
+
+## 3. Build, preview and deploy
+
+Run from the checkout root:
+
+```powershell
+node tools/build-local.mjs
+node --check dist/app.js
+node tools/build-pages.mjs .
+node server.mjs dist 4174
+```
+
+The server stays running in that terminal. Open http://127.0.0.1:4174/ and http://127.0.0.1:4174/packages/. Stop the server with Ctrl+C when finished. If a preview server is already running on the port, reuse it rather than starting another one.
+
+- `build-local.mjs` regenerates the website in `dist/`. Make lasting changes in the source/data/tool files, not only in generated HTML/CSS/JS.
+- Commit the affected generated `dist/` files along with their sources. The GitHub workflow packages `dist/`; it does not run the local source generator.
+- `build-pages.mjs` copies `dist/` into ignored `.pages/` and adds the `/Wedditor-Website` URL prefix. Its checks validate local links/assets on the generated routes.
+- `.github/workflows/pages.yml` deploys pushes to `main`. Wait for the Actions run to finish successfully, then verify the live page.
+- Local routes use `/assets/...`. GitHub Pages uses `/Wedditor-Website/assets/...`; preserve the custom `data-video`/`data-poster` rewrites as well as normal `src`, `href` and `poster` rewrites.
+- For eventual root-domain Hostinger hosting, the static site content is `dist/`. Do not upload `.pages/` unchanged to a root domain because its URLs contain the GitHub repository prefix. Validate the actual hosting path before uploading.
+
+### Files to know
+
+| File / folder | Purpose |
+| --- | --- |
+| `site-content.json` | Testimonials, founders, international markets, film collections, Instagram configuration and other editable data |
+| `packages-content.json` | Three partnership plans, full comparison, add-ons, pricing explanation and FAQs |
+| `CONTENT-GUIDE.md` | Content editing guidance |
+| `ENQUIRY-SETUP.md` | Recommended hosted form setup; explicitly not active yet |
+| `tools/build-local.mjs` | Main source-to-dist build and transformation order |
+| `tools/refinements.mjs`, `tools/refinements.css`, `tools/refined-motion.js` | Main refined layouts and scroll behavior |
+| `tools/brand-polish.css`, `tools/brand-polish.js` | Luxury typography, navigation/logo and pointer glow |
+| `tools/flow-refinement.css` | Later visual refinements |
+| `tools/modern-media.mjs`, `.css`, `.js` | Scroll-driven testimonial cards and on-page playlist viewers |
+| `tools/packages.mjs`, `tools/packages.css` | Full packages page, homepage summary and shared navigation link |
+| `tools/package-selection.js` | Shows the chosen partnership on the contact form |
+| `tools/app.js` | Shared interactions and existing mailto contact form handler |
+| `tools/build-pages.mjs` | GitHub Pages path preparation and route/asset validation |
+| `source/`, `tools/fonts/`, `dist/assets/` | Archived source inventory, self-hosted fonts and public assets |
+| `server.mjs` | Local static server, including MP4 range requests |
+
+The build applies several refinement layers in sequence. Read the relevant final layer before editing an older template. Otherwise a later transformation may overwrite the change. Keep existing working sections intact while adding requested changes.
+
+## 4. Design and communication preferences
+
+- Existing brand colors: deep green `#132319`, warm cream `#F4F1E8`.
+- Thin, elegant fashion/Vogue/wedding typography. Self-hosted Italiana is exposed as `WedditorsFashion`; navigation uses Manrope as `WedditorsNavigation`.
+- Preserve those fonts/colors unless Meemansak requests a change. Avoid heavy/cartoonish type and illustrations.
+- Premium, restrained cinematic movement: smooth scrolling, gentle glow, polished transitions, no sudden zoom resets or jump cuts. Avoid excessive particles/effects.
+- Header should follow each section's surface: cream header/green text over light sections, green header/cream text over dark sections. Logos also change appropriately.
+- Prefer readable copy and minimal labels. Avoid tiny code-like text, numbered section markers, decorative arrows and unnecessary borders.
+- Use the actual logo in header/footer. Keep footer compact. Social icons green on a light surface.
+- Preserve accessibility, keyboard controls and reduced-motion behavior internally; the old visible reduce/restore-motion toggle was intentionally removed.
+- Meemansak prefers direct implementation, brief Hinglish updates and few clarification questions. Make backups before substantial changes. Do not discard existing work or publish secrets.
+
+## 5. Completed website behavior
+
+### Homepage and brand
+
+The former cartoon-like reel hero was replaced with wedding imagery, thin editorial typography and pointer-following text glow. The selected films area says “Explore wedding films”; old numeric counts, numbered section labels and decorative arrows were removed. Existing scroll sections include backstage partnership, workflow cards, achievements and editing services.
+
+Achievements supplied by the owner: **2,300+ films edited**; clients across **USA, UK, Canada, Europe, New Zealand, Australia**. Europe is retained as the owner's supplied region.
+
+Founders have equal visual placement: **Meemansak Bharti first/left**, role **Director of Operations and Post Production**; **Swapnil second/right**, role **Business Development & Creative Strategy**. Do not revert to older name variants or unequal portrait placement.
+
+Three editable text testimonials remain: Tony, Aakash and Michael. Client logos use a slow horizontal marquee. More testimonials, logos and media can be added through the existing data/configuration.
+
+### Video testimonials
+
+- Section: `/#video-testimonials`.
+- Five vertical cards rotate in 3D as the user scrolls. Previous/next and keyboard controls provide another way to select a story.
+- Click a card to open a custom portrait lightbox. The website remains visible behind a dark, slightly blurred backdrop.
+- Native video controls/fullscreen are intentionally absent. A centered play/pause control appears on hover/focus; touch devices show the control. Close, Escape and backdrop interactions dismiss the viewer and stop playback.
+- Public optimized videos/posters are under `dist/assets/testimonials/`; file paths are configured in `site-content.json`.
+- Names: Joey; Justin · Lovelife; Mariah · Galaxy; Tina · LLC; Urray.
+- Original vertical files on the first PC: `D:\Video Testimonials`. These originals are not automatically transferred to another laptop. The optimized versions needed to run the current website are in Git.
+
+### Film collections
+
+Under “One day. Your way of telling it.” there are **five** film categories, each opening the right playlist in an on-page viewer, rather than opening the same contact page. The viewer has category tabs and an external YouTube fallback.
+
+| Category | YouTube playlist ID |
+| --- | --- |
+| Teaser | `PLTJYgOv-gLGxnwtKaJUSAVhdEFetGIQ0l` |
+| Highlights | `PLTJYgOv-gLGyGXBqcTp2KVwifuH-9bVqJ` |
+| Short Films | `PLTJYgOv-gLGzYg4VT92ZYntRnNjRx0Yym` |
+| Feature Film | `PLTJYgOv-gLGzKwHuoKmDO-195R_iY17FO` |
+| Traditional Films NRI | `PLTJYgOv-gLGwqnnWWfL8VfENibNW5Sh1J` |
+
+The no-native-controls requirement applies to the testimonial clips. The film category viewer currently uses YouTube's embedded player. Do not claim its video URLs are hidden or download-protected.
+
+### Packages
+
+- Dedicated `/packages/` page and **Packages** link in the shared navigation.
+- Homepage overview highlights three partnerships and links to the full packages/spec sheet.
+- Original content source: https://www.wedditors.com/packages. Its main content was seven screenshot images; these were read and transcribed into editable text, not embedded as unreadable screenshots.
+- Plans: **The First Cut**, **Season Partner**, **Studio Partnership**.
+- Includes ten comparison features, six add-ons, pricing explanation and five package FAQs.
+- No invented prices. Quotes depend on footage volume, event count and turnaround. The original source's internal drafting note about unpublished price points was not published as customer-facing copy.
+- Responsive borderless comparison table scrolls horizontally on mobile.
+- WhatsApp button: https://wa.me/918700709969 — **+91 8700709969**.
+- Bottom CTA opens `/contact/`. Individual plan CTAs pass `?package=...`, display the partnership name in the contact form and include it in the prepared email.
+
+## 6. Pending work — do not claim these are live
+
+### A. Real contact form submission
+
+**Current:** the contact form prepares an email and opens the visitor's email app with `mailto:contact@wedditors.com`. It does not currently save records in a backend, Google Sheet or enquiry dashboard.
+
+**Owner's request:** use an existing free service, not a custom backend. Save enquiries in a Google Sheet, send an alert to `contact@wedditors.com`, and keep a dashboard/record store for tracking. It should work with future Hostinger hosting too.
+
+**Recommended, not yet selected/activated:** Tally Free embedded on the contact page. See `ENQUIRY-SETUP.md` for details and official sources. Use an account created with `contact@wedditors.com` for free owner notifications. Native Google Sheets sync is free; free forms retain Tally branding. Plans can change, so verify service limits when connecting it.
+
+**Next action when the owner asks:** obtain or create the intended published Tally form with the owner, enable notifications, connect the intended Google Sheet and embed the form. Preserve package context. Verify a test submission in all three destinations before reporting success. Account sign-in/Google authorization may require the owner's participation. No form ID or authorized Google Sheets connection has been supplied to this website yet.
+
+### B. Instagram latest five posts
+
+**Owner's preference:** always show the latest **five** posts from the business account `@wedditors`, newest first, with automatic refresh. This supersedes the earlier request for manually curated film-only embeds.
+
+The current website does **not** have a verified working live feed. An account-connection/token/permissions investigation was in progress; configuration alone is not a working integration. There is no confirmed deployed server endpoint. GitHub Pages cannot execute a private token-based server integration.
+
+The original PC may contain `D:\Wedditors Website\.private\instagram-token.txt`. It is intentionally ignored by Git. Never print it, commit it, put it into `dist/` or use a client-side environment variable to expose it. Recheck token validity and required permissions privately if this work resumes. Transfer secrets separately and securely only when needed; do not paste them into a public handover or repository.
+
+### C. Hostinger / production domain
+
+Hostinger deployment and domain migration are future tasks. GitHub Pages is the current working preview. Do not change Wix, DNS or hosting configuration just because the local clone exists. A future move needs the intended Hostinger account/hosting path and an explicit migration request. Keep the form and Instagram backend choices compatible with the selected hosting.
+
+### D. Self-hosted portfolio videos
+
+The owner may supply server-hosted videos later. `filmMedia` in `site-content.json` can map existing film IDs to local MP4/poster paths. Most portfolio/collection films still use YouTube. Browser-playable media cannot be promised as undiscoverable or download-proof. Do not claim all portfolio videos have already been migrated.
+
+## 7. What is not in Git
+
+Ignored folders include `.private/`, `backups/`, `workspace-support-*/`, `.pages/`, `node_modules/` and `.env` files. Review `.gitignore` before staging.
+
+Original-PC reference locations (not required to run the current site):
+
+- `D:\Wedditors Website\backups\before-rotating-testimonials-2026-10-29`
+- `D:\Wedditors Website\backups\before-packages-2026-10-29`
+- `D:\Wedditors Website\workspace-support-2026-10-29` — archived tooling, source screenshots, visual proofs.
+- `D:\Video Testimonials` — original uploaded media.
+- `C:\Users\Mannu\Downloads\Oryzo Experience Research.docx` — earlier experience reference.
+- Design inspiration supplied by owner: https://oryzo.ai/ — inspiration for movement/experience, not permission to replace Wedditors branding.
+
+If one of these becomes necessary, ask for that specific file or safely transfer it from the original PC. Do not assume local paths exist on another machine.
+
+## 8. Verification and next-session checklist
+
+Already checked for the latest implementation: desktop/mobile packages layout, package navigation and CTA context, expandable FAQs, horizontal spec comparison, all five playlist mappings, testimonial card rotation, custom video playback/pause and blurred backdrop. The associated GitHub Pages deployment completed successfully. Future edits still need their own relevant verification.
+
+For each meaningful website update:
+
+1. Read current Git state and the relevant source layer.
+2. Preserve existing work; back up affected files under ignored `backups/`.
+3. Make source/config changes, rebuild `dist/`, check JavaScript syntax and Pages asset validation.
+4. Test the affected desktop/mobile behavior, links and video/form interactions. Do not send real enquiries or change external integrations unintentionally during testing.
+5. Review the diff and ensure no secrets/private files are staged.
+6. When publication is requested/authorized, commit and push the intended source plus generated files; wait for deployment success and inspect the live result.
+7. Update this handover when a pending integration is actually connected or the project architecture changes.
+
+The next chat should resume from the owner's next request, rather than automatically rebuilding completed work or treating all future integrations as already authorized to connect.
