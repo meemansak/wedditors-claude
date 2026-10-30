@@ -12,7 +12,7 @@
     "node": "^22.0.0 || ^24.0.0"
   },
   "scripts": {
-    "build": "node tools/build-local.mjs .",
+    "build": "node tools/build-local.mjs . && node operations/scripts/build-demo.mjs --out dist/app-preview --base /app-preview/",
     "build:pages": "npm run build && node tools/build-pages.mjs .",
     "dev": "node server.mjs dist 4174",
     "preview": "node server.mjs dist 4174",
@@ -25,3 +25,4 @@
     "mysql2": "^3.24.6"
   }
 }
+

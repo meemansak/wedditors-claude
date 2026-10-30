@@ -42,3 +42,10 @@ jobs:
           DB_NAME: operations_ci
           DB_USER: root
           DB_PASSWORD: disposable-ci-password
+      - name: Verify the existing website with the preview build
+        working-directory: .
+        run: |
+          npm ci
+          npm run build
+          npm run check
+          npm test

@@ -7,12 +7,15 @@
     "node": "^22.0.0 || ^24.0.0"
   },
   "scripts": {
-    "dev": "node scripts/preview.mjs",
+    "dev": "node scripts/build-demo.mjs && node scripts/serve-demo.mjs",
     "start": "node app.mjs",
     "build": "node scripts/check.mjs",
     "check": "node scripts/check.mjs",
     "test": "node --test test/*.test.mjs",
-    "admin:create": "node scripts/create-admin.mjs"
+    "admin:create": "node scripts/create-admin.mjs",
+    "build:demo": "node scripts/build-demo.mjs",
+    "dev:demo": "node scripts/build-demo.mjs && node scripts/serve-demo.mjs",
+    "dev:server": "node scripts/preview.mjs"
   },
   "dependencies": {
     "express": "^5.3.0",

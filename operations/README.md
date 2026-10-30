@@ -73,8 +73,14 @@ npm run build
 npm test
 ```
 
-`npm run dev` starts a disposable, in-memory **fictional QA preview**. It does not connect to MySQL or Sheets. Its `/demo/admin`, `/demo/manager`, `/demo/qc`, `/demo/editor` and `/demo/client` routes select public demo personas without requiring real credentials. Those routes do not exist in production. The preview also accepts the documented fictional login in `scripts/preview.mjs`. Never deploy `npm run dev`, connect the preview to real records, or reuse its test password.
+`npm run dev` builds and serves the browser-only sample preview at `/app-preview/`. It uses sample records saved only in browser local storage and a role selector, with real credential controls disabled. `npm run dev:server` starts the disposable, in-memory **fictional server QA preview**. It does not connect to MySQL or Sheets. Its `/demo/admin`, `/demo/manager`, `/demo/qc`, `/demo/editor` and `/demo/client` routes select public demo personas without requiring real credentials. Those routes do not exist in production. The preview also accepts the documented fictional login in `scripts/preview.mjs`. Never deploy `npm run dev`, connect the preview to real records, or reuse its test password.
 
 The GitHub workflow tests Node 22 and 24 with a disposable MySQL 8 database. MySQL HTTP tests refuse to run unless `DB_NAME=operations_ci`; they clear that test database's app records. Do not set `MYSQL_TESTS` on a live app. Production schema/persistence tests must pass before launch.
 
 Local verification: syntax/asset checks; API integration tests for role isolation, financial privacy, assignment changes, locks, password changes, CSRF, stale edits, QC/client handoffs, partial and duplicate payments, signature/replay checks, transaction rollback, Unicode signatures and formula escaping. Browser QA uses fictional records and covers dashboard rendering, project creation, progress updates and client revision submission. A physical phone install test and live Hostinger/MySQL/Sheets checks remain required after environment setup.
+
+## Temporary interactive preview
+
+The public website build also generates `dist/app-preview/` from the same UI and domain functions. This route is an openly accessible sample demo, with an explicit sample-data banner and role selector. It does not make requests to the website API, authenticate users, connect to MySQL or Sheets, register a service worker, or store real passwords. Changes affect only the visitor's browser local storage and Reset samples restores the fixtures. Account/password controls are disabled. It is for reviewing the product before the separately hosted operations app is configured.
+
+The root website build invokes `operations/scripts/build-demo.mjs --out dist/app-preview --base /app-preview/` after its existing site generator. Pushes to main use the existing Hostinger auto-deployment. No DNS, database, production secrets, contact form, or main-site navigation settings change for this preview.
