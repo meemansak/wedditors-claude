@@ -1,0 +1,21 @@
+{
+  "name": "wedditor-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wedditors wedding film editing website — static site with a Node.js build.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/meemansak/Wedditor-Website.git"
+  },
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0"
+  },
+  "scripts": {
+    "build": "node tools/build-local.mjs .",
+    "build:pages": "npm run build && node tools/build-pages.mjs .",
+    "dev": "node server.mjs dist 4174",
+    "preview": "node server.mjs dist 4174",
+    "check": "node --check dist/app.js"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "filmsEdited": 2300,
+  "markets": [
+    "USA",
+    "UK",
+    "Canada",
+    "Europe",
+    "New Zealand",
+    "Australia"
+  ],
+  "founders": [
+    {
+      "name": "Meemansak Bharti",
+      "role": "Director of Operations and Post Production",
+      "imageAlt": "Meemansak 2.jpg",
+      "bio": "Co-founder. Leading operations and post production, with care for every project and every frame."
+    },
+    {
+      "name": "Swapnil",
+      "role": "Business Development & Creative Strategy",
+      "imageAlt": "Swapnil Co-Founder Wedditors",
+      "bio": "Co-founder. Building filmmaker partnerships and shaping the creative direction behind the work."
+    }
+  ],
+  "testimonials": [
+    {
+      "name": "Tony",
+      "quote": "Wedditors editing firm has consistently met and exceeded our expectations."
+    },
+    {
+      "name": "Aakash",
+      "quote": "They really strive to understand your preferences & style, listen to and encourage feedback, and are obviously focused on making great work."
+    },
+    {
+      "name": "Michael",
+      "quote": "I had a great experience with Wedditors. I sent over the files and they executed the edit perfect. I would recommend them to anyone that needs editing services."
+    }
+  ],
+  "videoTestimonials": [
+    {
+      "poster": "/assets/testimonials/joey-vertical.jpg",
+      "caption": "Joey",
+      "aspect": "9 / 16",
+      "file": "/assets/testimonials/joey-vertical.mp4",
+      "name": "Joey"
+    },
+    {
+      "poster": "/assets/testimonials/justin-lovelife-vertical.jpg",
+      "caption": "Justin · Lovelife",
+      "aspect": "9 / 16",
+      "file": "/assets/testimonials/justin-lovelife-vertical.mp4",
+      "name": "Justin · Lovelife"
+    },
+    {
+      "poster": "/assets/testimonials/mariah-galaxy-vertical.jpg",
+      "caption": "Mariah · Galaxy",
+      "aspect": "9 / 16",
+      "file": "/assets/testimonials/mariah-galaxy-vertical.mp4",
+      "name": "Mariah · Galaxy"
+    },
+    {
+      "poster": "/assets/testimonials/tina-llc-vertical.jpg",
+      "caption": "Tina · LLC",
+      "aspect": "9 / 16",
+      "file": "/assets/testimonials/tina-llc-vertical.mp4",
+      "name": "Tina · LLC"
+    },
+    {
+      "poster": "/assets/testimonials/urray-vertical.jpg",
+      "caption": "Urray",
+      "aspect": "9 / 16",
+      "file": "/assets/testimonials/urray-vertical.mp4",
+      "name": "Urray"
+    }
+  ],
+  "reels": [],
+  "clients": [],
+  "filmMedia": {},
+  "instagramFeed": {
+    "username": "wedditors",
+    "mode": "latest",
+    "limit": 5,
+    "mediaFilter": "all",
+    "refreshMinutes": 30,
+    "connectionStatus": "pending"
+  },
+  "filmCollections": [
+    {
+      "name": "Teaser",
+      "description": "A glimpse. A feeling. The beginning of a story.",
+      "playlist": "PLTJYgOv-gLGxnwtKaJUSAVhdEFetGIQ0l"
+    },
+    {
+      "name": "Highlights",
+      "description": "The moments that stay, brought together.",
+      "playlist": "PLTJYgOv-gLGyGXBqcTp2KVwifuH-9bVqJ"
+    },
+    {
+      "name": "Short Films",
+      "description": "A complete story, beautifully considered.",
+      "playlist": "PLTJYgOv-gLGzYg4VT92ZYntRnNjRx0Yym"
+    },
+    {
+      "name": "Feature Film",
+      "description": "More of the day. More room for the story.",
+      "playlist": "PLTJYgOv-gLGzKwHuoKmDO-195R_iY17FO"
+    },
+    {
+      "name": "Traditional Films NRI",
+      "description": "Every tradition. Every celebration. Held close.",
+      "playlist": "PLTJYgOv-gLGwqnnWWfL8VfENibNW5Sh1J"
+    }
+  ]
+}

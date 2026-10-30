@@ -1,0 +1,17 @@
+@font-face{font-family:WedditorsFashion;src:url('/assets/italiana.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+/* A crisp editorial masthead and a quiet, pointer-following light. */
+@font-face{font-family:WedditorsNavigation;src:url('/assets/manrope.ttf') format('truetype');font-style:normal;font-weight:200 800;font-display:swap}
+.world-masthead{font-family:WedditorsFashion,Georgia,serif!important;font-weight:400;font-synthesis:none;font-size:14.5vw!important;letter-spacing:-.035em;line-height:1.05;text-shadow:none!important;pointer-events:auto;z-index:3;cursor:default;--glow-opacity:0}
+.world-masthead:after{content:attr(data-glow);position:absolute;inset:0;padding:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;color:transparent;background:radial-gradient(ellipse 150px 115px at var(--glow-x,50%) var(--glow-y,50%),#fffefb 0%,#fffdf5e6 28%,#f4f1e800 100%);background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 0 5px #fffdf580) drop-shadow(0 0 14px #f4f1e84d);opacity:var(--glow-opacity);transition:opacity 450ms ease;pointer-events:none}
+header .wordmark{display:flex;align-items:center;justify-content:center;width:57px;height:62px;flex-shrink:0;padding:4px 0}
+header .brand-logo{height:100%;width:100%;object-fit:contain;filter:brightness(0) invert(1);transition:filter 450ms ease}
+header.header-light .brand-logo{filter:brightness(0) saturate(100%) invert(10%) sepia(17%) saturate(1113%) hue-rotate(91deg) brightness(92%) contrast(91%)}
+header nav,body:has(.cinema-journey) header nav{font-family:WedditorsNavigation,HelveticaSite,Arial,sans-serif;font-size:11px;font-weight:500;letter-spacing:.095em;gap:27px}
+header nav a{transition:opacity 250ms ease;text-underline-offset:6px;text-decoration-thickness:1px}
+header nav a:hover,header nav a:focus-visible{text-decoration-line:underline;opacity:1}
+.world-hint>span:empty,.world-link>span:empty,.button>span:empty,.nav-contact>span:empty{display:none}
+.world-link{justify-content:center!important;min-width:0!important;gap:0!important}
+@media(max-width:1100px) and (min-width:701px){header nav,body:has(.cinema-journey) header nav{font-size:10px;gap:18px}}
+@media(max-width:700px){.world-masthead{font-size:14.5vw!important;padding:100px 3.2% 25px;line-height:1.1}.world-masthead:after{background:none;display:none}header .wordmark{width:48px;height:57px}header nav,body:has(.cinema-journey) header nav{font-size:13px;letter-spacing:.075em;gap:13px}.menu-toggle{font-family:WedditorsNavigation,HelveticaSite,Arial,sans-serif;font-size:12px}}
+@media(hover:none){.world-masthead:after{display:none}}
+@media(prefers-reduced-motion:reduce){.world-masthead:after{transition:none}}

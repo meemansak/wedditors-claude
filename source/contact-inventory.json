@@ -1,0 +1,193 @@
+{
+  "fields": [
+    {
+      "label": "First name",
+      "name": "",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "label": "Last name",
+      "name": "",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "label": "Company / Brand Name",
+      "name": "",
+      "required": false,
+      "type": "text"
+    },
+    {
+      "label": "Website",
+      "name": "",
+      "required": false,
+      "type": "url"
+    },
+    {
+      "label": "Email",
+      "name": "",
+      "required": true,
+      "type": "email"
+    },
+    {
+      "label": "Phone. Phone",
+      "name": "",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "label": "Portfolio",
+      "name": "",
+      "required": false,
+      "type": "url"
+    },
+    {
+      "label": null,
+      "name": "What services do you sell?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "What services do you sell?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "What services do you sell?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "How many weddings do you film per year?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "How many weddings do you film per year?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "How many weddings do you film per year?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "How many weddings do you film per year?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "How many weddings do you film per year?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "How many weddings do you film per year?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": "Do you have projects available to edit now, or, when will you have projects to submit?",
+      "name": "",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "label": null,
+      "name": "What is your editing platform?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "What is your editing platform?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "What is your editing platform?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "What is your editing platform?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": null,
+      "name": "What is your editing platform?",
+      "required": false,
+      "type": "checkbox"
+    },
+    {
+      "label": "If you have edits available for us now, how many?",
+      "name": "",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "label": "Where do you normally film weddings? ",
+      "name": "",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "label": "Yes",
+      "name": "are_you_interested_in_photo_editing_1",
+      "required": false,
+      "type": "radio"
+    },
+    {
+      "label": "No",
+      "name": "are_you_interested_in_photo_editing_1",
+      "required": false,
+      "type": "radio"
+    },
+    {
+      "label": "Got something to say before we go",
+      "name": "",
+      "required": false,
+      "type": "textarea"
+    }
+  ],
+  "images": [
+    {
+      "alt": "Wedding at the countryside",
+      "src": "https://static.wixstatic.com/media/11062b_629166e601a048ff86c3f7dff64ba765~mv2.jpg/v1/crop/x_893,y_0,w_3051,h_3333/fill/w_590,h_671,fp_0.48_0.50,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Wedding%20at%20the%20countryside.jpg"
+    },
+    {
+      "alt": "4.png",
+      "src": "https://static.wixstatic.com/media/142b26_897985b6f68e466e8509e43710eb0287~mv2.png/v1/crop/x_565,y_450,w_918,h_918/fill/w_49,h_49,al_c,q_85,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/4.png"
+    },
+    {
+      "alt": "bride-6552057.jpg",
+      "src": "https://static.wixstatic.com/media/142b26_10b52ec13eec4eef8ede1b2512be9888~mv2.jpg/v1/fill/w_147,h_87,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/bride-6552057.jpg"
+    },
+    {
+      "alt": "LinkedIn",
+      "src": ""
+    },
+    {
+      "alt": "Facebook",
+      "src": ""
+    },
+    {
+      "alt": "Instagram",
+      "src": ""
+    }
+  ],
+  "text": "UNLIMITED REVISIONS ON FIRST PROJECT.\nWEDDITORS\nABOUT\nSERVICES\nPROCESS\nDELIVERABLES\nPORTFOLIO\nCONTACT\n\nLet’s turn your vision into a film worth remembering.\n\nFirst name*\nCompany / Brand Name\nWebsite\nEmail*\nPhone*\nPortfolio\nWhat services do you sell?*\nFilmmaking only\nFilm & Photo\nPrimarily photography, but I offer filmmaking as well\nHow many weddings do you film per year?*\n1-15\n15-25\n25-40\n40-60\n60-100\n100+\nDo you have projects available to edit now, or, when will you have projects to submit?*\nWhat is your editing platform?*\nPremiere\nFCPX\nResolve\nDoesn't Matter\nOther\nIf you have edits available for us now, how many?*\nWhere do you normally film weddings? *\nAre you interested in photo editing?*\nYes\nNo\nGot something to say before we go\nSubmit\nWEDDITORS\nOur Work\nHighlights\nReels\nTeasers\nShortfilms\nMenu\nAbout\nServices\nProcess\nDeliverables\nContact\nContact Us\ncontact@wedditors.com\n+91 7247215501\n+91 8700709969 \n\n© by WEDDITORS 2025, built by Asterisks.Inc"
+}

@@ -1,0 +1,28 @@
+/* Fashion editorial display type, balanced with the original wedding italics. */
+@font-face{font-family:WedditorsEditorial;src:url('/assets/libre-bodoni.ttf') format('truetype');font-weight:400 700;font-style:normal;font-display:swap}
+:root{--serif:WedditorsEditorial,Baskervville,Georgia,serif;--reading-serif:Baskervville,Georgia,serif}
+h1,h2,h3{font-weight:400;font-synthesis:none;font-optical-sizing:auto;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
+h1 em,h2 em,h3 em{font-family:Ivy,Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.025em}
+.wordmark,.world-masthead{font-family:Baskervville,Georgia,serif}
+.world-panel h1,.world-panel h2{line-height:1.1;letter-spacing:-.045em}
+.partner-copy h2{max-width:11ch;line-height:1.12;letter-spacing:-.04em}
+.workflow-heading h2,.trust>h2,.format-showcase>h2,.testimonial-stories>h2,.founder-intro h2,.light-switch-close h2{line-height:1.12;letter-spacing:-.04em}
+.workflow-card h3,.trust-grid h3{line-height:1.16;letter-spacing:-.025em}
+.service-title-light h3{line-height:1.14;letter-spacing:-.04em;padding:.06em .02em}
+.format-tile-copy h3{line-height:1.13;letter-spacing:-.025em}
+.founder-pair figcaption h3{font-size:clamp(28px,2.65vw,40px);line-height:1.2;letter-spacing:-.025em;min-height:2.4em}
+.achievements h2{letter-spacing:-.055em;line-height:1.08;font-variant-numeric:lining-nums}
+.review-card blockquote{font-family:var(--reading-serif);letter-spacing:-.01em;line-height:1.55}
+.eyebrow,.section-label{letter-spacing:.18em;line-height:1.65}
+nav,.button{letter-spacing:.12em}
+.page-intro h1,.contact-aside h1{line-height:1.14}
+@media(min-width:1200px){.format-tile-copy h3{font-size:clamp(30px,2.65vw,42px)}}
+@media(max-width:700px){
+  .world-panel h1,.world-panel h2{line-height:1.13;letter-spacing:-.035em}
+  .partner-copy h2{font-size:clamp(43px,12.8vw,56px);max-width:11ch}
+  .workflow-heading h2,.trust>h2,.format-showcase>h2,.testimonial-stories>h2,.founder-intro h2{font-size:clamp(40px,11.7vw,52px);line-height:1.14}
+  .founder-pair figcaption h3{font-size:clamp(22px,6.2vw,28px);min-height:2.4em;line-height:1.2}
+  .service-title-light h3{font-size:clamp(44px,13.5vw,65px);overflow-wrap:normal}
+  .light-switch-close h2{font-size:clamp(38px,11.5vw,49px);line-height:1.17}
+  .eyebrow,.section-label{letter-spacing:.14em}
+}

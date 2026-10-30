@@ -1,0 +1,383 @@
+EXPERIENCE DESIGN RESEARCH  •  REFERENCE SITE: ORYZO.AI
+How Oryzo Works:The Experience, Decoded
+A scroll-by-scroll research document on the page architecture, storytelling, typography, colour, motion and 3D patterns that make oryzo.ai feel the way it does, plus a build blueprint and reusable principles for making a site in this class, for a different brand.
+This document studies the experience design only. It does not copy Oryzo's brand, copy, jokes or product. Where a behaviour could not be inspected with the tools available, the document says so plainly instead of guessing.
+Researched from the live homepage at https://oryzo.ai/ on 26 October 2026. Site credited on its own page to the creative team at Lusion. Prepared as a reusable build resource.
+
+Read every claim by its confidence level
+A scroll experience is part structure, which can be verified, and part motion, which often cannot be verified without watching it run frame by frame. This document keeps the two separate.
+Label
+What it means
+Observed
+Present in the page content, order, copy or asset names retrieved from the live site. Safe to treat as fact about the site.
+Inferred
+A reasoned reading of how a section most likely behaves, based on its structure and on standard patterns for this class of site. Likely, not proven.
+Not inspected
+Could not be confirmed with the available tools. The document names it as unknown and gives a build recommendation instead of a claim.
+
+The one-line finding. Oryzo is not a product page with animations added. The scroll itself is the product demo. Every section is a small scene, the object stays at the centre of the story, and the copy escalates the joke while the design stays completely serious. That contrast, deadpan design around an absurd claim, is the experience.
+What this document gives a build team
+A 12-act map of the page, in scroll order, with the job of each act.
+The storytelling arc, and why the order matters more than any single effect.
+Typography, colour and material rules that can be re-skinned for another brand.
+A taxonomy of the motion types used, with honest limits on what was measurable.
+A concrete implementation blueprint: stack, scroll choreography spec, timing values and a mobile plan.
+Twelve reusable principles and a pre-build checklist.
+What Oryzo actually is, and why that matters for the design
+OBSERVED
+Oryzo presents itself as an AI breakthrough: "Made for mugs. Built for tables" and "The world's most unnecessarily sophisticated cork coaster." The product, called ORYZO-1, is described in the language of a machine-learning model release: an "open-weight model designed to be lightweight and easy to carry," released as a 3D model in OBJ format, with its own benchmark (WoodenBench), peer review and BibTeX citation.
+The product is a plain cork coaster. The page itself gives the joke away in a footnote: the asterisk after "AI*" resolves to "* Adobe Illustrator." The acknowledgements credit the site to the creative team at Lusion, a studio known for real-time WebGL work.
+Why a builder should care about the joke
+The format is the lesson, not the gag. Strip the humour away and the skeleton is a best-in-class product launch: hero claim, capability scenes, sustainability proof, social proof, comparison tiers, then a research-paper close. That skeleton transfers to a serious product unchanged.
+One object, held centre-stage. There is a single hero object (the coaster, as a real 3D model) and the entire page orbits it. No competing product shots, no feature grid sprawl.
+Serious craft signals trust. Spec labels, measurements and citations are typeset with genuine care. The design discipline is what makes the absurd copy land, and on a real product that same discipline is what makes claims feel credible.
+Transfer rule: Borrow the launch structure, the single-object focus and the spec-sheet discipline. Invent your own voice. Copying Oryzo's jokes or AI-parody framing would read as imitation and would date immediately.
+One long page, twelve acts, no menu-led structure
+OBSERVED  •  ORDER IS THE PAGE'S OWN SCROLL ORDER, AS RETRIEVED FROM THE LIVE HOMEPAGE
+Act
+Section
+Its job in the experience
+1
+Hero: "Made for mugs. Built for tables."
+One claim, one object, one video thumbnail with a PLAY prompt. Nothing competes.
+2
+"Isn't just a coaster" + hover gag
+First interactive moment: "Try to hover hand", "AI fills in the gaps. We said high five. It heard six." Play starts early.
+3
+"So portable, it's wearable"
+Absurd escalation with a mock warning label and a social-post style frame (Issue No. 00124).
+4
+ORYZO-1 model card
+"An open-weight model designed to be lightweight and easy to carry."
+5
+Capability scenes
+Lift ("Rise above mediocrity"), heat ("Thermodynamic stability"), shape ("Now 37.9% More Circular"). One benefit per scene.
+6
+Spec strip
+Temperature-style controls, "Friction coefficient (est): 0.80", "100% Plant-based". Numbers as texture.
+7
+Sustainability
+Real cork facts in the same deadpan frame: first harvest at 25 years, 9-year regrowth, zero power draw in use.
+8
+Testimonials
+"People all around the world love Oryzo." Rated cards (5/5, 4.5/5) from deliberately unreliable narrators.
+9
+Social-content grid
+A wall of poster-like tiles: "Runs on the edge", "Always On, 24/7 uptime", "Runs on RTX 3090", "Drop-Tested", "Legacy Support since the 5th millennium BCE".
+10
+Line-up comparison
+ORYZO / ORYZO Pro / ORYZO Pro Max. Stack 1 / 2 / 3, lift 1 / 2 / 3 coasters thick, material cork, connectivity none.
+11
+Research-paper close
+Abstract, Acknowledgements, Peer Review and a full BibTeX block for ORYZO-1.
+12
+Footer
+Quiet exit after the paper close. The page ends on the joke's most formal beat, not on a hard sell.
+
+Architectural patterns worth reusing
+No conventional navigation burden. The page is a single vertical narrative. The visitor's only decision is to keep scrolling, so every section must earn the next scroll.
+Alternating density. Big empty hero beats alternate with dense spec and grid sections. The rhythm, sparse then rich, is what stops a very long page from feeling long.
+Every act is self-contained. Each section carries its own headline, visual and punchline. A visitor who lands mid-page from a screenshot or a share still gets a complete scene.
+The catalogue comes late. Comparison tiers appear at Act 10, after desire and amusement are built. Pricing-style information is the reward for scrolling, not the opener.
+The arc: claim, escalate, prove nothing, get endorsed, publish the paper
+The sequence follows a classic launch narrative, executed with restraint. Read as beats, it is:
+Beat
+What happens
+1. The claim
+A plain benefit stated grandly: a coaster that lifts, insulates and grips. The visitor understands the product in seconds.
+2. The wink
+The hover-hand gag signals early that this page is playful and interactive. It teaches the visitor to try things, not just read.
+3. Escalation
+Wearable coasters, stunt warnings, issue numbers. Each scene raises the absurdity one notch, never two.
+4. Capability tour
+Lift, heat, circularity. Real product properties, framed as engineering triumphs, one per scene so each can have its own visual moment.
+5. Values
+Sustainability arrives mid-page, when attention is highest, and uses two real, memorable numbers: 25 years and 9 years.
+6. Social proof
+Testimonials with star ratings. The format is familiar, which is exactly why the unreliable reviewers are funny.
+7. The world around it
+The social tile grid shows the product living in culture: stickers, drop tests, GPU jokes. This is world-building, not features.
+8. The choice
+Three tiers that differ by one honest variable: how many coasters are stacked. Comparison as comedy and as clarity.
+9. The formal close
+Abstract, peer review, BibTeX. Ending in the most formal register available makes the whole page feel like a document, not an advert.
+
+Reusable lesson: Sequence beats intensity. A single strong effect repeated in the right order beats ten different effects in a random order. Write the beat sheet before designing any section.
+Three type voices: the shout, the spec sheet and the footnote
+Observed for the copy patterns below. Not inspected for the exact font family names and weights: the text extraction does not expose the CSS font stack, and this document does not guess one.
+1. Display headlines
+Oversized, short, broken across lines for rhythm: "Made for mugs. Built for tables.", "isn't just a coaster.", section words set almost as posters, like "sustainability" set large and lower-case. Headlines carry the entire claim; body copy is minimal.
+2. Spec and label type
+Small, technical, label-like text everywhere: "ISSUE NO. 00124", "Friction coefficient (est): 0.80", "DATE: 02/29/2026", "Stack: 1", "[ 5/5 ]". This voice mimics model cards and lab paperwork and does most of the world-building.
+3. Footnote and aside type
+Tiny clarifications that undercut the headline: "* Adobe Illustrator", "Damage: The Floor ;)", "very possibly rigged by us". The smallest type on the page carries the biggest jokes, which rewards close reading and screenshotting.
+4. Body copy
+Short, plain, confident sentences. "Pure cork sourced sustainably." "No compute. No tokens." Almost no paragraph runs longer than three lines. The page reads at a glance, in scroll, at speed.
+Type rules to reuse
+Set a strict scale jump: display type at roughly 6 to 10 times body size. The contrast is the design.
+Give labels their own consistent treatment (case, spacing, brackets) and never improvise a new label style mid-page.
+Let one word be a headline when one word is enough. Poster-scale single words pace the scroll.
+Keep body copy to claim-length. If a paragraph needs a fourth line, it is probably a second section.
+Use numbers as typography: 25, 9, 0.80, 37.9%. Large or precisely-set figures are visual elements, not just data.
+Colour comes from the material, not from decoration
+Inferred from the product and the page's visual language. Not inspected for exact CSS colour values: no stylesheet values were retrieved, so the values below are a working palette for a build, clearly approximate, not the site's measured values.
+Tone (working palette)
+Role
+Warm off-white ground
+The colour of paper and lab documents. Main background.
+Cork tan
+The product's own material colour, used as the primary accent.
+Deep cork brown
+For shadow, depth and the underside of the object.
+Near-black ink
+For headlines and body text.
+Pale stone
+For spec panels, cards and quiet section grounds.
+
+How the palette behaves
+One material, one palette. Because the product is cork, the whole page can live inside tans, browns and warm neutrals without ever feeling limited. A single-material product is a colour system for free.
+Backgrounds stay quiet. Warm paper tones keep attention on the object and the black display type. There is no competing brand colour fighting the product.
+Contrast does the hierarchy. Black type on warm off-white, then tan as the only warmth. Sections separate by tone shift, not by coloured blocks.
+Photography and 3D share the palette. Testimonial and social imagery is art-directed inside the same warm range, so real photos and rendered objects feel like one world.
+Transfer rule for a new brand: Pick the product's real material or environment and build the palette from it. If the product has no strong material, pick one environmental colour story and hold it for the entire page. Discipline, not variety, is what reads as premium.
+Four motion types carry the whole page
+Observed for the content cues that require motion. Inferred for the motion mechanics. Not inspected for easing curves, durations and trigger percentages: those cannot be read from a text extraction of the page.
+Motion type
+Where it appears
+What it does
+Reveal on entry
+Every act's headline and visual
+Sections arrive as scenes. Text and object enter together so the eye lands once, in the right place.
+Counting and measuring
+"25" years, "37.9% More Circular", friction 0.80, temperature-style controls (T = 10 / 1 / 0.1)
+Numbers behave like instruments. Counting or ticking figures make a static spec feel measured live.
+Hover and pointer gags
+"Try to hover hand": "We said high five. It heard six."
+Rewards curiosity early, teaches interactivity, and creates the page's most shareable moment.
+Object motion tied to scroll
+Capability scenes (lift, heat, circularity)
+The coaster itself performs each claim as the visitor scrolls: rising for lift, holding steady for stability. The demo is the animation.
+
+Reading the system
+Motion is section-scoped: each act has one primary movement idea, finished before the next act begins. Nothing animates continuously in the background competing for attention.
+Motion is claim-scoped: the animation demonstrates the headline it sits under. Lift animates upward. Circularity is about rotation and measurement. Form follows the sentence.
+Alternation: the page alternates scroll-driven moments (visitor controls pace) with pointer-driven moments (visitor plays). That alternation keeps a long page feeling interactive rather than cinematic-only.
+Honest limit: whether these reveals use GSAP ScrollTrigger, native scroll-driven CSS, or a custom WebGL loop could not be confirmed from the retrieved page content. The blueprint specifies a proven way to achieve the same behaviour; it does not claim to be the site's actual stack.
+A pinned stage, one rotating object, zero wasted 3D
+Sticky and pinned sections
+Inferred. The capability sequence (lift, thermodynamic stability, circularity) is structured as three claims about one object, the classic shape of a pinned-stage sequence: the stage stays fixed while scroll progress swaps the claim and transforms the object. The comparison act (Stack 1 / 2 / 3) has the same shape, one stage, three states.
+Not inspected. Pin distances, whether pinning is real CSS/JS pinning or simply tall sections with a sticky child, and the exact point at which states swap could not be confirmed from the retrieved content. Treat the pinned-stage reading as the design pattern to build, not as a verified fact about their code.
+The 3D object
+Observed. The page's own Abstract states that ORYZO-1 is "an open-weight 3D model of a cork coaster for rendering, simulation, and gloriously unnecessary research", released "in clean OBJ format". The product is therefore a genuine real-time 3D asset, not only photography, and the site is built by Lusion, a studio specialising in real-time WebGL experiences.
+One hero asset, reused everywhere. A single coaster model can rotate in the hero, rise in the lift scene, stack in the comparison, and spin in the paper close. One model, many scenes, consistent lighting.
+Rotation is the product demo. For a perfectly round, texture-led object, slow rotation shows material, edge and thickness better than any copy. The cork grain is the visual interest.
+Stacking is a 3D-native comparison. Pro and Pro Max are literally one and two more instances of the same model. The tier system is a transform, not a redesign.
+Build implication: Budget for one excellent 3D model with clean materials and studio lighting before budgeting for any other visual asset. On this class of site, the model is the photography, the demo and the brand mark at once.
+Note on a later desktop walkthrough: a subsequent full-page scroll pass described heavily scroll-scrubbed, reversible motion, a long pinned 3D showcase and a pinned horizontal carousel, plus heavier canvas sections that strained performance. Those observations are consistent with the pinned-stage pattern above, but exact pin lengths, libraries and whether the 3D is WebGL or a rendered sequence remain unconfirmed, so this document does not adopt specific viewport-height figures as fact.
+Timing is a feeling: unhurried, weighted, never twitchy
+Not inspected. No durations, easing curves or frame rates were measured from the live site in this research pass. The values below are a build specification for recreating the same feeling, based on the page's calm, premium pacing. They are recommendations, not measurements.
+Interaction
+Spec value
+Why
+Headline reveal on scroll entry
+700-900 ms, ease-out, 60-100 ms line stagger
+Long enough to feel deliberate, short enough to never block reading.
+Object transform within a pinned scene
+Scrubbed to scroll, with 0.3-0.5 s smoothing (lerp)
+Scroll-scrubbed motion with light smoothing feels physical; raw 1:1 scrub feels mechanical.
+Hero object rotation
+Continuous, roughly 8-14 s per revolution, pauses or slows on pointer interaction
+Slow rotation reads as premium product film; fast rotation reads as a loading spinner.
+Hover gag response
+Under 150 ms to first movement
+A joke that responds late is not a joke. Pointer feedback must feel instant.
+Counter / number tick
+900-1400 ms, ease-out, triggered once on entry
+Long enough to register as measurement, and it must run once, not restart on every scroll pass.
+Section-to-section background tone shift
+Cross-fade over the full overlap, no hard cut
+Tone changes should feel like light changing, not pages swapping.
+
+Timing principles behind the numbers
+One tempo for the whole site. Every duration above lives in the same family. Mixed tempos are the fastest way to make a page feel assembled rather than designed.
+Enter fast, settle slow. Elements should start moving immediately on trigger, then decelerate into place. Delayed starts feel like lag; abrupt stops feel cheap.
+Respect reduced motion. Provide a prefers-reduced-motion path where reveals become simple fades and the hero object sits still. This is part of the build, not an afterthought.
+Mobile is art-directed separately, not just shrunk
+Observed. The live site serves dedicated mobile versions of its imagery. Every testimonial and social-content image retrieved from the homepage exists in a mobile variant, for example:
+images/testimonies/astronut_MOBILE.webp, pirate_king_MOBILE.webp, youtuber_MOBILE.webp, attention_MOBILE.webp, flat_earth_MOBILE.webp
+images/social-content/edge_MOBILE.webp, always_on_MOBILE.webp, 3090_MOBILE.webp, perfect_MOBILE.webp, drop_test_MOBILE.webp, legacy_support_MOBILE.webp
+A dedicated video thumbnail (images/video_thumb.webp) fronts the hero film instead of autoplaying heavy media.
+What this proves, and what it does not
+Proven: mobile gets its own crops and assets, in modern WebP format. Someone made per-device art-direction decisions; the mobile page is a designed edition, not a squeezed desktop page.
+Proven: heavy media is gated behind a thumbnail and a PLAY prompt, which protects first load on mobile data.
+Not inspected: exact breakpoints, whether hover gags are replaced by tap equivalents on touch, mobile pin behaviour, and mobile frame rates. These need a device walkthrough and should be verified before a build quotes them as fact.
+Build rule: Plan the mobile edition at design time. Re-crop hero and testimonial imagery for portrait, replace hover interactions with tap or scroll equivalents, shorten pinned sequences, and keep the same beat sheet so the story survives intact on a small screen.
+What could not be inspected in this research pass
+The request asked for any uninspectable animation to be named clearly. This section is that record. Nothing below is guessed anywhere else in this document.
+Item
+Status and how to close the gap
+Animation libraries and code stack
+Not inspected. The retrieved page content does not expose scripts. Close the gap with a browser developer-tools session reading network requests and script names.
+Easing curves, durations, trigger points
+Not inspected. Requires frame-by-frame screen recording and measurement. The timing section gives spec values to build to instead.
+Exact pinning mechanics and pin distances
+Not inspected. Section structure suggests a pinned stage; the mechanism is unconfirmed. Verify with a slow scroll recording.
+Exact font families and colour values
+Not inspected. Requires computed-style inspection. The typography and colour sections therefore describe patterns and give an approximate working palette.
+WebGL specifics: renderer, model poly count, lighting rig
+Not inspected. Only the OBJ release and the 3D nature of ORYZO-1 are confirmed by the page's own text.
+Mobile breakpoints and touch behaviour
+Not inspected. Mobile asset variants are confirmed; layout behaviour at each breakpoint is not. A later walkthrough also could not resize the viewport, so mobile remains unverified.
+Performance: load time, frame rate, asset weight
+Not inspected. No performance trace was run in this pass. A later walkthrough noted heavy canvas sections saturating the main thread; treat that as a warning to budget performance, not as a measured benchmark.
+Screenshots
+Not captured in the deliverable. No screenshot files are embedded in this document. Section descriptions and quoted copy stand in for them. A follow-up visual pass can add a screenshot appendix.
+
+None of these gaps block a build. The architecture, story, type, colour and motion taxonomy, which are the parts a team actually builds from, are all established above. The gaps are refinements to verify during development, listed here so nobody mistakes them for findings.
+A proven stack for building a site in this class
+This blueprint is a recommendation, synthesised from the patterns above. It is not a claim about Oryzo's own technology.
+Layer
+Recommendation
+Page shell
+Single-page site, semantic sections in beat-sheet order. Server-rendered or static for fast first paint; content in one data file so copy can change without touching layout.
+3D object
+Three.js (WebGL) with one fixed full-stage canvas behind or beside the pinned sections. One product model (glTF for web delivery), one studio lighting rig, one material set. All scenes animate this single canvas.
+Scroll choreography
+GSAP with ScrollTrigger for pinned scenes, scrubbed transforms and reveal timelines. One master timeline per act; no competing scroll listeners.
+Smooth scrolling
+A light scroll-smoothing layer (for example Lenis) feeding the same progress values that drive the 3D canvas, so DOM and WebGL never drift apart.
+DOM reveals
+IntersectionObserver or ScrollTrigger batch for headline and card reveals, using the timing spec. Counters run once, on first entry.
+Media
+WebP images with separate mobile crops, a thumbnail-gated hero video, and lazy loading below the second act.
+Fallbacks
+If WebGL fails, the canvas is replaced by a poster image of the product and every section still reads correctly. Reduced-motion path as specified in the timing section.
+
+The single-canvas rule. One persistent 3D stage that the scroll re-choreographs, rather than a separate canvas or video per section. It keeps motion continuous across section boundaries, keeps memory and load cost to one model, and is what makes the object feel like it lives on the page instead of being embedded in it.
+Scroll choreography spec, act by act
+Beat
+Stage behaviour
+Build notes
+Hero
+Object centred, slow rotation, headline reveal
+Load the model first, everything else after. Poster fallback until the canvas is ready.
+First interaction
+Pointer-reactive element near the top
+One playful interaction in the first two screens. It teaches the visitor the page responds.
+Capability scenes
+Pinned stage, one claim per scroll segment, object transforms to match
+Pin for roughly 150-250% of viewport height per claim. Swap headline as the transform completes.
+Spec strip
+Counters and ticking figures on entry
+Run once. Keep figures set in the label type voice.
+Values section
+Calm, unpinned, large numerals
+Slow the page down here. No object theatrics; let two real numbers carry it.
+Testimonials
+Cards reveal in stagger
+60-100 ms stagger. Ratings set as labels, not star graphics, if the spec voice is used.
+Tile grid
+Poster tiles, subtle parallax difference between rows
+Keep parallax under roughly 40 px of travel. More than that fights reading.
+Comparison
+Pinned or stacked stage, state changes per tier
+Change one variable per tier. If tiers differ in five ways, the scene cannot show them.
+Formal close
+Static document styling, no motion except a final reveal
+Stillness at the end is a design choice. End quiet.
+
+Performance budget for the build
+Hero model and canvas interactive within 2.5 s on a mid-range phone connection; poster shown instantly before that.
+One 3D model, compressed textures, total 3D payload targeted under 2 MB.
+Scroll animations on transform and opacity only, at a steady 60 fps on a mid-range laptop.
+No layout shift after first paint: reserve space for every canvas, video thumbnail and image.
+Budget pinned scenes sparingly, one or two hero moments per page, and provide a lower-power fallback. Heavy canvas sections are the most likely source of jank on modest hardware.
+Twelve principles to build by, for any brand
+One object, centre stage. Pick the single thing the page is about and let everything orbit it.
+Write the beat sheet first. Claim, interaction, escalation, proof, choice, close, in order, before any design.
+One claim per scene. If a section makes two points, it is two sections.
+Animate the claim, not the page. Motion demonstrates the headline it sits under.
+Alternate sparse and dense. Empty hero beats, then rich spec and grid sections. Rhythm stops a long page feeling long.
+Three type voices, held strictly. Display, label and body. No fourth voice appears mid-page.
+Colour from the material. Build the palette from the product or its world, then hold it without exception.
+Numbers are visuals. Set key figures large or precisely, and let them tick or count on entry, once.
+Teach interactivity early. One small, fast, rewarding interaction in the first two screens.
+One tempo everywhere. All durations from one family. Enter fast, settle slow.
+Design the mobile edition. Own crops, tap equivalents, shorter pins, same story.
+End quiet and formal. A calm, document-like close makes everything before it feel considered.
+Pre-build checklist
+Beat sheet written and approved before design starts.
+Hero object chosen; 3D model or hero film commissioned first.
+Type scale and label treatment defined as a system, with examples.
+Palette sampled from the product's material or world, five tones maximum.
+Timing spec agreed, including the reduced-motion path.
+Mobile crops and tap equivalents planned alongside desktop, not after.
+Fallbacks specified: no WebGL, slow connection, reduced motion.
+Voice is the brand's own. Structure is borrowed; jokes, copy and framing are not.
+
+APPENDIX A  •  RECOMMENDED, NOT THE REFERENCE SITE'S CONFIRMED STACK
+Recommended code libraries and when to use each
+Read this first: The libraries below are recommended implementation choices for building a similar experience from scratch, with your own brand, copy and assets. They are not presented as the actual stack used by oryzo.ai. That stack could not be confirmed from the visible page, and no part of this appendix claims otherwise.
+Pick the smallest set that does the job. Every library added is load weight, maintenance and a new way for scroll and 3D to fall out of sync. Start with GSAP + ScrollTrigger and Lenis, add Three.js only if a real 3D object earns its place, and add nothing else without a specific reason.
+Library
+Use it for
+When to use it / caution
+GSAP + ScrollTrigger
+Pinned sections, scroll-scrubbed timelines, reversible animations, word and line reveals.
+The core motion library for this kind of page. Use it for any pinned or scrubbed scene. One master timeline per act; do not run competing scroll listeners alongside it.
+Lenis
+Smooth scrolling.
+Integrate it with ScrollTrigger so scroll position stays in sync (drive ScrollTrigger from Lenis and call ScrollTrigger.update on scroll). Always provide a normal-scroll fallback if Lenis fails or is disabled.
+Three.js
+Real-time 3D, only if a real 3D object is needed.
+Use a single lightweight GLTF model, limit polygons and textures, use one canvas and one lighting rig, and pause rendering when the canvas is off-screen. If no real 3D is needed, use a CSS 3D transform or a scroll-scrubbed image or video sequence instead, it is far cheaper.
+React Three Fiber + drei
+Declarative 3D inside a React app.
+Only if the build is already React or Next.js and the team wants declarative 3D. Do not add React just for one 3D scene.
+Tailwind CSS or plain CSS
+Layout, type scale and colour tokens.
+Either is fine. Keep design tokens (colours, type sizes, spacing, timing values) in one place so the whole page stays consistent and can be re-skinned.
+Framer Motion
+Declarative animation in React.
+An alternative to GSAP if the site is React-only. Choose one motion system, not both. Do not use Framer Motion in addition to GSAP.
+Splitting or manual text splitting
+Word-by-word and line-by-line reveals.
+Split headline text into words or lines and stagger the reveal. Note: GSAP SplitText is a paid Club plugin, so manual splitting is the free alternative. Preserve readable, accessible text for screen readers.
+IntersectionObserver + lazy loading
+Triggering reveals, counters and media only when needed.
+For images, video and canvas sections outside the viewport. Load heavy media lazily below the hero, run counters once on first entry, and do not initialise canvas work the visitor has not reached.
+Accessibility and performance helpers
+prefers-reduced-motion support, WebP/AVIF images, compressed video, static fallbacks.
+Respect prefers-reduced-motion, serve WebP or AVIF images and compressed video, and provide a static fallback for every pinned or canvas scene so the page still reads with motion or WebGL unavailable.
+
+Warning: Use at most two pinned scenes per page. Budget canvas performance from the start, keep total 3D and video weight low, animate transform and opacity where possible, and test on a mid-range phone before adding more motion. If it janks on a mid-range phone, shorten or unpin a scene, do not add another effect.
+
+APPENDIX B  •  COPY, FILL THE PLACEHOLDERS, PASTE
+Copy-paste prompts to give to an AI builder or developer
+How to use these prompts: copy one prompt at a time, replace every placeholder in [square brackets] with your own product, audience, copy, colours and fonts, and paste it to the AI builder or developer. Use the master prompt first, then the section prompts in order, then the mobile and QA prompts last. Every prompt already says not to copy the reference site, keep that line in when you paste.
+Do not invent copy, stats, clients or testimonials in any prompt. Where a prompt needs words, numbers or images, supply your own or leave a clearly labelled placeholder for them.
+1. Master prompt
+Build a single-page, dark, premium site for [my product/service: ___] for [audience: ___], using my colours [___], my fonts [___] and only copy I supply [paste copy here]. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research. Use one narrative arc and no separate pages: a fixed anchor nav, a hero, two long pinned scroll scenes, feature sections, one interactive toy, a product chooser, and one final reveal call to action. Use smooth scrolling and make all scroll animations reversible, so scrolling back plays each scene in reverse.
+2. Story prompt
+Outline the page in scroll order as: problem, absurd premium claim, proof, craft detail, interactive moment, comparison, reveal, and a single call to action. Use only copy I supply for [my product/service: ___] for [audience: ___], with my colours [___] and fonts [___]. Do not invent copy, stats or testimonials, leave a labelled placeholder where I have not supplied words. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research.
+3. Hero prompt
+Build the hero for [my product/service: ___] using only my copy [headline: ___ / label: ___ / supporting line: ___], my colours [___] and my fonts [___]. Include a large display headline, a small uppercase label, a supporting line, a video or image thumbnail [my asset: ___] and one primary button [button text and link: ___], with a staggered text reveal on load. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research.
+4. Pinned 3D prompt
+Pin one section for about 6 to 8 viewport heights. Inside it, scroll-scrub a 3D object [my object/model: ___] so its rotation and lighting change with scroll progress, show short captions at set scroll points [my captions: ___], and reverse cleanly on scroll back. Use my colours [___] and fonts [___]. Provide a static image fallback if 3D cannot run. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research.
+5. Horizontal carousel prompt
+Pin one section for about 5 to 6 viewport heights and drive horizontal movement of image cards [my images: ___] with vertical scroll, so vertical scrolling moves the cards sideways and scrolling back reverses it. On mobile, do not use horizontal scroll, stack the cards vertically instead. Use my colours [___], fonts [___] and captions [___]. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research.
+6. Feature and diagram prompt
+Build three feature blocks and one technical diagram section for [my product/service: ___], using only my copy [features: ___] and my real numbers [stats: ___]. Animate counters and progress bars when each section scrolls into view, not on page load, and run each counter once. Use my colours [___] and fonts [___]. Do not invent stats. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research.
+7. Interactive toy prompt
+Build one small interactive widget for this page, for example an encode/decode text toy or a product customiser for [my product/service: ___]: [describe the toy and its inputs/outputs: ___]. Give instant feedback as the visitor types or chooses, with no backend and no sign-up. Keep it fast on mobile. Use my colours [___] and fonts [___]. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research.
+8. Chooser prompt
+Build a 3-tier chooser with a comparison table for [my tiers: tier names, features and prices: ___]. Highlight the middle tier, and keep the visitor's choice state visible while they scroll the comparison. Use only the prices and features I supply, my colours [___] and my fonts [___]. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research.
+9. Reveal prompt
+End the page with a reveal section that reframes everything before it as proof of craft for [my brand: ___], using only my copy [reveal headline and line: ___]. Include one button only [button text and link: ___]. No second call to action, no extra links competing with it. Use my colours [___] and fonts [___]. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research.
+10. Mobile, performance and accessibility prompt
+Make this page work well on mobile and on modest hardware: on mobile, unpin heavy scenes or shorten them, stack all columns, and keep text readable. Respect prefers-reduced-motion, lazy-load images, video and canvas sections, compress media, and keep the page fully usable with JavaScript animations disabled. Test with my content [___] in my colours [___] and fonts [___]. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research.
+11. QA prompt
+QA this page and report every failure before fixing it: check there is no horizontal overflow on mobile, no jank on modest hardware, all animations are reversible, all buttons and links work, pinned scenes release correctly, and there is no invented copy, stats or testimonials anywhere, only copy I supplied for [my product/service: ___]. Do not copy the reference site's brand, name, copy or images, only reuse the experience principles in the research.
+Warning, again: Use at most two pinned scenes per page. Budget canvas performance, lazy-load everything below the hero, and test on a mid-range phone before adding more motion. More pinned scenes than that is the most common way a page in this class becomes slow and hard to use.
+
+Source: https://oryzo.ai/ (live homepage, researched 26 October 2026). All quoted lines are the site's own copy, quoted for research. Confidence labels throughout mark what is observed, inferred, or not inspected. Appendices A and B are recommendations and reusable prompts, not claims about the reference site's own technology, brand, copy or assets.

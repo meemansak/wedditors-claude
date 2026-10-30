@@ -1,0 +1,17 @@
+{
+  "noReelAsset": true,
+  "noShowreel": true,
+  "noChapterControls": true,
+  "noVisibleMotionControl": true,
+  "noThreeImport": true,
+  "workflowCards": 4,
+  "formatCards": 4,
+  "realReviewCards": 3,
+  "socialIcons": 3,
+  "videoTestimonialSection": 1,
+  "socialVideoSection": 1,
+  "correctFounderOrder": true,
+  "correctTitle": true,
+  "achievement": true,
+  "oldMetricsRemoved": true
+}
