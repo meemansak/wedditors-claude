@@ -219,3 +219,7 @@ For each meaningful website update:
 7. Update this handover when a pending integration is actually connected or the project architecture changes.
 
 The next chat should resume from the owner's next request, rather than automatically rebuilding completed work or treating all future integrations as already authorized to connect.
+
+## Hostinger import preparation — 30 October 2026
+Root package.json and package-lock.json now provide npm build/import metadata. Use npm ci then npm run build; output is dist. Node 22 and 24 are supported; Node 22 remains the documented Hostinger/GitHub setting. npm run preview serves the local dist site on 4174. npm run build:pages is for GitHub's prefixed URLs, not Hostinger. See HOSTINGER.md for full settings. Repository preparation does not mean Hostinger deployment or DNS migration has occurred.
+
