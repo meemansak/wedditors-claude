@@ -88,10 +88,12 @@ await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(to
 
 // Content-based versions prevent older cached form code surviving a deployment.
 const {createHash}=await import('node:crypto');
+const faviconVersion=createHash('sha256').update(await fs.readFile(path.join(dist,'assets/logo.png'))).digest('hex').slice(0,12);
 const assetVersions={};
 for(const asset of ['app.js','style.css'])assetVersions[asset]=createHash('sha256').update(await fs.readFile(path.join(dist,asset))).digest('hex').slice(0,12);
 for(const route of ['index.html','contact/index.html','portfolio/index.html','packages/index.html','404.html']){
  const file=path.join(dist,route);let html=await fs.readFile(file,'utf8');
  for(const [asset,version]of Object.entries(assetVersions))html=html.replaceAll(`/${asset}"`,`/${asset}?v=${version}"`);
+ html=html.replace('</head>',`<link rel="icon" type="image/png" href="/assets/logo.png?v=${faviconVersion}"></head>`);
  await fs.writeFile(file,html);
 }
