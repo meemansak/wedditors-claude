@@ -81,3 +81,14 @@ await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(to
 // Secure contact form submission.
 await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(toolDir,'contact-submit.js'),'utf8'));
 await fs.appendFile(path.join(dist,'style.css'),'\n.form-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}#form-status{font-size:16px;line-height:1.7;margin-top:20px}#form-status[data-state=error]{color:#8c332b}#enquiry-form button:disabled{opacity:.65;cursor:wait}');
+
+// Content-based versions prevent older cached form code surviving a deployment.
+const {createHash}=await import('node:crypto');
+const assetVersions={};
+for(const asset of ['app.js','style.css'])assetVersions[asset]=createHash('sha256').update(await fs.readFile(path.join(dist,asset))).digest('hex').slice(0,12);
+for(const route of ['index.html','contact/index.html','portfolio/index.html','packages/index.html','404.html']){
+ const file=path.join(dist,route);let html=await fs.readFile(file,'utf8');
+ for(const [asset,version]of Object.entries(assetVersions))html=html.replaceAll(`/${asset}"`,`/${asset}?v=${version}"`);
+ await fs.writeFile(file,html);
+}
+
