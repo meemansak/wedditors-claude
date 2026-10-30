@@ -2,7 +2,7 @@
   "name": "wedditor-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Wedditors wedding film editing website — static site with a Node.js build.",
+  "description": "Wedditors wedding film editing website with a private MySQL enquiry backend.",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
@@ -16,6 +16,12 @@
     "build:pages": "npm run build && node tools/build-pages.mjs .",
     "dev": "node server.mjs dist 4174",
     "preview": "node server.mjs dist 4174",
-    "check": "node --check dist/app.js"
+    "check": "node --check dist/app.js",
+    "start": "node app.mjs",
+    "test": "node --test backend/backend.test.mjs"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mysql2": "^3.24.6"
   }
 }

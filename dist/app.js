@@ -18,8 +18,6 @@ const filmMediaReady=fetch('/film-media.json').then(r=>r.json()).catch(()=>({}))
 document.addEventListener('click',async e=>{const trigger=e.target.closest('[data-film]');if(!trigger)return;lastTrigger=trigger;const id=trigger.dataset.film;document.querySelector('#film-title').textContent=trigger.dataset.title;const media=(await filmMediaReady)[id];const externalLink=document.querySelector('#youtube-link');externalLink.parentElement.hidden=!!media?.file;if(media?.file){const player=document.createElement('video');player.controls=true;player.playsInline=true;player.preload='metadata';player.src=media.file;if(media.poster)player.poster=media.poster;player.setAttribute('aria-label',trigger.dataset.title);document.querySelector('#film-player').replaceChildren(player);dialog.showModal();player.play().catch(()=>{});return;}const frame=document.createElement('iframe');frame.src=`https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;frame.title=trigger.dataset.title;frame.allow='autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';document.querySelector('#film-player').replaceChildren(frame);document.querySelector('#youtube-link').href=`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;dialog.showModal();video?.pause()});
 document.querySelector('.close-film')?.addEventListener('click',()=>dialog.close());dialog?.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});dialog?.addEventListener('close',()=>{document.querySelector('#film-player').replaceChildren();lastTrigger?.focus()});
 document.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;document.querySelectorAll('[data-film-category]').forEach(card=>{card.hidden=button.dataset.category!=='All films'&&card.dataset.filmCategory!==button.dataset.category;if(!card.hidden){count++;card.classList.add('visible')}});document.querySelector('.film-count').textContent=`${count} films`;scrollUpdate()}));
-document.querySelector('#enquiry-form')?.addEventListener('submit',e=>{e.preventDefault();const data=new FormData(e.target);const labels={package:'Partnership',firstName:'First name',lastName:'Last name',company:'Company / Brand',website:'Website',email:'Email',phone:'Phone',portfolio:'Portfolio',services:'Services',weddings:'Weddings per year',availability:'Project availability',platform:'Editing platform',edits:'Available edits',location:'Wedding locations',photo:'Photo editing',message:'Message'};const body=Object.entries(labels).map(([key,label])=>`${label}: ${data.getAll(key).join(', ')}`).join('\n');document.querySelector('#enquiry-copy').value=body;document.querySelector('#email-fallback').hidden=false;document.querySelector('#form-status').textContent='Enquiry prepared. Please review and send it from your email app; nothing has been submitted yet.';window.location.href=`mailto:contact@wedditors.com?subject=${encodeURIComponent('New editing enquiry — '+(data.get('company')||data.get('firstName')))}&body=${encodeURIComponent(body)}`;});
-document.querySelector('#copy-enquiry')?.addEventListener('click',async()=>{const field=document.querySelector('#enquiry-copy');try{await navigator.clipboard.writeText(field.value);document.querySelector('#copy-enquiry').textContent='Copied'}catch{field.select();document.querySelector('#form-status').textContent='Select and copy the enquiry text, then email contact@wedditors.com.'}});
 
 // One shared scroll clock drives both scenes. DOM reads are cached on resize.
 const sceneQuery=matchMedia('(min-width:1001px) and (min-height:650px) and (prefers-reduced-motion:no-preference)');
@@ -132,4 +130,28 @@ if(luxuryMasthead){
  const input=document.createElement('input');
  input.name='package';input.value=selected;input.readOnly=true;
  label.append(input);form.prepend(label);
+})();
+
+(() => {
+ const form=document.querySelector('#enquiry-form');if(!form)return;
+ const status=document.querySelector('#form-status'),button=form.querySelector('[type=submit]');
+ let session,busy=false,requestId,lastPayload;
+ const getSession=()=>fetch('/api/form-session',{credentials:'same-origin',cache:'no-store'}).then(async r=>{if(!r.ok)throw Error();return(await r.json()).token;});
+ session=getSession().catch(()=>null);
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;if(!form.reportValidity())return;
+  const fields=new FormData(form),data={};
+  for(const name of ['firstName','lastName','company','website','email','phone','portfolio','weddings','availability','edits','location','photo','message','package','companyFax'])data[name]=String(fields.get(name)||'');
+  for(const name of ['services','platform'])data[name]=fields.getAll(name).map(String);
+  const serialized=JSON.stringify(data);if(lastPayload!==serialized){requestId=crypto.randomUUID();lastPayload=serialized;}
+  busy=true;button.disabled=true;button.textContent='Sending…';status.textContent='';status.dataset.state='pending';
+  try{
+   let token=await session;if(!token)token=await getSession();
+   let response=await fetch('/api/enquiries',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Form-Token':token},body:JSON.stringify({...data,requestId}),signal:AbortSignal.timeout(20000)});
+   if(response.status===403){session=getSession();token=await session;response=await fetch('/api/enquiries',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Form-Token':token},body:JSON.stringify({...data,requestId}),signal:AbortSignal.timeout(20000)});}
+   const result=await response.json();if(!response.ok||result.ok!==true)throw Error(result.message||'We couldn’t save your enquiry. Please try again.');
+   status.dataset.state='success';status.textContent='Thank you. Your enquiry has been received. We’ll be in touch soon.';form.reset();requestId=null;lastPayload=null;
+  }catch(error){status.dataset.state='error';status.textContent=error.name==='TimeoutError'?'The connection timed out. Please try again; your details are still here.':error.message&&error.message!=='Failed to fetch'?error.message:'We couldn’t connect. Please try again or email contact@wedditors.com.';}
+  finally{busy=false;button.disabled=false;button.textContent='Send enquiry';}
+ });
 })();

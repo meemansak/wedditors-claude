@@ -164,15 +164,9 @@ The no-native-controls requirement applies to the testimonial clips. The film ca
 
 ## 6. Pending work — do not claim these are live
 
-### A. Real contact form submission
+### A. Enquiry backend — updated 31 October 2026
 
-**Current:** the contact form prepares an email and opens the visitor's email app with `mailto:contact@wedditors.com`. It does not currently save records in a backend, Google Sheet or enquiry dashboard.
-
-**Owner's request:** use an existing free service, not a custom backend. Save enquiries in a Google Sheet, send an alert to `contact@wedditors.com`, and keep a dashboard/record store for tracking. It should work with future Hostinger hosting too.
-
-**Recommended, not yet selected/activated:** Tally Free embedded on the contact page. See `ENQUIRY-SETUP.md` for details and official sources. Use an account created with `contact@wedditors.com` for free owner notifications. Native Google Sheets sync is free; free forms retain Tally branding. Plans can change, so verify service limits when connecting it.
-
-**Next action when the owner asks:** obtain or create the intended published Tally form with the owner, enable notifications, connect the intended Google Sheet and embed the form. Preserve package context. Verify a test submission in all three destinations before reporting success. Account sign-in/Google authorization may require the owner's participation. No form ID or authorized Google Sheets connection has been supplied to this website yet.
+The owner explicitly selected Hostinger MySQL plus a small custom backend and Google Sheets sync, superseding the previous hosted-form recommendation. The implementation uses app.mjs and backend/enquiries.mjs; contact-submit.js replaces mailto. See ENQUIRY-SETUP.md for the authoritative setup, private Sheet/project links, runtime secrets and verification requirements. Email alerts are not implemented. Deployment/sync must be verified before claiming live delivery.
 
 ### B. Instagram latest five posts
 
@@ -233,3 +227,7 @@ The owner requested using the Hostinger-connected repository for all further dev
 Both previous Git histories were merged without force-pushing or replacing website code. The old repository is retained as legacy-origin (https://github.com/meemansak/Wedditor-Website); do not push there by default. A backup branch codex/before-hostinger-link-2026-10-30 and ignored backups/before-hostinger-repo-link-2026-10-30 preserve the prior local state. The old GitHub Pages URL is a separate legacy preview and will not receive updates from the new origin automatically.
 
 On another laptop, clone the new origin URL above. To switch an existing clone, first preserve its changes and inspect both histories rather than overwriting them. Build and test as usual, then git push origin main; this is the one push that updates the GitHub source and triggers Hostinger deployment.
+
+## Backend runtime update — 31 October 2026
+
+Current deployment settings supersede historical static settings above: Express, Node 24, root ., output ., entry app.mjs, npm run build. npm ci is now required (Express and mysql2). npm test validates API protection and sync failures; npm run check validates generated browser code. The 4174 server remains a static design preview and cannot save forms. Production serves only dist/ through Express and uses private MySQL runtime variables. See HOSTINGER.md and ENQUIRY-SETUP.md.
