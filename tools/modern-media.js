@@ -17,6 +17,13 @@
  function select(index){scrollTo({top:top+range*clamp(index,0,cards.length-1)/Math.max(1,cards.length-1),behavior:reduce.matches?'instant':'smooth'});}
  orbit.querySelectorAll('[data-orbit-direction]').forEach(b=>b.addEventListener('click',()=>select(active+Number(b.dataset.orbitDirection))));
  orbit.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(active+(e.key==='ArrowRight'?1:-1));}});
+ // Horizontal touch swipes select a card; vertical movement remains native page scrolling.
+ let touchStart=null,suppressTapUntil=0;
+ const orbitStage=orbit.querySelector('.orbit-stage');
+ orbitStage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen')touchStart={x:e.clientX,y:e.clientY};},{passive:true});
+ orbitStage.addEventListener('pointerup',e=>{if(!touchStart)return;const dx=e.clientX-touchStart.x,dy=e.clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){suppressTapUntil=performance.now()+400;select(active+(dx<0?1:-1));}},{passive:true});
+ orbitStage.addEventListener('pointercancel',()=>{touchStart=null;},{passive:true});
+ orbitStage.addEventListener('click',e=>{if(performance.now()<suppressTapUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',measure);reduce.addEventListener('change',measure);addEventListener('load',measure);measure();
  const viewer=document.querySelector('.testimonial-viewer'),clip=viewer.querySelector('video'),toggle=viewer.querySelector('.testimonial-toggle'),error=viewer.querySelector('.testimonial-error');
  function sync(){toggle.setAttribute('aria-label',clip.paused?'Play testimonial':'Pause testimonial');toggle.querySelector('span').textContent=clip.paused?'▶':'Ⅱ';viewer.classList.toggle('is-paused',clip.paused);}

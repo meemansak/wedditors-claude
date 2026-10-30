@@ -1,0 +1,79 @@
+/* Touch layouts keep the cinematic scroll experience without desktop dimensions. */
+@media (max-width:1000px) and (prefers-reduced-motion:no-preference), (max-height:649px) and (prefers-reduced-motion:no-preference) {
+ .cinema-motion .cinema-journey{height:460svh}
+ .cinema-motion .world-sticky{position:sticky;top:0;height:100svh;min-height:0;overflow:hidden}
+ .cinema-motion .photographic-stage{opacity:1}
+ .cinema-motion .world-panels{position:absolute;inset:0;pointer-events:none}
+ .cinema-motion .world-panel{position:absolute;inset:0;min-height:0;padding:190px 7% 85px;justify-content:flex-end;border:0;background:none;opacity:0;pointer-events:none;will-change:opacity,transform}
+ .cinema-motion .world-panel.active{pointer-events:auto}
+ .cinema-motion .world-mobile-art{display:none}
+ .cinema-motion .world-panel h1{font-size:clamp(30px,7.8vw,49px);max-width:92%;line-height:1.12}
+ .cinema-motion .world-panel h2{font-size:clamp(44px,11.5vw,76px);max-width:100%;line-height:1.06;margin-bottom:22px}
+ .cinema-motion .world-panel .world-support{font-size:14px;max-width:31ch}
+ .cinema-motion .world-panel .eyebrow{font-size:10px;line-height:1.6;margin-bottom:18px}
+ .cinema-motion .world-masthead{position:absolute;inset:0 0 auto;z-index:4;padding:110px 3.2% 0;opacity:var(--masthead-opacity,1);transform:translate3d(0,var(--masthead-y,0px),0);will-change:opacity,transform}
+ .cinema-motion .world-controls{position:absolute;inset:auto 7% 24px;padding:0;pointer-events:none;z-index:5}
+ .cinema-motion .world-hint{max-width:none;font-size:10px}
+ .cinema-motion .anchor-about{top:96svh}.cinema-motion .anchor-process{top:260svh}
+ .scene-motion .reel-scene{height:250svh}
+ .scene-motion .reel-sticky{position:sticky;top:0;height:100svh;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:90px 6% 25px;overflow:hidden}
+ .scene-motion .reel-heading{margin-bottom:24px;flex:none}
+ .scene-motion .reel-heading h2{font-size:clamp(34px,9vw,60px);margin-bottom:16px}
+ .scene-motion .reel-window{overflow:visible;flex:none}
+ .scene-motion .reel-track{display:flex;gap:22px;width:max-content;transform:translate3d(var(--reel-x,0px),0,0);will-change:transform}
+ .scene-motion .reel-track .film-card{width:82vw;max-width:620px;flex:none}
+ .scene-motion .reel-track .film-thumb{height:42svh;aspect-ratio:auto}
+ .scene-motion .reel-track .film-meta h3{font-size:clamp(30px,8vw,48px)!important}
+ .scene-motion .reel-footer{margin-top:18px;padding-top:12px;flex:none}
+ .refinement-motion .service-lightstage{height:calc(100svh + var(--service-count,8)*70svh)}
+ .refinement-motion .service-light-sticky{position:sticky;top:0;height:100svh;min-height:0;padding:90px 6% 24px;display:flex;flex-direction:column}
+ .refinement-motion .service-stage-title{font-size:clamp(27px,6.5vw,43px);margin:10px 0 18px;max-width:18ch}
+ .refinement-motion .service-scenes{flex:1;min-height:0}
+ .refinement-motion .service-scene{position:absolute;inset:0;padding:0;min-height:0;opacity:0;pointer-events:none;display:flex;flex-direction:column}
+ .refinement-motion .service-scene.active{pointer-events:auto}
+ .refinement-motion .service-title-light{text-align:left;flex:none}
+ .refinement-motion .service-title-light h3{font-size:clamp(38px,10vw,72px);line-height:1.08;text-shadow:0 0 25px rgb(244 241 232 / calc(var(--shine,.1)*.7))!important}
+ .refinement-motion .service-cinema-image{position:relative;inset:auto;width:100%;height:30svh;min-height:90px;flex:1;max-height:38svh;aspect-ratio:auto;margin:22px 0 16px}
+ .refinement-motion .service-explanation{position:static;max-width:36ch;padding:0;font-size:13px;line-height:1.6;margin:0}
+ .refinement-motion .service-work-link{position:static;align-self:flex-start;display:inline-flex;margin-top:14px;padding:10px 16px;min-height:42px;align-items:center}
+ .refinement-motion .service-caption{font-size:12px;margin-top:18px;flex:none;align-items:center}
+ .workflow-card{backface-visibility:hidden}
+ .testimonial-orbit{height:380svh}
+ .testimonial-pin{top:72px;height:calc(100svh - 72px);min-height:0;padding:20px 0 12px}
+ .orbit-heading h2{font-size:clamp(30px,8vw,44px)}
+ .orbit-heading>p:last-child{font-size:12px}
+ .orbit-stage{min-height:0;max-height:none;flex:1;margin:20px 0 8px}
+ .orbit-card{width:min(47vw,calc((100svh - 285px)*.48),230px);margin-left:0;left:50%;translate:-50% 0}
+ .orbit-navigation{gap:8px;padding:4px 4%}
+ .orbit-navigation button{min-width:48px;min-height:44px;font-size:12px}
+ .orbit-current{min-width:0;flex:1;max-width:180px}
+ .testimonial-screen video{max-height:calc(100svh - 110px);max-width:90vw}
+ .collection-tabs button{min-height:44px}
+}
+@media (hover:none) and (prefers-reduced-motion:no-preference) {
+ .cinema-motion .world-masthead:after{display:block;background:radial-gradient(ellipse 110px 100px at var(--glow-x,50%) 50%,#fffdf5 5%,#fffdf580 42%,transparent 76%);background-clip:text;-webkit-background-clip:text;opacity:.85}
+ .collection-card.in-view>img{transform:scale(1.04);filter:saturate(.9)}
+ .collection-card.in-view .collection-watch{background:#f4f1e830}
+}
+@media (max-height:550px) and (prefers-reduced-motion:no-preference) {
+ .cinema-motion .world-panel{padding-top:90px;padding-bottom:45px}
+ .cinema-motion .world-panel h1,.cinema-motion .world-panel h2{font-size:clamp(27px,5vw,44px);max-width:65%;margin-bottom:12px}
+ .cinema-motion .world-panel .world-support{font-size:12px}
+ .cinema-motion .world-masthead{padding-top:90px;font-size:12vw!important}
+ .cinema-motion .world-panel .eyebrow{margin-bottom:10px}
+ .cinema-motion .world-link{margin-top:14px!important}
+ .refinement-motion .service-light-sticky{padding-top:80px}
+ .refinement-motion .service-stage-title{font-size:24px;margin:4px 0 10px}
+ .refinement-motion .service-scene{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:12px 24px}
+ .refinement-motion .service-title-light h3{font-size:34px}
+ .refinement-motion .service-cinema-image{grid-column:2;grid-row:1/4;height:100%;max-height:40svh;margin:0}
+ .refinement-motion .service-explanation{font-size:11px}
+ .refinement-motion .service-work-link{margin:0;font-size:11px}
+ .refinement-motion .service-caption{margin-top:10px}
+ .orbit-heading h2{font-size:27px;margin:6px 0}.orbit-heading>p:last-child{display:none}
+ .orbit-card{width:calc((100svh - 205px)*.48)}
+ .orbit-stage{margin-top:12px}.orbit-card h3{margin-top:6px;font-size:11px}
+ .scene-motion .reel-heading h2{font-size:30px}
+ .scene-motion .reel-heading>div:last-child p,.scene-motion .reel-footer{display:none}
+}
+.orbit-stage{touch-action:pan-y}

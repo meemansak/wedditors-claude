@@ -20,7 +20,7 @@ document.querySelector('.close-film')?.addEventListener('click',()=>dialog.close
 document.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;document.querySelectorAll('[data-film-category]').forEach(card=>{card.hidden=button.dataset.category!=='All films'&&card.dataset.filmCategory!==button.dataset.category;if(!card.hidden){count++;card.classList.add('visible')}});document.querySelector('.film-count').textContent=`${count} films`;scrollUpdate()}));
 
 // One shared scroll clock drives both scenes. DOM reads are cached on resize.
-const sceneQuery=matchMedia('(min-width:1001px) and (min-height:650px) and (prefers-reduced-motion:no-preference)');
+const sceneQuery=matchMedia('(prefers-reduced-motion:no-preference)');
 const motionQuery=matchMedia('(prefers-reduced-motion:reduce)');
 const craft=document.querySelector('.craft-scene'),reel=document.querySelector('.reel-scene');
 const acts=[...document.querySelectorAll('.craft-act')],stepButtons=[...document.querySelectorAll('[data-step]')];

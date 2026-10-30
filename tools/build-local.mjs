@@ -82,6 +82,10 @@ await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(to
 await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(toolDir,'contact-submit.js'),'utf8'));
 await fs.appendFile(path.join(dist,'style.css'),'\n.form-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}#form-status{font-size:16px;line-height:1.7;margin-top:20px}#form-status[data-state=error]{color:#8c332b}#enquiry-form button:disabled{opacity:.65;cursor:wait}');
 
+// Touch-sized cinematic scenes and scroll equivalents for hover effects.
+await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'mobile-motion.css'),'utf8'));
+await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(toolDir,'mobile-motion.js'),'utf8'));
+
 // Content-based versions prevent older cached form code surviving a deployment.
 const {createHash}=await import('node:crypto');
 const assetVersions={};
