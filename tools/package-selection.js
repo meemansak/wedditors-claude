@@ -7,6 +7,6 @@
  const label=document.createElement('label');
  label.textContent='Your partnership';
  const input=document.createElement('input');
- input.name='package';input.value=selected;input.readOnly=true;
+ input.name='package';input.value=selected;input.defaultValue=selected;input.readOnly=true;
  label.append(input);form.prepend(label);
 })();

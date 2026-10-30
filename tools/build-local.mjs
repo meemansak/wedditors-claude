@@ -91,4 +91,3 @@ for(const route of ['index.html','contact/index.html','portfolio/index.html','pa
  for(const [asset,version]of Object.entries(assetVersions))html=html.replaceAll(`/${asset}"`,`/${asset}?v=${version}"`);
  await fs.writeFile(file,html);
 }
-

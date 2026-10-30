@@ -231,3 +231,9 @@ On another laptop, clone the new origin URL above. To switch an existing clone, 
 ## Backend runtime update — 31 October 2026
 
 Current deployment settings supersede historical static settings above: Express, Node 24, root ., output ., entry app.mjs, npm run build. npm ci is now required (Express and mysql2). npm test validates API protection and sync failures; npm run check validates generated browser code. The 4174 server remains a static design preview and cannot save forms. Production serves only dist/ through Express and uses private MySQL runtime variables. See HOSTINGER.md and ENQUIRY-SETUP.md.
+
+## Verified live — 31 October 2026
+
+The Hostinger form was tested through the browser: a successful submission was committed to MySQL and automatically appeared in the private Enquiries sheet. The earlier saved test also arrived through the retry worker after the receiver was fixed. Apps Script deployment Version 3 explicitly uses UTF-8 for HMAC payloads, including Hindi, em dashes and arrows. Five backend/receiver tests pass, covering validation, sessions, storage failures, retry acknowledgement, Unicode signatures, tampering, duplicate delivery and formula escaping. Clearly labelled TEST rows remain as verification records, not customer leads.
+
+The app entry starts unconditionally because Hostinger imports it; the testable Express app is in backend/http.mjs. Public app.js/style.css URLs are content-versioned so cached mailto handlers cannot survive deployment. Source/configuration paths are blocked (404; Hostinger blocks /.env with 403). The Google Sheet remains private to the owner's account. Email notifications remain pending.

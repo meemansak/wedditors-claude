@@ -23,3 +23,9 @@ Email alerts to contact@wedditors.com are not implemented. This integration save
 Verification: npm ci, npm run build, npm run check, npm test. The static preview on 4174 does not implement the API. npm start runs the real Node server (PORT or 3000) and requires configured MySQL. /api/health returns 200 only when database initialization and SELECT succeed. Verify a clearly labelled synthetic submission in both the database-backed API and the Sheet before reporting automatic sync as active.
 
 When changing the production domain, update PUBLIC_ORIGIN to its exact HTTPS origin. Do not point the public site at a local database or expose MySQL remotely just for testing.
+
+## Verified live — 31 October 2026
+
+The Hostinger form was tested through the browser: a successful submission was committed to MySQL and automatically appeared in the private Enquiries sheet. The earlier saved test also arrived through the retry worker after the receiver was fixed. Apps Script deployment Version 3 explicitly uses UTF-8 for HMAC payloads, including Hindi, em dashes and arrows. Five backend/receiver tests pass, covering validation, sessions, storage failures, retry acknowledgement, Unicode signatures, tampering, duplicate delivery and formula escaping. Clearly labelled TEST rows remain as verification records, not customer leads.
+
+The app entry starts unconditionally because Hostinger imports it; the testable Express app is in backend/http.mjs. Public app.js/style.css URLs are content-versioned so cached mailto handlers cannot survive deployment. Source/configuration paths are blocked (404; Hostinger blocks /.env with 403). The Google Sheet remains private to the owner's account. Email notifications remain pending.
