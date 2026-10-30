@@ -14,7 +14,9 @@ export function validateEnquiry(raw){
  }
  if(!data.firstName||!/^\S+@[^\s@]+\.[^\s@]+$/.test(data.email))throw new InputError('Please enter your first name and a valid email address.');
  data.email=data.email.toLowerCase();
- for(const key of ['website','portfolio'])if(data[key]){try{const u=new URL(data[key]);if(!['https:','http:'].includes(u.protocol))throw Error();}catch{throw new InputError('Please enter a complete website or portfolio URL.');}}
+ // Accept a website domain without requiring visitors to type the protocol.
+ if(data.website&&!/^[a-z][a-z\d+.-]*:/i.test(data.website))data.website='https://'+data.website;
+ for(const key of ['website','portfolio'])if(data[key]){try{const u=new URL(data[key]);if(!['https:','http:'].includes(u.protocol))throw Error();if(key==='website'&&(data.website.length>500||u.username||u.password||!u.hostname.includes('.')||u.hostname.split('.').some(label=>! /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))))throw Error();}catch{throw new InputError('Please enter a valid website domain (for example, wedditors.com) and a complete portfolio URL if provided.');}}
  for(const [key,allowed]of Object.entries(options)){
   const values=raw[key]??[];if(!Array.isArray(values)||values.length>allowed.length||values.some(v=>!allowed.includes(v)))throw new InputError(`Please check your ${key} selection.`);
   data[key]=[...new Set(values)];

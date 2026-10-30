@@ -33,3 +33,10 @@ test('failed Google Sheets delivery stays pending and a confirmed delivery marks
  await createSheetWorker(store,{url:'https://example.invalid',secret:'test',fetchImpl:async()=>{throw Error();}})();assert.equal(deferred,1);assert.equal(synced,0);
  await createSheetWorker(store,{url:'https://example.invalid',secret:'test',fetchImpl:async()=>({ok:true,json:async()=>({ok:true,id:row.request_id})})})();assert.equal(synced,1);
 });
+
+test('website accepts domains without a scheme while rejecting unsafe or malformed values',()=>{
+ for(const domain of ['wedditors.com','www.wedditors.com','wedditors.com/packages'])assert.equal(validateEnquiry({...payload(),website:domain}).data.website,'https://'+domain);
+ assert.equal(validateEnquiry({...payload(),website:' https://wedditors.com/path '}).data.website,'https://wedditors.com/path');
+ assert.equal(validateEnquiry({...payload(),website:''}).data.website,'');
+ for(const website of ['javascript:alert(1)','ftp://wedditors.com','not a domain','wedditors','hello@wedditors.com','example..com'])assert.throws(()=>validateEnquiry({...payload(),website}));
+});
