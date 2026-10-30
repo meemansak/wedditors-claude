@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {createApp} from '../app.mjs';
+import {createApp} from './http.mjs';
 import {validateEnquiry,createSigner,createSheetWorker} from './enquiries.mjs';
 const payload=()=>({requestId:randomUUID(),firstName:'Integration test',email:'test@example.invalid',services:[],platform:[],message:'Synthetic test only'});
 test('validation rejects scripts as URLs, invalid choices and oversized fields',()=>{
