@@ -6,7 +6,7 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "https://github.com/meemansak/Wedditor-Website.git"
+    "url": "https://github.com/meemansak/wedditors-hostinger-live.git"
   },
   "engines": {
     "node": "^22.0.0 || ^24.0.0"

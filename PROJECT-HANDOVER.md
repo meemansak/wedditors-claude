@@ -12,12 +12,13 @@ Give the new Codex chat this message:
 
 ### Project identity
 
-- Repository: https://github.com/meemansak/Wedditor-Website
+- Repository: https://github.com/meemansak/wedditors-hostinger-live
 - Branch: `main`; remote: `origin`.
-- Live preview: https://meemansak.github.io/Wedditor-Website/
-- Packages: https://meemansak.github.io/Wedditor-Website/packages/
+- Current Hostinger website: https://darkorchid-mosquito-657657.hostingersite.com/
+- Legacy GitHub Pages preview (separate repo, no longer updated by default): https://meemansak.github.io/Wedditor-Website/
+- Packages: https://darkorchid-mosquito-657657.hostingersite.com/packages/
 - Existing production website: https://www.wedditors.com/ (Wix Studio).
-- The Wix website and domain have **not** been migrated to Hostinger.
+- A copy is deployed on the temporary Hostinger domain. The Wix custom domain has **not** been migrated.
 - Current authoritative checkout on the original PC: `D:\Wedditors Website`.
 - The old app workspace `C:\Users\Mannu\Documents\ChatGPT\Wedditors Website` was used for staging. Do not treat it as the current deployed source on the original PC.
 - On the new laptop, use the chosen clone location. Do not assume a D: drive exists.
@@ -32,7 +33,7 @@ Clone the repository into a location you choose. Example PowerShell commands:
 
 ```powershell
 # Run in the parent folder where you want the project.
-git clone https://github.com/meemansak/Wedditor-Website.git "Wedditors Website"
+git clone https://github.com/meemansak/wedditors-hostinger-live.git "Wedditors Website"
 Set-Location -LiteralPath ".\Wedditors Website"
 git status
 git log -3 --oneline
@@ -75,7 +76,7 @@ The server stays running in that terminal. Open http://127.0.0.1:4174/ and http:
 - `build-local.mjs` regenerates the website in `dist/`. Make lasting changes in the source/data/tool files, not only in generated HTML/CSS/JS.
 - Commit the affected generated `dist/` files along with their sources. The GitHub workflow packages `dist/`; it does not run the local source generator.
 - `build-pages.mjs` copies `dist/` into ignored `.pages/` and adds the `/Wedditor-Website` URL prefix. Its checks validate local links/assets on the generated routes.
-- `.github/workflows/pages.yml` deploys pushes to `main`. Wait for the Actions run to finish successfully, then verify the live page.
+- Hostinger auto-deploys pushes to `origin/main` from `meemansak/wedditors-hostinger-live`. Verify its deployment state and live URL after pushing. The retained GitHub Pages workflow is restricted to the legacy repository and skips in the Hostinger repository.
 - Local routes use `/assets/...`. GitHub Pages uses `/Wedditor-Website/assets/...`; preserve the custom `data-video`/`data-poster` rewrites as well as normal `src`, `href` and `poster` rewrites.
 - For eventual root-domain Hostinger hosting, the static site content is `dist/`. Do not upload `.pages/` unchanged to a root domain because its URLs contain the GitHub repository prefix. Validate the actual hosting path before uploading.
 
@@ -183,7 +184,7 @@ The original PC may contain `D:\Wedditors Website\.private\instagram-token.txt`.
 
 ### C. Hostinger / production domain
 
-Hostinger deployment and domain migration are future tasks. GitHub Pages is the current working preview. Do not change Wix, DNS or hosting configuration just because the local clone exists. A future move needs the intended Hostinger account/hosting path and an explicit migration request. Keep the form and Instagram backend choices compatible with the selected hosting.
+The temporary Hostinger website is deployed and auto-deploys from the primary repository. Custom-domain migration is a future task. Do not change Wix, DNS or hosting configuration just because the local clone exists. A future move needs the intended Hostinger account/hosting path and an explicit migration request. Keep the form and Instagram backend choices compatible with the selected hosting.
 
 ### D. Self-hosted portfolio videos
 
@@ -223,3 +224,12 @@ The next chat should resume from the owner's next request, rather than automatic
 ## Hostinger import preparation — 30 October 2026
 Root package.json and package-lock.json now provide npm build/import metadata. Use npm ci then npm run build; output is dist. Node 22 and 24 are supported; Node 22 remains the documented Hostinger/GitHub setting. npm run preview serves the local dist site on 4174. npm run build:pages is for GitHub's prefixed URLs, not Hostinger. See HOSTINGER.md for full settings. Repository preparation does not mean Hostinger deployment or DNS migration has occurred.
 
+
+
+## Active development repository — 30 October 2026
+
+The owner requested using the Hostinger-connected repository for all further development. Local origin and main upstream now point to https://github.com/meemansak/wedditors-hostinger-live (branch main). Hostinger auto-deploy is enabled for this exact branch. Its settings are Node 24, npm run build, output dist, no entry file and no environment variables. The live URL is https://darkorchid-mosquito-657657.hostingersite.com/.
+
+Both previous Git histories were merged without force-pushing or replacing website code. The old repository is retained as legacy-origin (https://github.com/meemansak/Wedditor-Website); do not push there by default. A backup branch codex/before-hostinger-link-2026-10-30 and ignored backups/before-hostinger-repo-link-2026-10-30 preserve the prior local state. The old GitHub Pages URL is a separate legacy preview and will not receive updates from the new origin automatically.
+
+On another laptop, clone the new origin URL above. To switch an existing clone, first preserve its changes and inspect both histories rather than overwriting them. Build and test as usual, then git push origin main; this is the one push that updates the GitHub source and triggers Hostinger deployment.

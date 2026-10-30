@@ -2,7 +2,7 @@
 
 This repository is a static HTML/CSS/JavaScript website with a Node.js build script. Node is used during the build; serving the generated site does not require a running Node backend.
 
-Use these settings when importing `meemansak/Wedditor-Website`:
+Use these settings when importing `meemansak/wedditors-hostinger-live`:
 
 | Setting | Value |
 | --- | --- |
@@ -31,3 +31,8 @@ Hostinger documentation:
 
 - https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/
 - https://www.hostinger.com/support/1583302-how-to-deploy-a-git-repository-in-hostinger/
+
+
+## Current connected deployment
+
+As of 30 October 2026, the primary development repository is meemansak/wedditors-hostinger-live, main branch. It auto-deploys to https://darkorchid-mosquito-657657.hostingersite.com/. The existing deployment uses Node 24 (supported by package.json), npm run build, dist output, and no runtime entry file. Local origin tracks this repo; legacy-origin retains the former Wedditor-Website repo. Use git push origin main for future authorized updates. The Wix custom domain is still a separate migration task.
