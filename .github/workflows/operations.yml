@@ -1,0 +1,51 @@
+name: Operations app checks
+on:
+  push:
+    paths: ['operations/**', '.github/workflows/operations.yml']
+  pull_request:
+    paths: ['operations/**', '.github/workflows/operations.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: disposable-ci-password
+          MYSQL_DATABASE: operations_ci
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pdisposable-ci-password"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    defaults:
+      run:
+        working-directory: operations
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: operations/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+        env:
+          MYSQL_TESTS: '1'
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_NAME: operations_ci
+          DB_USER: root
+          DB_PASSWORD: disposable-ci-password
+      - name: Verify the existing website with the preview build
+        working-directory: .
+        run: |
+          npm ci
+          npm run build
+          npm run check
+          npm test

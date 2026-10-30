@@ -245,3 +245,10 @@ The owner requested functioning mobile animations and Hostinger publication. Ani
 Verified in browser viewports 320×568, 360×640, 390×844, 844×390 and desktop 1280×900: scene changes, services, card rotation, next button, testimonial play/pause/close, no horizontal page overflow and no JS errors. The test browser reports Reduce Motion enabled; normal-motion media were temporarily emulated in local generated files for visual QA, then regenerated from unchanged accessibility-aware sources before publishing. OS reduced-motion preferences continue to use a readable static fallback. A physical iOS/Android device test remains useful for device-specific performance.
 
 Backups: ignored backups/before-mobile-motion-2026-10-31. Changes must include source plus rebuilt dist and versioned public asset URLs.
+
+## Operations app and temporary preview — 31 October 2026
+
+operations/ adds a separate Node/Express/MySQL workspace with server-enforced admin, manager, QC, editor and client project scopes, reviews, private/internal conversations, payment records and an initial reviewed-import/reporting Sheets connector. It has not been configured as a separate Hostinger runtime or connected to real operational data. See operations/README.md for setup and remaining limitations.
+
+At the owner's request, the public site's build additionally creates dist/app-preview/ as a temporary interactive demonstration. It uses fictional projects in browser-local storage, clearly labels sample data, disables credential management, exposes a role selector, and calls no server API or Sheet. The public website's existing build runs first; existing API, secrets, database, domain and navigation remain intact. GitHub main still triggers the existing Hostinger auto-deployment. The preview must never be described as real account authentication or private project isolation: it is a product review surface only.
+
