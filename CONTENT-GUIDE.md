@@ -72,3 +72,6 @@ Edit filmCollections in site-content.json to change the five category names, des
 ## Packages
 Edit packages-content.json for the three partnerships, comparison rows, add-ons, pricing explanation and FAQs. tools/packages.mjs generates /packages/, adds the homepage overview and the Packages navigation link to every page. WhatsApp: +91 8700709969. Plan links pass the package name to the contact form and saved enquiry. The form now uses the Node/MySQL API; see ENQUIRY-SETUP.md for the Google Sheets sync and verification steps.
 
+
+## SEO content
+Page titles/descriptions and preferred domain are in seo-config.json. tools/seo.mjs applies the final B2B editing copy and metadata after all other generators. Keep copy aimed at wedding filmmakers/studios in India and worldwide. Follow SEO-SETUP.md before changing indexing or launching the custom domain.

@@ -1,0 +1,33 @@
+{
+  "siteOrigin": "https://www.wedditors.com",
+  "indexingEnabled": false,
+  "googleSiteVerification": "",
+  "organization": {
+    "name": "Wedditors",
+    "email": "contact@wedditors.com",
+    "telephone": "+918700709969",
+    "logo": "/assets/logo.png",
+    "sameAs": ["https://www.instagram.com/wedditors/", "https://www.linkedin.com/company/wedditors", "https://www.facebook.com/wedditors"],
+    "markets": ["India", "United States", "United Kingdom", "Canada", "New Zealand", "Australia", "Europe"]
+  },
+  "socialImage": "/assets/142b26_74c8b286f1b74b01b16d0a0ef91a9b30f002.jpg",
+  "socialImageAlt": "A wedding couple walking together outdoors",
+  "pages": {
+    "/": {
+      "title": "Wedding Film Editing Services for Studios | Wedditors",
+      "description": "White-label wedding film editing for filmmakers and studios in India and worldwide. Explore teasers, highlights and feature films edited in your style."
+    },
+    "/portfolio/": {
+      "title": "Wedding Film Editing Portfolio | Wedditors",
+      "description": "Explore wedding teasers, highlights, short films and documentary edits by Wedditors. See our post-production work for wedding filmmakers and studios."
+    },
+    "/packages/": {
+      "title": "Wedding Film Editing Packages for Studios | Wedditors",
+      "description": "Compare project-based and ongoing wedding film editing partnerships. Explore deliverables, workflow and revisions, then request a tailored quote."
+    },
+    "/contact/": {
+      "title": "Contact Wedditors | Wedding Film Editing for Studios",
+      "description": "Tell Wedditors about your wedding film editing projects. Share your footage volume, preferred editing platform and style to discuss an editing partnership."
+    }
+  }
+}

@@ -252,3 +252,6 @@ operations/ adds a separate Node/Express/MySQL workspace with server-enforced ad
 
 At the owner's request, the public site's build additionally creates dist/app-preview/ as a temporary interactive demonstration. It uses fictional projects in browser-local storage, clearly labels sample data, disables credential management, exposes a role selector, and calls no server API or Sheet. The public website's existing build runs first; existing API, secrets, database, domain and navigation remain intact. GitHub main still triggers the existing Hostinger auto-deployment. The preview must never be described as real account authentication or private project isolation: it is a product review surface only.
 
+
+## SEO pre-launch — 31 October 2026
+The owner requested prerequisites before domain connection and SEO-friendly content for Indian and international studios. seo-config.json and tools/seo.mjs now generate page-specific metadata, canonical sitemap, social metadata and truthful organization/service structured data. Preview indexing stays disabled. Read SEO-SETUP.md for the domain, PUBLIC_ORIGIN, redirects, Search Console and launch sequence. No DNS or production indexing switch is authorized by this pre-launch request. SEO is applied after all content generators; edit the correct final layer.

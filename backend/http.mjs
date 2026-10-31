@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+const seoConfig=JSON.parse(readFileSync(new URL('../seo-config.json',import.meta.url),'utf8'));
 import express from 'express';
 import mysql from 'mysql2/promise';
 import path from 'node:path';
@@ -8,6 +10,9 @@ import {createSigner,createMysqlStore,createSheetWorker,validateEnquiry,InputErr
 export function createApp({store,secret,root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..','dist'),secure=process.env.NODE_ENV==='production',origin=process.env.PUBLIC_ORIGIN,wakeSync=()=>{}}={}){
  const app=express(),signer=createSigner(secret||randomBytes(32));
  app.disable('x-powered-by');app.set('trust proxy',1);
+ // Keep previews and API responses out of Search even after the production launch switch.
+ app.use((req,res,next)=>{if(!seoConfig.indexingEnabled||req.hostname!==new URL(seoConfig.siteOrigin).hostname||req.path.startsWith('/api/')||req.path.startsWith('/app-preview')||req.path==='/404.html')res.set('X-Robots-Tag','noindex, follow');next();});
+ app.get(['/index.html','/portfolio/index.html','/contact/index.html','/packages/index.html'],(req,res)=>res.redirect(301,req.originalUrl.replace('/index.html','/')));
  app.use((req,res,next)=>{res.set('X-Content-Type-Options','nosniff');res.set('Referrer-Policy','strict-origin-when-cross-origin');next();});
  const requests=new Map();
  app.use('/api',(req,res,next)=>{
@@ -34,7 +39,7 @@ export function createApp({store,secret,root=path.join(path.dirname(fileURLToPat
  });
  app.use('/api',(req,res)=>res.status(404).json({ok:false}));
  app.use(express.static(root,{dotfiles:'deny',index:'index.html',maxAge:0}));
- app.use((req,res)=>res.status(404).sendFile(path.join(root,'404.html')));
+ app.use((req,res)=>res.set('X-Robots-Tag','noindex, follow').status(404).sendFile(path.join(root,'404.html')));
  app.use((error,req,res,next)=>{if(res.headersSent)return next(error);res.status(error.status===413?413:400).json({ok:false,message:'Please check your form and try again.'});});
  return app;
 }

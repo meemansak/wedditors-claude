@@ -97,3 +97,7 @@ for(const route of ['index.html','contact/index.html','portfolio/index.html','pa
  html=html.replace('</head>',`<link rel="icon" type="image/png" href="/assets/logo.png?v=${faviconVersion}"></head>`);
  await fs.writeFile(file,html);
 }
+
+// SEO is applied last, after every page/content refinement.
+const {applySeo}=await import('./seo.mjs');
+await applySeo(root);
