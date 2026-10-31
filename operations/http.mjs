@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {HttpError,fail,token,digest,hashPassword,verifyPassword,text,verifySignature} from './security.mjs';
-import {STAGES,ROLES,PERMISSIONS,CURRENCIES,publicUser,visible,viewProject,createUser,updateUser,createProject,updateProject,addMessage,review,setFinance,addPayment,detail,audit} from './domain.mjs';
+import {STAGES,ROLES,PERMISSIONS,CURRENCIES,publicUser,visible,viewProject,createUser,updateUser,createProject,updateProject,addMessage,review,setFinance,addPayment,detail,audit,importEditorNames} from './domain.mjs';
 import {receiveSnapshot,approveImport,exportUpdates} from './sheets.mjs';
 
 const publicRoot=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');
@@ -64,12 +64,13 @@ export function createApp({store,origin,secure=true,sheetsSecret='',clock=()=>Da
   });
   api('get','/api/bootstrap',(s,u)=>({user:publicUser(u),stages:STAGES,roles:ROLES,permissions:PERMISSIONS,currencies:CURRENCIES,
     clients:['admin','manager'].includes(u.role)?s.all('client'):s.all('client').filter(c=>c.id===u.clientId).map(c=>({id:c.id,name:c.name})),
-    users:u.role==='admin'?s.all('user').map(publicUser):['manager','qc','editor'].includes(u.role)?s.all('user').filter(v=>v.active&&v.role!=='client').map(v=>({id:v.id,name:v.name,role:v.role})):[],
+    users:u.role==='admin'?s.all('user').map(publicUser):['manager','qc','editor'].includes(u.role)?s.all('user').filter(v=>(v.active||v.directoryOnly&&v.directoryStatus==='available')&&v.role!=='client').map(v=>({id:v.id,name:v.name,role:v.role,active:v.active,directoryOnly:!!v.directoryOnly,directoryStatus:v.directoryStatus||''})):[],
     projects:s.all('project').filter(p=>visible(u,p)).map(p=>viewProject(s,u,p)),
     notifications:s.all('notification').filter(n=>n.userId===u.id&&(!n.projectId||s.get(n.projectId,'project')&&visible(u,s.get(n.projectId,'project')))).slice(-100).reverse(),
     imports:u.role==='admin'?s.all('import'):[],sync:u.role==='admin'?{configured:!!sheetsSecret,lastBatches:s.all('syncBatch').slice(-10)}:undefined}));
   api('post','/api/clients',(s,u,req)=>{if(u.role!=='admin')fail(403,'Admin access required.');const name=text(req.body.name,'studio name',200,true);if(s.all('client').some(c=>c.name.toLowerCase()===name.toLowerCase()))fail(409,'Studio already exists.');const c=s.put('client',{name,sop:text(req.body.sop??'','client SOP',6000),createdAt:new Date().toISOString()});audit(s,u,'Studio created','',name);return c;});
   api('patch','/api/clients/:id',(s,u,req)=>{if(u.role!=='admin')fail(403,'Admin access required.');const c=s.get(req.params.id,'client');if(!c)fail(404,'Studio not found.');if(req.body.sop!==undefined)c.sop=text(req.body.sop,'SOP',6000);audit(s,u,'Studio SOP updated','',c.name);return c;});
+  api('post','/api/editor-directory/import',(s,u,req)=>importEditorNames(s,u,req.body));
   api('post','/api/users',(s,u,req)=>createUser(s,u,req.body));
   api('patch','/api/users/:id',(s,u,req)=>updateUser(s,u,req.params.id,req.body));
   api('post','/api/projects',(s,u,req)=>createProject(s,u,req.body));
@@ -89,3 +90,4 @@ export function createApp({store,origin,secure=true,sheetsSecret='',clock=()=>Da
   app.use((error,req,res,next)=>{if(res.headersSent)return next(error);const status=error instanceof HttpError?error.status:error.type==='entity.too.large'?413:error instanceof SyntaxError?400:503;if(status===503)console.error('Operations request failed:',error.code||error.name);res.status(status).json({error:status===503?'The service is temporarily unavailable. Please try again.':status===413?'Request is too large.':status===400&&!(error instanceof HttpError)?'Invalid request.':error.message});});
   return app;
 }
+
