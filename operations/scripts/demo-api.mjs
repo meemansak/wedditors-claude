@@ -25,7 +25,7 @@ export async function demoApi(url,{method='GET',body={}}={}){
   else if(url==='/api/logout')result={ok:true};
   else if(url==='/api/notifications/read'){for(const n of state.all('notification'))if(n.userId===u.id)n.read=true;result={ok:true};}
   else if(url==='/api/audit'){if(u.role!=='admin')throw Error('Admin view only.');result={entries:state.all('audit').slice(-100).reverse()};}
-  else if(url.startsWith('/api/users')||url==='/api/password'||url==='/api/login')throw Error('Account and password management require the real server. Use the demo role selector instead.');
+  else if(url==='/api/editor-directory/import'||url.startsWith('/api/users')||url==='/api/password'||url==='/api/login')throw Error('Account and password management require the real server. Use the demo role selector instead.');
   else if(url==='/api/clients'&&method==='POST'){
    if(u.role!=='admin')throw Error('Admin view only.');result=state.put('client',{name:String(body.name||'').slice(0,200),sop:String(body.sop||'').slice(0,6000)});
   }else if(url.startsWith('/api/clients/')&&method==='PATCH'){
@@ -46,3 +46,4 @@ export async function demoApi(url,{method='GET',body={}}={}){
   persist();return structuredClone(result);
  }catch(error){state=new State(snapshot);throw error;}
 }
+

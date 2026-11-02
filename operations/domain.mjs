@@ -8,7 +8,7 @@ const defaults={admin:PERMISSIONS,manager:['project.create','project.edit','proj
 export const can=(u,p)=>u.role==='admin'||((u.grants||[]).includes(p)||defaults[u.role]?.includes(p))&&!(u.denied||[]).includes(p);
 export function visible(u,p) {return u.role==='admin'||u.role==='manager'&&p.managerId===u.id||u.role==='qc'&&p.qcId===u.id||u.role==='editor'&&p.editorId===u.id||u.role==='client'&&!!u.clientId&&p.clientId===u.clientId;}
 export function access(s,u,id) {const p=s.get(id,'project');if(!p||!visible(u,p))fail(404,'Project not found.');return p;}
-export const publicUser=u=>({id:u.id,name:u.name,username:u.username,role:u.role,clientId:u.clientId||'',active:u.active,mustChange:u.mustChange,grants:u.grants||[],denied:u.denied||[],permissions:PERMISSIONS.filter(p=>can(u,p))});
+export const publicUser=u=>({id:u.id,name:u.name,username:u.username,role:u.role,clientId:u.clientId||'',active:u.active,mustChange:u.mustChange,grants:u.grants||[],denied:u.denied||[],directoryOnly:!!u.directoryOnly,directoryStatus:u.directoryStatus||'',sourceLabel:u.sourceLabel||'',permissions:PERMISSIONS.filter(p=>can(u,p))});
 export function audit(s,u,action,projectId='',detail='') {s.put('audit',{actorId:u.id,actorName:u.name,action,projectId,detail,createdAt:new Date().toISOString()});}
 export function notify(s,p,title,exclude='',audience='internal') {
   const ids=audience==='client'?s.all('user').filter(u=>u.role==='client'&&u.clientId===p.clientId).map(u=>u.id):[p.editorId,p.qcId,p.managerId,...s.all('user').filter(u=>u.role==='admin').map(u=>u.id)];
@@ -35,6 +35,7 @@ export async function updateUser(s,actor,id,data) {
   if(actor.role!=='admin')fail(403,'Admin access required.');const u=s.get(id,'user');if(!u)fail(404,'Account not found.');
   if(data.role!==undefined||data.clientId!==undefined)fail(400,'Account roles and studio membership are fixed. Lock this account and create the appropriate new account.');
   if(data.active!==undefined) {
+    if(data.active&&u.directoryOnly&&!data.password)fail(400,'Set a temporary password when enabling login for an imported editor.');
     if(typeof data.active!=='boolean')fail(400,'Check account status.');
     if(!data.active&&id===actor.id)fail(400,'You cannot lock your own account.');
     if(!data.active&&u.role==='admin'&&s.all('user').filter(x=>x.role==='admin'&&x.active).length<=1)fail(400,'Keep at least one active admin.');u.active=data.active;
@@ -43,12 +44,13 @@ export async function updateUser(s,actor,id,data) {
     if(!Array.isArray(data[key])||data[key].some(v=>!PERMISSIONS.includes(v)))fail(400,'Check permission selections.');u[key]=[...new Set(data[key])];
   }
   if(data.password){u.passwordHash=await hashPassword(data.password);u.mustChange=true;}
+  if(u.directoryOnly&&u.active&&data.password)u.directoryOnly=false;
   if(data.name!==undefined)u.name=text(data.name,'name',150,true);
   for(const session of s.all('session'))if(session.userId===id)s.remove(session.id);
   audit(s,actor,'Account updated','',u.name);return publicUser(u);
 }
 function date(value,label) {const v=text(value??'',label,10);if(v&&(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v))fail(400,`Check ${label}.`);return v;}
-function assignment(s,id,role) {if(!id)return '';const u=s.get(id,'user');if(!u||!u.active||u.role!==role)fail(400,`Select an active ${role}.`);return id;}
+function assignment(s,id,role) {if(!id)return '';const u=s.get(id,'user');if(!u||(!u.active&&!(role==='editor'&&u.directoryOnly&&u.directoryStatus==='available'))||u.role!==role)fail(400,`Select an active ${role}.`);return id;}
 function projectFields(s,u,data,previous) {
   const p={...previous};
   for(const key of ['name','deliverables','clientBrief','internalNotes','software'])if(data[key]!==undefined)p[key]=text(data[key],key,key.includes('Notes')||key.includes('Brief')?6000:1000,key==='name');
@@ -144,4 +146,27 @@ export function detail(s,u,id) {
   const managesFinance=['admin','manager'].includes(u.role)&&can(u,'finance.write');
   const financeKinds=[u.role!=='editor'&&u.role!=='qc'&&(can(u,'finance.client')||managesFinance)?'client':'',u.role!=='client'&&(can(u,'finance.editor')||managesFinance)?'editor':''];
   return {project:viewProject(s,u,p),messages:s.all('message').filter(audience),reviews:s.all('review').filter(audience),payments:s.all('payment').filter(r=>r.projectId===id&&financeKinds.includes(r.kind)&&(u.role!=='editor'||r.payeeId===u.id)),activity:u.role==='admin'?s.all('audit').filter(r=>r.projectId===id).slice(-100):[]};
+}
+
+
+// Directory imports never grant login access or copy payment/contact data.
+export function importEditorNames(s,actor,data) {
+  if(actor.role!=='admin')fail(403,'Admin access required.');
+  const sourceId=text(data.sourceId,'source workbook ID',150,true);
+  if(sourceId!=='1uXEkbJdRNYS1HGoJCa5Zzz46IbuDdBrV5EK2XsM6dC8')fail(400,'Use the Wedding Editors source workbook.');
+  if(!Array.isArray(data.names)||!data.names.length||data.names.length>250)fail(400,'Send 1 to 250 editor names.');
+  // Validate the entire input before writing, including for nontransactional callers.
+  const names=data.names.map(v=>text(v,'editor name',150,true).normalize('NFC').trim());
+  let created=0,skipped=0;
+  for(const name of names) {
+    const sourceKey=name.toLocaleLowerCase('en-US').replace(/\s+/g,' ');
+    const existing=s.all('user').find(u=>u.role==='editor'&&((u.sourceId===sourceId&&u.sourceKey===sourceKey)||u.name.normalize('NFC').toLocaleLowerCase('en-US').replace(/\s+/g,' ').trim()===sourceKey));
+    if(existing){skipped++;continue;}
+    const directoryStatus=/\(clos|\(c\s*$/i.test(name)||/\(completed\)/i.test(name)?'archived':/\(hold|\(ho\s*$/i.test(name)?'on-hold':'available';
+    const username='imported.editor.'+randomUUID().replaceAll('-','').slice(0,24);
+    if(s.all('user').some(u=>u.username===username))fail(409,'An imported username is already in use.');
+    s.put('user',{name,username,role:'editor',clientId:'',active:false,mustChange:true,grants:[],denied:[],directoryOnly:true,directoryStatus,sourceId,sourceKey,sourceLabel:name,createdAt:new Date().toISOString()});
+    audit(s,actor,'Editor name imported','',name);created++;
+  }
+  return {ok:true,created,skipped};
 }

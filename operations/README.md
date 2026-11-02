@@ -84,3 +84,10 @@ Local verification: syntax/asset checks; API integration tests for role isolatio
 The public website build also generates `dist/app-preview/` from the same UI and domain functions. This route is an openly accessible sample demo, with an explicit sample-data banner and role selector. It does not make requests to the website API, authenticate users, connect to MySQL or Sheets, register a service worker, or store real passwords. Changes affect only the visitor's browser local storage and Reset samples restores the fixtures. Account/password controls are disabled. It is for reviewing the product before the separately hosted operations app is configured.
 
 The root website build invokes `operations/scripts/build-demo.mjs --out dist/app-preview --base /app-preview/` after its existing site generator. Pushes to main use the existing Hostinger auto-deployment. No DNS, database, production secrets, contact form, or main-site navigation settings change for this preview.
+
+
+## Import editor names without enabling login
+
+People & access → Import editor names accepts one source label per line from Wedding Editors (workbook `1uXEkbJdRNYS1HGoJCa5Zzz46IbuDdBrV5EK2XsM6dC8`). Split the KFP Editor Name column into individual people; never import the season tab as a person. Exclude Payments and settings. Keep distinct labels and truncated names for admin review instead of guessing identities.
+
+This admin-only import creates directory profiles with no password and login disabled. Repeating a normalized source name skips it, including an existing editor with the same name. Closed labels remain archived, Hold labels remain on hold, and available profiles can be assigned without granting login. Existing accounts, assignments and finance records are not changed. An admin must explicitly select Active and set a temporary password before an imported profile can sign in. The password must change on first login. This is a one-time name import, not scheduled editor-directory sync.
