@@ -1,0 +1,69 @@
+{
+  "announcement": "WHITE-LABEL WEDDING FILM POST-PRODUCTION",
+  "hero": {
+    "eyebrow": "INDIAN · NRI · DESTINATION · WESTERN",
+    "heading": ["Wedding film", "post-production."],
+    "support": "For filmmakers and studios. A dedicated editor who learns your style, from teasers to multi-day documentaries.",
+    "cta": "Start with one film"
+  },
+  "season": {
+    "lead": "Peak season exposes every editing problem.",
+    "problems": [
+      "Freelancers who go quiet when the season peaks.",
+      "Edits that drift from the style your clients booked you for.",
+      "A backlog that pushes your delivery dates.",
+      "In-house payroll for a season that lasts six months."
+    ],
+    "answer": "Wedditors is the post-production team behind your brand: white-labelled, in your style, on schedule."
+  },
+  "beforeAfter": {
+    "heading": ["Raw footage in.", "Your film out."],
+    "description": "The same wedding, before and after. Graded, synced, paced and cut in the style your clients booked.",
+    "status": "Before & after film coming soon.",
+    "beforeLabel": "Raw footage",
+    "beforeDetail": "Ungraded · multi-cam",
+    "afterLabel": "Wedditors",
+    "afterDetail": "Colour · sound · final cut"
+  },
+  "workflow": [
+    ["Style brief", "Share two or three past films or a moodboard. Your editor studies your pacing, colour and music."],
+    ["Footage & plan", "Send your footage, notes and requested formats. We confirm the edit plan and delivery date before we start."],
+    ["First cut & review", "Review the first cut and send feedback in one place. We refine the film against the agreed brief."],
+    ["Quality check & delivery", "Our QC team checks every film before delivery. It arrives white-labelled and ready to send to your clients."]
+  ],
+  "services": [
+    ["Teasers & trailers", "A one-minute cut that makes the couple’s first share count."],
+    ["Highlight films", "Three to six minutes of the day’s emotion, paced to music."],
+    ["Short films", "Twelve to fifteen minutes, with ceremony and speeches woven into one story."],
+    ["Post-production", "Colour grading, sound design and multi-cam sync are part of every film."],
+    ["Documentary films", "Forty-five to ninety minutes of full-day or multi-day storytelling, with every important moment in place."],
+    ["Reels & social cuts", "Platform-ready edits, finished in your branding for the small screen."],
+    ["Vows & speeches", "Clear dialogue, balanced audio and considered pacing that keep the words at the heart of the film."],
+    ["Ceremony", "Multi-camera coverage synced and edited with care for the traditions and moments that matter."]
+  ],
+  "regional": {
+    "heading": ["Multi-day weddings,", "edited as one story."],
+    "description": "Haldi, mehndi, sangeet, baraat, pheras and reception. We plan the edit around your full timeline: multiple cameras, multiple days, multiple languages.",
+    "detail": "Our editors cut Indian, NRI, destination and Western weddings, each with the pacing and music it deserves.",
+    "cta": "Explore NRI wedding films"
+  },
+  "promises": [
+    ["Pay after you approve", "Your first film is yours to judge before we invoice. The brief and quote are agreed before editing starts."],
+    ["A dedicated editor", "One lead editor learns your approach and stays with your projects."],
+    ["Quality-checked", "Every film passes our QC check before it reaches you."],
+    ["Under 10 days", "Standard delivery, counted from complete footage and notes. Your project’s delivery date is confirmed before we start."],
+    ["Revisions on film one", "We keep refining your first film until it matches your style, within the agreed brief."],
+    ["Your Style, Perfected", "We listen, analyse your past films, and edit to your creative taste."]
+  ],
+  "founderIntro": "Wedditors started with two filmmakers and one frustration: endless editing was pulling time away from creativity, clients and growth. Today, we work behind filmmakers and studios who need their style protected at volume.",
+  "firstFilm": {
+    "heading": ["Send us one wedding.", "Approve it before you pay."],
+    "description": "Start with your brief. We’ll confirm the scope, quote and delivery date before you share the footage. Your first film is approved before payment; ongoing partnerships follow their agreed terms.",
+    "cta": "Request your first film"
+  },
+  "proof": {
+    "filmmakersServed": 400,
+    "since": 2020,
+    "repeatProjectCopy": "9 in 10 return with a second project."
+  }
+}

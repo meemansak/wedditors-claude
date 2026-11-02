@@ -86,6 +86,10 @@ await fs.appendFile(path.join(dist,'style.css'),'\n.form-honeypot{position:absol
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'mobile-motion.css'),'utf8'));
 await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(toolDir,'mobile-motion.js'),'utf8'));
 
+// Approved content is applied after the existing interactive layouts, before asset hashing.
+const {applyWebsiteContent}=await import('./website-content.mjs');
+await applyWebsiteContent(root);
+
 // Content-based versions prevent older cached form code surviving a deployment.
 const {createHash}=await import('node:crypto');
 const faviconVersion=createHash('sha256').update(await fs.readFile(path.join(dist,'assets/logo.png'))).digest('hex').slice(0,12);

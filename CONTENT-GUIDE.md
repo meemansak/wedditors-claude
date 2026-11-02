@@ -14,7 +14,7 @@ The achievement is 2,300+ wedding films, as supplied by the owner. The markets a
 
 Meemansak Bharti appears on the left, then Swapnil on the right. Both are labelled Co-founder and use equal portrait dimensions. Meemansak’s title is Director of Operations and Post Production.
 
-Three genuine excerpts are included from the original public Wix testimonials. The recovered original entries are retained in `source/recovered-reviews.json`.
+The current three text testimonials come from the owner's November 2026 website blueprint: Joey Gaskell, Brandon and Jonatan. The previous Wix entries are retained in `source/recovered-reviews.json` as historical references.
 
 ## Add a client logo
 
@@ -74,4 +74,7 @@ Edit packages-content.json for the three partnerships, comparison rows, add-ons,
 
 
 ## SEO content
-Page titles/descriptions and preferred domain are in seo-config.json. tools/seo.mjs applies the final B2B editing copy and metadata after all other generators. Keep copy aimed at wedding filmmakers/studios in India and worldwide. Follow SEO-SETUP.md before changing indexing or launching the custom domain.
+Page titles/descriptions and preferred domain are in seo-config.json. tools/seo.mjs applies metadata after the editorial generators. Keep copy aimed at wedding filmmakers/studios in India and worldwide. Follow SEO-SETUP.md before changing indexing or launching the custom domain.
+
+## November blueprint content
+Read CONTENT-UPDATE-NOTES.md. website-content.json now owns the core editorial copy; tools/website-content.mjs applies it after the existing layout/media/packages generators and before asset versioning. Update that source rather than generated HTML. The before/after banner is intentionally empty until the owner supplies clips. The first-film CTA reuses the existing contact form and selects The First Cut; keep payment, revisions and turnaround consistent with packages-content.json and source/faqs.json.

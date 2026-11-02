@@ -1,22 +1,26 @@
 [
   {
-    "answer": "For the first project we offer unlimited revisions; for the second project we offer up to two rounds of complimentary revisions to ensure you are completely satisfied with your wedding film. Additional revisions can be accommodated for a small fee.",
-    "question": "What if we want revisions after seeing the first draft?"
+    "question": "What do I send you?",
+    "answer": "Your footage, two or three of your own films as style references, music preferences and notes for the day. Tell us the wedding type, formats you need, footage volume and preferred editing platform. We confirm the brief, quote and delivery date before editing starts."
   },
   {
-    "answer": "Our experienced editors use state-of-the-art editing software and techniques to craft a high-quality, cinematic wedding film. We pay meticulous attention to detail to ensure every moment is captured beautifully.",
-    "question": "How do you ensure the quality of the final product?"
+    "question": "How does the first film work?",
+    "answer": "Start with the enquiry form and choose The First Cut if you’re trying us for the first time. We agree the scope and quote, then edit one wedding to your brief. Review and approve that first film before payment. Submitting the form is an enquiry; footage transfer and the project plan are arranged with you afterwards."
   },
   {
-    "answer": "Our pricing varies based on the package and customization options you choose. We offer a range of packages to fit different budgets. Please contact us for a detailed quote based on your specific requirements.",
-    "question": "How much do your services cost?"
+    "question": "What counts as a revision?",
+    "answer": "Feedback that refines the agreed edit: pacing, shot choices, music placement, colour or audio adjustments. On your first film, we keep refining within the agreed brief. Later projects include the rounds specified in your partnership; new deliverables, extra footage or a changed brief are scoped separately before work continues."
   },
   {
-    "answer": "You can book our services by filling out the contact form on our website or by calling us directly. We recommend booking as early as possible to secure your spot, especially during peak wedding season.",
-    "question": "How do we book your services?"
+    "question": "How is pricing set?",
+    "answer": "Your quote is based on footage volume, the number of events and cameras, requested formats and turnaround. A one-day ceremony and a multi-day wedding involve different amounts of work. The packages page explains the partnership options; we confirm your project price before editing."
   },
   {
-    "answer": "If you are looking for bulk editing for a season or a couple of seasons then we can discuss accordingly.",
-    "question": "Do you offer any discounts or promotions?"
+    "question": "When will my film be delivered?",
+    "answer": "Standard delivery is under 10 days from receipt of complete footage and notes. We confirm the delivery date before starting, taking your wedding’s volume and requested formats into account. Rush work is subject to available capacity."
+  },
+  {
+    "question": "Will the film carry my branding?",
+    "answer": "Yes. Delivery is white-labelled and finished in your studio’s branding. Your client receives your film; Wedditors works behind the scenes."
   }
 ]

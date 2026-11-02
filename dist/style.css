@@ -221,3 +221,41 @@ header nav a:hover,header nav a:focus-visible{text-decoration-line:underline;opa
  .scene-motion .reel-heading>div:last-child p,.scene-motion .reel-footer{display:none}
 }
 .orbit-stage{touch-action:pan-y}
+
+/* New content uses the existing Wedditors palette, typography and section rhythm. */
+.season-lead{font-weight:500}
+.season-problems{list-style:none;padding:0;margin:24px 0;display:grid;gap:14px;max-width:42ch}
+.season-problems li{font-size:clamp(15px,1.2vw,18px);line-height:1.65;padding-left:18px;position:relative}
+.season-problems li:before{content:"·";position:absolute;left:0;color:currentColor}
+.grade-comparison{background:#132319;color:#f4f1e8}
+.grade-comparison h2,.regional-story h2{font-size:clamp(42px,5.8vw,80px);line-height:1.08;letter-spacing:-.035em}
+.grade-description{max-width:52ch;font-size:clamp(16px,1.4vw,20px);line-height:1.7;margin:24px 0 36px}
+.grade-placeholder{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,42px)}
+.grade-placeholder figure{margin:0;min-width:0}
+.grade-empty{aspect-ratio:16/9;background:radial-gradient(ellipse at 25% 30%,#28463860,transparent 65%),#101c15;border-radius:6px}
+.grade-after{background:radial-gradient(ellipse at 70% 20%,#f4f1e817,transparent 70%),#1d3024}
+.grade-placeholder figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;padding-top:17px;font-size:16px;line-height:1.5}
+.grade-placeholder strong{font-weight:500}.grade-placeholder figcaption span,.grade-status{opacity:.7;font-size:14px}
+.grade-status{margin:28px 0 0;line-height:1.6}
+.regional-story{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center;background:#f4f1e8;color:#132319}
+.regional-story p:not(.eyebrow){font-size:clamp(16px,1.4vw,20px);line-height:1.75;margin-bottom:24px}
+.regional-story .underlined{font-size:16px;line-height:1.6}
+.first-film-description{max-width:58ch;font-size:clamp(16px,1.4vw,20px);line-height:1.75;margin:28px auto 32px}
+.first-film-actions{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:center}
+.first-film-actions .underlined{font-size:16px}
+.studio-proof{display:grid;gap:18px;max-width:26ch;font-size:17px;line-height:1.6}
+.studio-proof strong{display:block;font-family:WedditorsFashion,Georgia,serif;font-size:clamp(40px,4vw,60px);font-weight:400;line-height:1.15;margin-bottom:12px}
+.achievements.achievements-with-proof{grid-template-columns:1fr .8fr 1.1fr;gap:5%}
+.achievements-with-proof h2{font-size:clamp(90px,11vw,170px);white-space:nowrap}
+@media(max-width:1000px){.achievements.achievements-with-proof{grid-template-columns:1fr;gap:40px}}
+@media(max-width:700px){
+ .grade-placeholder{gap:16px}.grade-placeholder figcaption{display:block;font-size:15px}
+ .grade-placeholder figcaption span{display:block;margin-top:5px;font-size:13px}
+ .grade-empty{aspect-ratio:4/5}
+ .grade-description{margin:20px 0 28px}
+ .regional-story{grid-template-columns:1fr;gap:28px}
+ .first-film-actions{gap:22px;flex-direction:column}
+ .first-film-description{text-align:left}
+ .season-problems{gap:12px;margin:20px 0}
+ .achievements.achievements-with-proof{grid-template-columns:1fr;gap:40px}
+}

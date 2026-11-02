@@ -255,3 +255,6 @@ At the owner's request, the public site's build additionally creates dist/app-pr
 
 ## SEO pre-launch — 31 October 2026
 The owner requested prerequisites before domain connection and SEO-friendly content for Indian and international studios. seo-config.json and tools/seo.mjs now generate page-specific metadata, canonical sitemap, social metadata and truthful organization/service structured data. Preview indexing stays disabled. Read SEO-SETUP.md for the domain, PUBLIC_ORIGIN, redirects, Search Console and launch sequence. No DNS or production indexing switch is authorized by this pre-launch request. SEO is applied after all content generators; edit the correct final layer.
+
+## Blueprint content — 2 November 2026
+The owner supplied a six-page content blueprint and requested preserving the existing design. See CONTENT-UPDATE-NOTES.md for the section mapping, corrected 400+ filmmakers / 9-in-10 return proof, first-film offer and empty before/after banner. website-content.json and tools/website-content.mjs now control the final visible copy; SEO only applies metadata. The existing contact endpoint and MySQL/Sheets flow remain unchanged. Backup and PDF reference are ignored locally.

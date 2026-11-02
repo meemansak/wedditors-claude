@@ -51,14 +51,6 @@ export async function applySeo(root){
  const config=validateSeoConfig(JSON.parse(await fs.readFile(path.join(root,'seo-config.json'),'utf8'))),dist=path.join(root,'dist');
  for(const route of Object.keys(config.pages)){
   const file=path.join(dist,route.slice(1),'index.html');let html=await fs.readFile(file,'utf8');
-  if(route==='/')html=html.replace('<h1>Wedding films,<br><em>edited like you shot them.</em></h1>','<h1>Wedding film editing,<br><em>in your style.</em></h1>')
-   .replace('<p class="world-support">Fast. Consistent. In your style.</p>','<p class="world-support">White-label editing for wedding filmmakers in India and worldwide.</p>')
-   .replace('A reliable post-production partner who understands the pressure, because we’ve lived it ourselves.','A white-label post-production partner for wedding filmmakers and studios in India and worldwide. Built by filmmakers who understand your work.')
-   .replace('Pocket-Friendly Plans','Flexible Editing Plans').replace(/Premium edits starting at \$49, so outsourcing doesn’t break your margins\./,'Choose project-based or ongoing editing support, with a quote tailored to your footage and deliverables.')
-   .replace('Lightning-Fast Delivery','Clear Delivery Milestones').replace('Films in 8–10 days.','Agree on your turnaround before editing begins, with clear delivery milestones.');
-  if(route==='/portfolio/')html=html.replace('<h1>Wedding movies<br><em>that whisper.</em></h1>','<h1>Wedding film editing.<br><em>See the stories.</em></h1>').replace('Edits that win hearts. Stories that sell.','Explore wedding teasers, highlights, short films and documentary edits created for filmmakers and studios.');
-  if(route==='/packages/')html=html.replace('<h1>Three ways to work together.<br><em>One standard of care.</em></h1>','<h1>Wedding film<br><em>editing packages.</em></h1>');
-  if(route==='/contact/')html=html.replace('<h1>Your next chapter.<br><em>Our next collaboration.</em></h1>','<h1>Your wedding films.<br><em>Our editing partnership.</em></h1>').replace('Tell us about your films. Send your enquiry here and we’ll be in touch.','Tell us about your wedding film editing projects, preferred platform and footage volume. We’ll help you find the right editing partnership.');
   html=html.replaceAll('alt="The original Wedditors film-reel model"','alt="A wedding couple photographed outdoors"');
   await fs.writeFile(file,renderSeo(html,config,route));
  }
