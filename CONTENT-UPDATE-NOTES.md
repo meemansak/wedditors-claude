@@ -43,7 +43,7 @@ The owner subsequently supplied Before L.mp4 and After L.mp4. The originals are 
 
 Web copies are 1280×720 H.264 with BT.709 tags preserved, muted (audio omitted), fast-start metadata, and approximately 22.2 MB combined versus 183.1 MB for the originals. Full duration and original aspect ratio are retained. Original Downloads files are unchanged. Posters are extracted from the clips. The web files live under `dist/assets/grading/`; encoding tools are private and excluded from Git.
 
-`beforeAfter.media.vertical` remains null until the owner supplies the actual portrait pair. The renderer and player support an orientation switch once both pairs exist. No non-working vertical button or cropped substitute is shown now. See CONTENT-GUIDE.md for the four media keys and follow-up verification. The optional wipe mode is reserved for correctly aligned future sources.
+On 3 November the owner supplied the real portrait pair, Before P.mp4 and After P.mp4. Both are now configured in `beforeAfter.media.vertical` and optimized to 720×1280 (approximately 21.6 MB combined). The Landscape / Vertical control switches formats with a sliding pill, fade/depth transition and smooth height change. Playback position and manual pause state persist, hidden players stop, and phone layouts start in vertical. The comparison is brought into view after a format change when needed. Reduced-motion preferences skip the transition. The optional wipe mode remains reserved for correctly aligned future sources.
 
 `tools/seo.mjs` now applies metadata only; it no longer overwrites visible editorial copy after the content update. Existing pre-launch indexing safeguards remain in place. No domain or DNS change is included.
 

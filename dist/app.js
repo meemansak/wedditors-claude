@@ -173,9 +173,9 @@ if(luxuryMasthead){
 
 (() => {
  const root=document.querySelector('[data-grade-comparison]');if(!root)return;
- const panels=[...root.querySelectorAll('[data-grade-panel]')],button=root.querySelector('.grade-playback'),feedback=root.querySelector('.grade-feedback');
+ const panels=[...root.querySelectorAll('[data-grade-panel]')],button=root.querySelector('.grade-playback'),feedback=root.querySelector('.grade-feedback'),canvas=root.querySelector('.grade-canvas'),modes=[...root.querySelectorAll('[data-grade-mode]')];
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let active=panels[0],visible=false,wantsPlay=!reduce.matches,userChoice=false,generation=0,frameId=null,frameVideo=null;
+ let active=panels[0],visible=false,wantsPlay=!reduce.matches,userChoice=false,generation=0,frameId=null,frameVideo=null,pendingPosition=null,transitionId=0,animations=[];
  const videos=panel=>[panel.querySelector('[data-grade-before]'),panel.querySelector('[data-grade-after]')];
  panels.forEach(panel=>{
   const range=panel.querySelector('.grade-reveal'),stage=panel.querySelector('.grade-stage');
@@ -203,15 +203,17 @@ if(luxuryMasthead){
  }
  function label(){const playing=videos(active).every(v=>!v.paused),running=playing||root.classList.contains('is-loading');button.textContent=running?'Pause':'Play comparison';button.setAttribute('aria-label',running?'Pause comparison':'Play comparison');root.classList.toggle('is-playing',playing);}
  function pause(){generation++;stopClock();root.classList.remove('is-loading');feedback.hidden=true;panels.forEach(panel=>videos(panel).forEach(v=>v.pause()));label();}
- async function play(){
-  if(!visible||document.hidden||!wantsPlay)return;
+ async function play(prepareOnly=false){
+  if(!visible||document.hidden||(!wantsPlay&&!prepareOnly))return;
   const token=++generation,[before,after]=videos(active);feedback.hidden=true;[before,after].forEach(video=>{if(video.error)video.load();});
   // Synchronize again once both players have enough data to start.
   try{
    if([before,after].some(v=>v.readyState<3)){root.classList.add('is-loading');feedback.hidden=false;feedback.textContent='Loading comparison…';label();}
    await Promise.all([ready(before),ready(after)]);
-   if(token!==generation||!visible||document.hidden||!wantsPlay)return;
+   if(token!==generation||!visible||document.hidden)return;
+   if(pendingPosition!==null){const duration=Math.min(before.duration,after.duration);const time=Number.isFinite(duration)&&duration>0?pendingPosition%duration:pendingPosition;before.currentTime=time;after.currentTime=time;pendingPosition=null;}
    root.classList.remove('is-loading');feedback.hidden=true;sync();
+   if(!wantsPlay){label();return;}
    await Promise.all([before.play(),after.play()]);if(token!==generation||!visible||document.hidden||!wantsPlay){if(token===generation)pause();return;}sync();stopClock();clock();label();
   }
   catch(error){if(token!==generation)return;pause();if(error.name!=='NotAllowedError'&&error.name!=='AbortError'){feedback.hidden=false;feedback.textContent='Playback could not start. Tap play to try again.';}}
@@ -225,13 +227,40 @@ if(luxuryMasthead){
   before.addEventListener('playing',()=>{if(panel===active&&visible&&wantsPlay&&!document.hidden)after.play().catch(()=>{});});
   after.addEventListener('playing',()=>{if(panel===active&&visible&&wantsPlay&&!document.hidden){before.play().then(()=>{sync();label();if(frameId===null)clock();}).catch(()=>{});}});
  });
- root.querySelectorAll('[data-grade-mode]').forEach(mode=>mode.addEventListener('click',()=>{
-  const next=panels.find(panel=>panel.dataset.gradePanel===mode.dataset.gradeMode);if(!next||next===active)return;
-  pause();active.hidden=true;active=next;active.hidden=false;
-  root.querySelectorAll('[data-grade-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===mode)));
-  feedback.hidden=true;label();play();
- }));
- if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)play();else pause();},{threshold:.2}).observe(root);
+ function updateModes(){modes.forEach((mode,i)=>{const selected=mode.dataset.gradeMode===active.dataset.gradePanel;mode.setAttribute('aria-pressed',String(selected));if(selected)root.querySelector('.grade-modes')?.style.setProperty('--mode-index',i);});}
+ function cancelTransition(){animations.forEach(animation=>animation.cancel());animations=[];}
+ async function switchMode(mode){
+  const next=panels.find(panel=>panel.dataset.gradePanel===mode.dataset.gradeMode);if(!next)return;
+  const ticket=++transitionId,height=canvas.getBoundingClientRect().height;
+  cancelTransition();pause();
+  if(next===active){canvas.style.height='';play(true);return;}
+  const position=pendingPosition??videos(active)[1].currentTime;
+  const animate=!reduce.matches&&typeof active.animate==='function';
+  if(animate){
+   canvas.style.height=height+'px';
+   const outgoing=active.animate([{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:'translateY(-10px) scale(.98)',filter:'blur(3px)'}],{duration:180,easing:'ease-out',fill:'forwards'});
+   animations.push(outgoing);await outgoing.finished.catch(()=>{});
+   if(ticket!==transitionId)return;
+  }
+  active.hidden=true;active=next;active.hidden=false;pendingPosition=position;updateModes();label();play(true);
+  if(animate){
+   const target=active.getBoundingClientRect().height+2,easing='cubic-bezier(.22,1,.36,1)';
+   animations.push(canvas.animate([{height:height+'px'},{height:target+'px'}],{duration:680,easing,fill:'forwards'}));
+   animations.push(active.animate([{opacity:0,transform:'translateY(20px) scale(.96) rotateX(3deg)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:600,easing,fill:'forwards'}));
+   active.querySelectorAll('.grade-view').forEach((view,i)=>animations.push(view.animate([{transform:`translateX(${i?-14:14}px)`,opacity:.4},{transform:'none',opacity:1}],{duration:620,delay:70,easing,fill:'both'})));
+   await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+   if(ticket!==transitionId)return;
+   cancelTransition();
+  }
+  canvas.style.height='';
+  const rect=root.getBoundingClientRect();if(rect.top<85||rect.bottom>innerHeight-20)root.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+ }
+ modes.forEach(mode=>mode.addEventListener('click',()=>switchMode(mode)));
+ // Set the initial layout before it enters the viewport; later resizes respect the user's choice.
+ if(matchMedia('(max-width:700px)').matches){const vertical=panels.find(panel=>panel.dataset.gradePanel==='vertical');if(vertical){active.hidden=true;active=vertical;active.hidden=false;}}
+ updateModes();
+ addEventListener('resize',()=>{transitionId++;cancelTransition();canvas.style.height='';});
+ if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)play(pendingPosition!==null);else pause();},{threshold:.2}).observe(root);
  // Without IntersectionObserver keep this as an explicit click-to-play comparison.
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else play();});
  reduce.addEventListener('change',()=>{if(!userChoice){wantsPlay=!reduce.matches;if(wantsPlay)play();else pause();}});

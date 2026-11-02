@@ -261,3 +261,6 @@ The owner supplied a six-page content blueprint and requested preserving the exi
 
 ## Grading comparison — 2 November 2026
 The owner supplied Before L.mp4 and After L.mp4. The before/after placeholder is replaced by optimized landscape videos with synchronized playback, shared play/pause and offscreen pause. Existing fonts, colour and other video viewers remain. See CONTENT-GUIDE.md and CONTENT-UPDATE-NOTES.md for asset paths, paired vs aligned-wipe views and the pending real vertical pair; orientation controls appear only when both pairs are supplied. Backup: ignored backups/before-grading-media-2026-11-02.
+
+## Vertical grading comparison — 3 November 2026
+Both actual portrait exports are configured alongside landscape. The switch uses an animated pill and coordinated fade/depth/height transition, preserving playback time and manual pause. Phones start vertical; subsequent format choices survive resizing. Hidden media pause, rapid clicks are interruptible, and reduced-motion settings skip the transition. See CONTENT-GUIDE.md for paths and replacement guidance. Originals on E: are unchanged; backup is ignored backups/before-vertical-grading-2026-11-03.

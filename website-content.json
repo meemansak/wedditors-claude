@@ -32,7 +32,12 @@
         "beforePoster": "/assets/grading/landscape-before.jpg",
         "afterPoster": "/assets/grading/landscape-after.jpg"
       },
-      "vertical": null
+      "vertical": {
+        "before": "/assets/grading/vertical-before.mp4",
+        "after": "/assets/grading/vertical-after.mp4",
+        "beforePoster": "/assets/grading/vertical-before.jpg",
+        "afterPoster": "/assets/grading/vertical-after.jpg"
+      }
     }
   },
   "workflow": [
