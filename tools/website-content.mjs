@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {gradeComparison} from './grade-comparison.mjs';
+import {reelGallery} from './reel-gallery.mjs';
 
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const heading = (lines,tag='h2') => `<${tag}>${esc(lines[0])}<br><em>${esc(lines[1])}</em></${tag}>`;
@@ -28,7 +29,7 @@ export async function applyWebsiteContent(root){
   article=article.replace(/<h[12]>[\s\S]*?<\/h[12]>/,heading(lines,i===0?'h1':'h2'))
    .replace(/<p class="world-support">[\s\S]*?<\/p>/,`<p class="world-support">${esc(support)}</p>`);
   if(i===0)article=article.replace(/<p class="eyebrow">[\s\S]*?<\/p>/,`<p class="eyebrow">${esc(c.hero.eyebrow)}</p>`)
-   .replace(/<a class="world-link"[^>]*>[\s\S]*?<\/a>/,`<a class="world-link" href="${firstFilmUrl}">${esc(c.hero.cta)}</a>`);
+   .replace(/<a class="world-link"[^>]*>[\s\S]*?<\/a>/,`<div class="world-actions"><a class="world-link" href="${firstFilmUrl}">${esc(c.hero.cta)}</a><a class="world-link world-link-secondary" href="/portfolio/">Watch Films</a></div>`);
   return article;
  });
  // The origin story belongs with the founders; this section explains the studio's problem.
@@ -37,6 +38,7 @@ export async function applyWebsiteContent(root){
   return `<div class="partner-copy"><p class="eyebrow">SOUND FAMILIAR?</p>${title}<p class="season-lead">${esc(c.season.lead)}</p><ul class="season-problems">${c.season.problems.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><p>${esc(c.season.answer)}</p></div></section>`;
  },'backstage partnership');
  const b=c.beforeAfter;
+ home=home.replace(/<span class="eyebrow">YOUR POST-PRODUCTION PARTNER<\/span>/g,'');
  home=home.replace('Edits that win hearts.<br>Stories that sell.','Filmed by our partners.<br>Edited by Wedditors.')
   .replace('<span>Your story. Every way it deserves.</span>','<span>Colour. Sound. Story.</span>');
  const comparison=`<section class="section grade-comparison" id="before-after" data-theme="dark" aria-labelledby="grade-heading"><p class="eyebrow">BEFORE & AFTER</p>${heading(b.heading).replace('<h2>','<h2 id="grade-heading">')}<p class="grade-description">${esc(b.description)}</p>${gradeComparison(b)}</section>`;
@@ -59,6 +61,8 @@ export async function applyWebsiteContent(root){
  home=replaceRequired(home,/<section class="section trust"[^>]*>[\s\S]*?<\/section>/,regional+`<section class="section trust" data-theme="dark"><p class="eyebrow">WHY WEDDITORS</p><h2>What you can<br><em>count on.</em></h2><div class="trust-grid">${c.promises.map(([title,copy])=>`<article><h3>${esc(title)}</h3><p>${esc(copy)}</p></article>`).join('')}</div></section>`,'six promises');
  home=home.replace(/(<div class="founder-intro">[\s\S]*?<\/h2>)<p>[\s\S]*?<\/p>/,`$1<p>${esc(c.founderIntro)}</p>`);
  home=home.replace(/(<section class="section testimonial testimonial-stories"[^>]*>[\s\S]*?)<h2>[\s\S]*?<\/h2>/,'$1<h2>What<br><em>filmmakers say.</em></h2>');
+ const username=/^[\w.]+$/.test(site.instagramFeed?.username||'')?site.instagramFeed.username:'wedditors';
+ home=home.replace(/<section class="section social-stories"[^>]*>[\s\S]*?<\/section>/,`<section class="section social-stories social-profile" data-theme="dark"><div class="section-heading"><div><p class="eyebrow">FROM OUR STUDIO</p><h2>Stories that<br><em>move with you.</em></h2></div><p>Explore our wedding film edits and small-screen stories on Instagram.</p></div>${reelGallery(site.reels)}<a class="button light" href="https://www.instagram.com/${esc(username)}/" target="_blank" rel="noopener">See the latest on Instagram</a></section>`);
  home=home.replace(/<p class="collection-intro">[\s\S]*?<\/p>/,'<p class="collection-intro">Choose a format and explore its films. Colour grading, sound design and multi-cam sync are included throughout.</p>');
  home=home.replace(/(<div class="packages-overview-intro">[\s\S]*?<\/div>)<p>[\s\S]*?<\/p>/,'$1<p>From your first wedding film to a standing retainer or a custom studio partnership.</p>');
  if(c.proof.filmmakersServed&&c.proof.since&&c.proof.repeatProjectCopy){
@@ -79,7 +83,7 @@ export async function applyWebsiteContent(root){
     .replace('Do you have projects available to edit now, or when will you have projects to submit?','When would you like to start? Do you have footage ready?')
     .replace('Where do you normally film weddings?','Where are you based, and where do you film? (Country / city)')
     .replace('Got something to say before we go?','Tell us about the wedding and the edit')
-    .replace('<textarea name="message" rows="4">','<textarea name="message" rows="5" placeholder="Wedding type (Indian, NRI, destination or Western), formats needed, footage per wedding, music preferences and any notes.">');
+    .replace('<textarea name="message" rows="4" maxlength="6000">','<textarea name="message" rows="5" maxlength="6000" placeholder="Wedding type (Indian, NRI, destination or Western), formats needed, footage per wedding, music preferences and any notes.">');
   }
   if(file==='packages/index.html')html=html.replace('<h1>Three ways to work together.<br><em>One standard of care.</em></h1>','<h1>Wedding film<br><em>editing packages.</em></h1>');
   if(file==='portfolio/index.html')html=html.replace('<h1>Wedding movies<br><em>that whisper.</em></h1>','<h1>Films we have edited.<br><em>Stories that stay.</em></h1>').replace('Edits that win hearts. Stories that sell.','Teasers, highlights, short films and documentaries. Different weddings, edited in each filmmaker’s style.')

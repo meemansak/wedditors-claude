@@ -1,12 +1,10 @@
 (() => {
  const form=document.querySelector('#enquiry-form');
  if(!form)return;
- const names=['The First Cut','Season Partner','Studio Partnership'];
- const selected=new URLSearchParams(location.search).get('package');
- if(!names.includes(selected))return;
- const label=document.createElement('label');
- label.textContent='Your partnership';
- const input=document.createElement('input');
- input.name='package';input.value=selected;input.defaultValue=selected;input.readOnly=true;
- label.append(input);form.prepend(label);
+ const select=form.querySelector('select[name="package"]');if(!select)return;
+ const requested=new URLSearchParams(location.search).get('package');
+ if(!requested||![...select.options].some(option=>option.value===requested))return;
+ select.value=requested;
+ // Keep the chosen partnership when a successful enquiry resets the form.
+ [...select.options].forEach(option=>{option.defaultSelected=option.value===requested;});
 })();

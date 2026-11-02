@@ -3,10 +3,10 @@
   "plans": [
     {
       "name": "The First Cut",
-      "audience": "Independent filmmaker / 1–2 person team",
-      "description": "For small teams shooting 10+ weddings a season and filmmakers exploring Wedditors for the first time. Start with one wedding, with no ongoing commitment.",
+      "audience": "Start with one wedding film",
+      "description": "Start with a single wedding project and get to know how we work. No ongoing commitment is required.",
       "structure": "Per-project · priced by deliverable & footage volume",
-      "highlights": "One wedding to establish the working relationship before a longer commitment.",
+      "highlights": "One wedding film. A clear starting point. No ongoing commitment.",
       "features": [
         "Approve your first film before payment",
         "Dedicated editor for this project",
@@ -19,10 +19,10 @@
     },
     {
       "name": "Season Partner",
-      "audience": "Growing team / 5–10 people",
-      "description": "For teams who want a standing retainer, a familiar editor and priority scheduling through peak season.",
+      "audience": "Recurring support · around 15–20 weddings a year",
+      "description": "For filmmakers and studios who need consistent collaboration throughout their wedding season. A useful fit for teams handling around 15–20 weddings annually, shaped around your actual project volume.",
       "structure": "Monthly or season retainer · bundles a set number of projects, discounted vs. per-project rate",
-      "highlights": "A standing retainer and priority scheduling for the season ahead.",
+      "highlights": "Consistent collaboration and recurring editing support throughout your season.",
       "features": [
         "Dedicated editor and quality checks on every project",
         "Same dedicated editor across every project",
@@ -35,10 +35,10 @@
     },
     {
       "name": "Studio Partnership",
-      "audience": "Studio",
-      "description": "For studios running multiple crews and high peak-season volume, with a custom contract built around your calendar.",
+      "audience": "Established studios · around 30–40+ weddings a year",
+      "description": "For established studios and production houses with larger ongoing post-production needs, often around 30–40+ weddings annually. Build a long-term collaboration with scalable support and workflow arrangements suited to your team.",
       "structure": "Custom annual/season contract · minimum committed volume",
-      "highlights": "A custom contract for multiple crews and high-volume delivery.",
+      "highlights": "Long-term collaboration, scalable editing support and a workflow built around your studio.",
       "features": [
         "Everything in Season Partner",
         "Dedicated editing pod (2+ editors), not a single editor",

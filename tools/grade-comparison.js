@@ -4,9 +4,8 @@
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let active=panels[0],visible=false,wantsPlay=!reduce.matches,userChoice=false,generation=0,frameId=null,frameVideo=null,pendingPosition=null,transitionId=0,animations=[];
  const videos=panel=>[panel.querySelector('[data-grade-before]'),panel.querySelector('[data-grade-after]')];
+ let modalOpen=document.body.classList.contains('media-viewer-open');
  panels.forEach(panel=>{
-  const range=panel.querySelector('.grade-reveal'),stage=panel.querySelector('.grade-stage');
-  range?.addEventListener('input',()=>{const value=Number(range.value);stage.style.setProperty('--split',value+'%');range.setAttribute('aria-valuetext',`${value}% before, ${100-value}% after`);});
   videos(panel).forEach(video=>{video.muted=true;video.addEventListener('error',()=>{if(panel!==active)return;wantsPlay=false;pause();feedback.hidden=false;feedback.textContent='The comparison could not load. Please try playing it again.';});});
  });
  function stopClock(){if(frameVideo&&frameId!==null)frameVideo.cancelVideoFrameCallback?.(frameId);frameId=null;frameVideo=null;}
@@ -31,17 +30,17 @@
  function label(){const playing=videos(active).every(v=>!v.paused),running=playing||root.classList.contains('is-loading');button.textContent=running?'Pause':'Play comparison';button.setAttribute('aria-label',running?'Pause comparison':'Play comparison');root.classList.toggle('is-playing',playing);}
  function pause(){generation++;stopClock();root.classList.remove('is-loading');feedback.hidden=true;panels.forEach(panel=>videos(panel).forEach(v=>v.pause()));label();}
  async function play(prepareOnly=false){
-  if(!visible||document.hidden||(!wantsPlay&&!prepareOnly))return;
+  if(!visible||document.hidden||modalOpen||(!wantsPlay&&!prepareOnly))return;
   const token=++generation,[before,after]=videos(active);feedback.hidden=true;[before,after].forEach(video=>{if(video.error)video.load();});
   // Synchronize again once both players have enough data to start.
   try{
    if([before,after].some(v=>v.readyState<3)){root.classList.add('is-loading');feedback.hidden=false;feedback.textContent='Loading comparison…';label();}
    await Promise.all([ready(before),ready(after)]);
-   if(token!==generation||!visible||document.hidden)return;
+   if(token!==generation||!visible||document.hidden||modalOpen)return;
    if(pendingPosition!==null){const duration=Math.min(before.duration,after.duration);const time=Number.isFinite(duration)&&duration>0?pendingPosition%duration:pendingPosition;before.currentTime=time;after.currentTime=time;pendingPosition=null;}
    root.classList.remove('is-loading');feedback.hidden=true;sync();
    if(!wantsPlay){label();return;}
-   await Promise.all([before.play(),after.play()]);if(token!==generation||!visible||document.hidden||!wantsPlay){if(token===generation)pause();return;}sync();stopClock();clock();label();
+   await Promise.all([before.play(),after.play()]);if(token!==generation||!visible||document.hidden||modalOpen||!wantsPlay){if(token===generation)pause();return;}sync();stopClock();clock();label();
   }
   catch(error){if(token!==generation)return;pause();if(error.name!=='NotAllowedError'&&error.name!=='AbortError'){feedback.hidden=false;feedback.textContent='Playback could not start. Tap play to try again.';}}
  }
@@ -51,8 +50,8 @@
   after.addEventListener('timeupdate',()=>{if(panel===active)sync();});
   after.addEventListener('waiting',()=>{if(panel===active&&root.classList.contains('is-playing')){before.pause();label();}});
   before.addEventListener('waiting',()=>{if(panel===active&&root.classList.contains('is-playing')){after.pause();label();}});
-  before.addEventListener('playing',()=>{if(panel===active&&visible&&wantsPlay&&!document.hidden)after.play().catch(()=>{});});
-  after.addEventListener('playing',()=>{if(panel===active&&visible&&wantsPlay&&!document.hidden){before.play().then(()=>{sync();label();if(frameId===null)clock();}).catch(()=>{});}});
+  before.addEventListener('playing',()=>{if(panel===active&&visible&&wantsPlay&&!document.hidden&&!modalOpen)after.play().catch(()=>{});});
+  after.addEventListener('playing',()=>{if(panel===active&&visible&&wantsPlay&&!document.hidden&&!modalOpen){before.play().then(()=>{sync();label();if(frameId===null)clock();}).catch(()=>{});}});
  });
  function updateModes(){modes.forEach((mode,i)=>{const selected=mode.dataset.gradeMode===active.dataset.gradePanel;mode.setAttribute('aria-pressed',String(selected));if(selected)root.querySelector('.grade-modes')?.style.setProperty('--mode-index',i);});}
  function cancelTransition(){animations.forEach(animation=>animation.cancel());animations=[];}
@@ -90,6 +89,7 @@
  if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)play(pendingPosition!==null);else pause();},{threshold:.2}).observe(root);
  // Without IntersectionObserver keep this as an explicit click-to-play comparison.
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else play();});
+ new MutationObserver(()=>{const open=document.body.classList.contains('media-viewer-open');if(open===modalOpen)return;modalOpen=open;if(open)pause();else play();}).observe(document.body,{attributes:true,attributeFilter:['class']});
  reduce.addEventListener('change',()=>{if(!userChoice){wantsPlay=!reduce.matches;if(wantsPlay)play();else pause();}});
  label();
 })();

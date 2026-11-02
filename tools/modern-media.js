@@ -10,7 +10,7 @@
   if(Math.abs(target-current)<.001)current=target;
   const selected=Math.round(current),spacing=innerWidth<600?innerWidth*.66:Math.min(310,innerWidth*.25);
   cards.forEach((card,i)=>{const d=i-current,a=Math.abs(d);card.style.transform=`translate3d(${d*spacing}px,${Math.min(a,2)*20}px,${-a*160}px) rotateY(${-d*26}deg) rotateZ(${d*2}deg) scale(${1-Math.min(a*.07,.2)})`;card.style.opacity=String(clamp(1-Math.max(0,a-1.2)*.6,.05,1));card.style.zIndex=String(100-Math.round(a*10));card.classList.toggle('is-current',i===selected);card.querySelector('button').tabIndex=i===selected?0:-1;});
-  if(active!==selected){active=selected;orbit.querySelector('.orbit-current').textContent=cards[selected].querySelector('h3').textContent;}
+  if(active!==selected){active=selected;orbit.querySelector('.orbit-status').textContent='Story '+(selected+1)+' of '+cards.length;orbit.querySelectorAll('[data-orbit-direction]').forEach(b=>{b.disabled=Number(b.dataset.orbitDirection)<0?selected===0:selected===cards.length-1;});}
   if(current!==target)frame=requestAnimationFrame(draw);
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
@@ -32,7 +32,11 @@
  document.querySelectorAll('[data-testimonial]').forEach(button=>button.addEventListener('click',()=>{lastFocus=button;clip.src=button.dataset.video;clip.poster=button.dataset.poster;clip.setAttribute('aria-label',button.dataset.name);viewer.setAttribute('aria-label',button.dataset.name+' testimonial');error.hidden=true;viewer.showModal();document.body.classList.add('media-viewer-open');clip.play().catch(sync);sync();}));
  function cleanup(){clip.pause();clip.removeAttribute('src');clip.load();document.body.classList.remove('media-viewer-open');lastFocus?.focus({preventScroll:true});}
  viewer.addEventListener('close',cleanup);viewer.querySelector('[data-close-testimonial]').addEventListener('click',()=>viewer.close());viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close();});
- const collections=document.querySelector('.collection-viewer'),player=collections.querySelector('.collection-player'),title=collections.querySelector('h2'),external=collections.querySelector('.collection-external');
+})();
+(() => {
+ const collections=document.querySelector('.collection-viewer');if(!collections)return;
+ let lastFocus=null;
+ const player=collections.querySelector('.collection-player'),title=collections.querySelector('h2'),external=collections.querySelector('.collection-external');
  function showCollection(id,name){title.textContent=name;const iframe=document.createElement('iframe');iframe.src=`https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(id)}&autoplay=1&rel=0`;iframe.title=name+' wedding film playlist';iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';player.replaceChildren(iframe);external.href=`https://www.youtube.com/playlist?list=${encodeURIComponent(id)}`;collections.querySelectorAll('[data-playlist-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.playlistTab===id)));}
  document.querySelectorAll('[data-playlist]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();lastFocus=a;showCollection(a.dataset.playlist,a.dataset.collectionTitle);collections.showModal();document.body.classList.add('media-viewer-open');}));
  collections.querySelectorAll('[data-playlist-tab]').forEach(b=>b.addEventListener('click',()=>showCollection(b.dataset.playlistTab,b.textContent)));

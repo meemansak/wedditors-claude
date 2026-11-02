@@ -8,13 +8,6 @@
 .grade-view{position:relative;min-width:0;margin:0;overflow:hidden;border-radius:6px;background:#101c15}
 .grade-pair .grade-view video{position:static;aspect-ratio:16/9;height:auto;clip-path:none}
 .grade-view figcaption{position:absolute;inset:16px auto auto 16px;z-index:2;font-family:WedditorsNavigation,Arial,sans-serif;font-size:13px;line-height:1.5;padding:7px 12px;background:#132319b3;color:#f4f1e8;border-radius:30px;backdrop-filter:blur(8px)}
-.grade-finished{clip-path:inset(0 0 0 var(--split,50%));z-index:1}
-.grade-image-labels{position:absolute;inset:20px 20px auto;z-index:2;display:flex;justify-content:space-between;gap:12px;pointer-events:none}
-.grade-image-labels span{font-family:WedditorsNavigation,Arial,sans-serif;font-size:13px;letter-spacing:.025em;padding:7px 12px;background:#132319b3;color:#f4f1e8;border-radius:30px;backdrop-filter:blur(8px)}
-.grade-divider{position:absolute;z-index:3;left:var(--split,50%);top:0;bottom:0;width:2px;background:#f4f1e8d9;transform:translateX(-1px);pointer-events:none}
-.grade-divider span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#f4f1e8;color:#132319;font-size:21px;letter-spacing:3px;box-shadow:0 2px 20px #0003}
-.grade-stage .grade-reveal{position:absolute;z-index:4;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
-.grade-stage:focus-within{outline:2px solid #f4f1e8;outline-offset:5px}
 .grade-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:22px}
 .grade-toolbar p{font-size:15px;line-height:1.6;margin:0;opacity:.75}
 .grade-playback,.grade-modes button{font:inherit;font-family:WedditorsNavigation,Arial,sans-serif;font-size:14px;line-height:1.4;color:#f4f1e8;background:#ffffff12;border:0;border-radius:30px;padding:12px 22px;min-height:44px;cursor:pointer}
@@ -29,8 +22,6 @@
 .grade-vertical{width:min(100%,430px);margin:auto}.grade-vertical .grade-stage{aspect-ratio:9/16}
 .grade-vertical:has(.grade-pair){width:min(100%,calc(68svh * 18 / 16))}.grade-vertical .grade-stage.grade-pair{aspect-ratio:auto}.grade-vertical .grade-pair video{aspect-ratio:9/16}
 @media(max-width:700px){
- .grade-image-labels{inset:12px 10px auto}.grade-image-labels span{font-size:11px;padding:5px 9px}
- .grade-divider span{width:34px;height:34px;font-size:18px;letter-spacing:1px}
  .grade-toolbar{gap:14px;align-items:flex-start}.grade-toolbar p{font-size:13px;max-width:23ch}
  .grade-playback{font-size:12px;padding:10px 16px;white-space:nowrap}
  .grade-toolbar p span{display:none}

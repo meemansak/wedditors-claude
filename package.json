@@ -18,7 +18,8 @@
     "preview": "node server.mjs dist 4174",
     "check": "node --check dist/app.js",
     "start": "node app.mjs",
-    "test": "node --test backend/backend.test.mjs backend/receiver.test.mjs backend/seo.test.mjs"
+    "test": "node --test backend/backend.test.mjs backend/receiver.test.mjs backend/seo.test.mjs",
+    "audit": "node tools/audit-site.mjs"
   },
   "dependencies": {
     "express": "^5.3.0",

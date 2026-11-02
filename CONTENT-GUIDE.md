@@ -80,8 +80,17 @@ Page titles/descriptions and preferred domain are in seo-config.json. tools/seo.
 Read CONTENT-UPDATE-NOTES.md. website-content.json now owns the core editorial copy; tools/website-content.mjs applies it after the existing layout/media/packages generators and before asset versioning. Update that source rather than generated HTML. The first-film CTA reuses the existing contact form and selects The First Cut; keep payment, revisions and turnaround consistent with packages-content.json and source/faqs.json.
 
 ## Before/after grading films
-The supplied landscape pair is configured in website-content.json → beforeAfter.media.landscape. Optimized muted MP4s and posters live under dist/assets/grading/. tools/grade-comparison.mjs, .css and .js provide synchronized playback, a shared play/pause button and offscreen pause. The supplied versions have differing framing, so beforeAfter.view is paired; the optional wipe view is for future genuinely frame-aligned assets.
+The supplied landscape pair is configured in website-content.json → beforeAfter.media.landscape. Optimized muted MP4s and posters live under dist/assets/grading/. tools/grade-comparison.mjs, .css and .js provide synchronized playback, a shared play/pause button and offscreen pause. The supplied versions have differing framing and use a paired presentation. Only paired comparison is supported; do not add a draggable slider without separate approval.
 
 Both real pairs are now configured: beforeAfter.media.landscape and beforeAfter.media.vertical each have before, after, beforePoster and afterPoster paths. The owner's portrait exports are optimized under dist/assets/grading/vertical-*.mp4 and .jpg. Originals remain at E:\Wedditors Office\Before & After Grade\Before P.mp4 and After P.mp4. Both portrait web copies are 720×1280, approximately 40.46 seconds at the original 23.976 fps, with BT.709 tags and no audio.
 
 The Landscape / Vertical control uses an animated pill, a brief fade/depth transition and a smooth container-height change. Switching keeps the timeline position and manual pause state, pauses hidden players and handles interrupted/rapid clicks. Mobile starts in vertical; desktop starts in landscape. Resizing does not override an explicit choice. Reduced-motion mode switches immediately and starts with explicit playback. Keep matching start points, duration and frame rate within each replacement pair; rebuild and test both orientations after media updates.
+
+## Phase 1 UI and content maintenance — 3 November 2026
+Package desktop and mobile comparisons share packages-content.json → comparison. Mobile uses three expandable specification cards. Keep the example annual volumes descriptive, not eligibility rules; First Cut starts with one wedding. Existing benefit and financial terms are unchanged.
+
+The contact form has one partnership select populated from the three plan names. Valid package query strings preselect it; enquiries save that value and the existing weddings volume answer. See ENQUIRY-SETUP.md; do not put credentials in public files.
+
+Shared cleanup styles live in tools/phase-one.css. tools/modern-media.mjs generates the reusable collection viewer on home and portfolio; Feature Films uses its existing playlist. tools/reel-gallery.mjs and .js support real vertical assets/YouTube/Instagram entries in site-content.json → reels; an empty list emits no gallery. Automatic Instagram feed fetching remains pending; the profile CTA is the active fallback.
+
+Run npm run build, npm run check, npm test and npm run audit. PHASE-1-REPORT.md records responsive checks and integration limits.
