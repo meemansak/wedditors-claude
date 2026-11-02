@@ -258,3 +258,6 @@ The owner requested prerequisites before domain connection and SEO-friendly cont
 
 ## Blueprint content — 2 November 2026
 The owner supplied a six-page content blueprint and requested preserving the existing design. See CONTENT-UPDATE-NOTES.md for the section mapping, corrected 400+ filmmakers / 9-in-10 return proof, first-film offer and empty before/after banner. website-content.json and tools/website-content.mjs now control the final visible copy; SEO only applies metadata. The existing contact endpoint and MySQL/Sheets flow remain unchanged. Backup and PDF reference are ignored locally.
+
+## Grading comparison — 2 November 2026
+The owner supplied Before L.mp4 and After L.mp4. The before/after placeholder is replaced by optimized landscape videos with synchronized playback, shared play/pause and offscreen pause. Existing fonts, colour and other video viewers remain. See CONTENT-GUIDE.md and CONTENT-UPDATE-NOTES.md for asset paths, paired vs aligned-wipe views and the pending real vertical pair; orientation controls appear only when both pairs are supplied. Backup: ignored backups/before-grading-media-2026-11-02.

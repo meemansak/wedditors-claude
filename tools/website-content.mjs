@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {gradeComparison} from './grade-comparison.mjs';
 
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const heading = (lines,tag='h2') => `<${tag}>${esc(lines[0])}<br><em>${esc(lines[1])}</em></${tag}>`;
@@ -38,7 +39,7 @@ export async function applyWebsiteContent(root){
  const b=c.beforeAfter;
  home=home.replace('Edits that win hearts.<br>Stories that sell.','Filmed by our partners.<br>Edited by Wedditors.')
   .replace('<span>Your story. Every way it deserves.</span>','<span>Colour. Sound. Story.</span>');
- const comparison=`<section class="section grade-comparison" id="before-after" data-theme="dark" aria-labelledby="grade-heading"><p class="eyebrow">BEFORE & AFTER</p>${heading(b.heading).replace('<h2>','<h2 id="grade-heading">')}<p class="grade-description">${esc(b.description)}</p><div class="grade-placeholder" role="group" aria-label="Before and after film preview coming soon"><figure><div class="grade-empty" aria-hidden="true"></div><figcaption><strong>${esc(b.beforeLabel)}</strong><span>${esc(b.beforeDetail)}</span></figcaption></figure><figure><div class="grade-empty grade-after" aria-hidden="true"></div><figcaption><strong>${esc(b.afterLabel)}</strong><span>${esc(b.afterDetail)}</span></figcaption></figure></div><p class="grade-status">${esc(b.status)}</p></section>`;
+ const comparison=`<section class="section grade-comparison" id="before-after" data-theme="dark" aria-labelledby="grade-heading"><p class="eyebrow">BEFORE & AFTER</p>${heading(b.heading).replace('<h2>','<h2 id="grade-heading">')}<p class="grade-description">${esc(b.description)}</p>${gradeComparison(b)}</section>`;
  home=replaceRequired(home,/<section class="section workflow-experience"/,comparison+'<section class="section workflow-experience"','before/after placement');
  let step=0;
  home=home.replace(/<article class="workflow-card"[\s\S]*?<\/article>/g,article=>{
@@ -87,5 +88,7 @@ export async function applyWebsiteContent(root){
   await fs.writeFile(dest,html);
  }
  await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(root,'tools/website-content.css'),'utf8'));
- console.log('Applied blueprint content, consistent first-film offer and before/after placeholder.');
+ await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(root,'tools/grade-comparison.css'),'utf8'));
+ await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(root,'tools/grade-comparison.js'),'utf8'));
+ console.log('Applied blueprint content, consistent first-film offer and grade comparison.');
 }

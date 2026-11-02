@@ -8,7 +8,7 @@ Reference: the owner's six-page “Blue print Wedditors (Website)” PDF. Its sc
 | --- | --- |
 | Post-production for filmmakers/studios; Indian, NRI, destination and Western work | Existing five-scene photographic hero |
 | Peak-season problems | Existing backstage-partner section, with four concise points |
-| Raw footage / finished film | New `/#before-after` banner with two empty, labelled frames |
+| Raw footage / finished film | `/#before-after` synchronized landscape comparison; original empty frames have been replaced by the owner's clips |
 | Editing formats, duration and included craft | Existing eight animated service scenes and five playable film collections |
 | Multi-day / multi-camera / multilingual weddings | New regional expertise section after services; existing NRI playlist opens in the collection viewer |
 | Four project stages | Existing animated workflow cards, with style brief, footage/plan, review, QC/delivery copy |
@@ -39,7 +39,11 @@ The form retains its existing field names and MySQL/Google Sheets delivery. Coun
 - `tools/website-content.mjs`: maps that content into existing interactive layouts after packages/media generation.
 - `tools/website-content.css`: restrained layouts for newly added content, using the existing green/cream palette and font family.
 
-The before/after banner deliberately has no video source, playback controls or simulated comparison. When the owner supplies both clips, replace its `.grade-placeholder` markup and add the agreed playback/comparison behaviour. Keep media in `dist/assets/`, preserve access to the existing testimonial and collection viewers, and rebuild. Do not upload or substitute unapproved footage.
+The owner subsequently supplied Before L.mp4 and After L.mp4. The originals are 1984×1116 and 1920×1080, both approximately 40.46 seconds at 23.976 fps. Their framing differs in places, so the published comparison uses synchronized side-by-side playback rather than claiming pixel alignment. On phones the landscape pair stacks vertically. A single button plays/pauses both, playback stops outside the viewport or in a hidden tab, and reduced-motion users start with posters and explicit playback.
+
+Web copies are 1280×720 H.264 with BT.709 tags preserved, muted (audio omitted), fast-start metadata, and approximately 22.2 MB combined versus 183.1 MB for the originals. Full duration and original aspect ratio are retained. Original Downloads files are unchanged. Posters are extracted from the clips. The web files live under `dist/assets/grading/`; encoding tools are private and excluded from Git.
+
+`beforeAfter.media.vertical` remains null until the owner supplies the actual portrait pair. The renderer and player support an orientation switch once both pairs exist. No non-working vertical button or cropped substitute is shown now. See CONTENT-GUIDE.md for the four media keys and follow-up verification. The optional wipe mode is reserved for correctly aligned future sources.
 
 `tools/seo.mjs` now applies metadata only; it no longer overwrites visible editorial copy after the content update. Existing pre-launch indexing safeguards remain in place. No domain or DNS change is included.
 

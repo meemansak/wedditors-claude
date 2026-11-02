@@ -18,12 +18,22 @@
   },
   "beforeAfter": {
     "heading": ["Raw footage in.", "Your film out."],
-    "description": "The same wedding, before and after. Graded, synced, paced and cut in the style your clients booked.",
+    "description": "From the original footage to the finished colour. Watch both versions together and see how the grade changes the feeling.",
+    "view": "paired",
     "status": "Before & after film coming soon.",
     "beforeLabel": "Raw footage",
     "beforeDetail": "Ungraded · multi-cam",
     "afterLabel": "Wedditors",
-    "afterDetail": "Colour · sound · final cut"
+    "afterDetail": "Colour · sound · final cut",
+    "media": {
+      "landscape": {
+        "before": "/assets/grading/landscape-before.mp4",
+        "after": "/assets/grading/landscape-after.mp4",
+        "beforePoster": "/assets/grading/landscape-before.jpg",
+        "afterPoster": "/assets/grading/landscape-after.jpg"
+      },
+      "vertical": null
+    }
   },
   "workflow": [
     ["Style brief", "Share two or three past films or a moodboard. Your editor studies your pacing, colour and music."],
