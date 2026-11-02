@@ -187,20 +187,36 @@ if(luxuryMasthead){
   const [before,after]=videos(active);
   if(before.readyState>=2&&after.readyState>=2&&!before.seeking&&Math.abs(before.currentTime-after.currentTime)>.075)before.currentTime=after.currentTime;
  }
+ function ready(video){
+  if(video.readyState>=3)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+   const cleanup=()=>{clearTimeout(timer);video.removeEventListener('canplay',loaded);video.removeEventListener('error',failed);};
+   const loaded=()=>{cleanup();resolve();},failed=()=>{cleanup();reject(Error('Comparison media unavailable'));};
+   const timer=setTimeout(failed,20000);
+   video.addEventListener('canplay',loaded,{once:true});video.addEventListener('error',failed,{once:true});
+   video.preload='auto';if(video.networkState!==HTMLMediaElement.NETWORK_LOADING)video.load();
+  });
+ }
  function clock(){
   const after=videos(active)[1];if(!after.requestVideoFrameCallback)return;
   frameVideo=after;frameId=after.requestVideoFrameCallback(()=>{frameId=null;sync();if(!after.paused&&visible)clock();});
  }
- function label(){const playing=videos(active).every(v=>!v.paused);button.textContent=playing?'Pause':'Play comparison';button.setAttribute('aria-label',playing?'Pause comparison':'Play comparison');root.classList.toggle('is-playing',playing);}
- function pause(){generation++;stopClock();panels.forEach(panel=>videos(panel).forEach(v=>v.pause()));label();}
+ function label(){const playing=videos(active).every(v=>!v.paused),running=playing||root.classList.contains('is-loading');button.textContent=running?'Pause':'Play comparison';button.setAttribute('aria-label',running?'Pause comparison':'Play comparison');root.classList.toggle('is-playing',playing);}
+ function pause(){generation++;stopClock();root.classList.remove('is-loading');feedback.hidden=true;panels.forEach(panel=>videos(panel).forEach(v=>v.pause()));label();}
  async function play(){
   if(!visible||document.hidden||!wantsPlay)return;
   const token=++generation,[before,after]=videos(active);feedback.hidden=true;[before,after].forEach(video=>{if(video.error)video.load();});
   // Synchronize again once both players have enough data to start.
-  try{await Promise.all([before.play(),after.play()]);if(token!==generation||!visible||document.hidden||!wantsPlay){if(token===generation)pause();return;}sync();stopClock();clock();label();}
+  try{
+   if([before,after].some(v=>v.readyState<3)){root.classList.add('is-loading');feedback.hidden=false;feedback.textContent='Loading comparison…';label();}
+   await Promise.all([ready(before),ready(after)]);
+   if(token!==generation||!visible||document.hidden||!wantsPlay)return;
+   root.classList.remove('is-loading');feedback.hidden=true;sync();
+   await Promise.all([before.play(),after.play()]);if(token!==generation||!visible||document.hidden||!wantsPlay){if(token===generation)pause();return;}sync();stopClock();clock();label();
+  }
   catch(error){if(token!==generation)return;pause();if(error.name!=='NotAllowedError'&&error.name!=='AbortError'){feedback.hidden=false;feedback.textContent='Playback could not start. Tap play to try again.';}}
  }
- button.addEventListener('click',()=>{userChoice=true;wantsPlay=!videos(active).every(v=>!v.paused);if(wantsPlay){visible=true;play();}else pause();});
+ button.addEventListener('click',()=>{userChoice=true;wantsPlay=!(root.classList.contains('is-loading')||videos(active).every(v=>!v.paused));if(wantsPlay){visible=true;play();}else pause();});
  panels.forEach(panel=>{
   const [before,after]=videos(panel);
   after.addEventListener('timeupdate',()=>{if(panel===active)sync();});
