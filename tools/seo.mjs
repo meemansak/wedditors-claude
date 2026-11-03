@@ -32,7 +32,7 @@ export function renderSeo(html,config,route){
  .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${escape(page.description)}">`)
  .replace(/<meta name="robots" content="[^"]*">/,`<meta name="robots" content="${config.indexingEnabled?'index,follow,max-image-preview:large':'noindex,follow'}">`)
  .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${escape(url)}">`)
- .replace(/<link rel="preload" href="\/assets\/libre-bodoni.ttf"[^>]*>/,'<link rel="preload" href="/assets/italiana.ttf" as="font" type="font/ttf" crossorigin>');
+ .replace(/<link rel="preload" href="\/assets\/libre-bodoni.ttf"[^>]*>/,'<link rel="preload" href="/assets/fonts/juana-alt-regular.otf" as="font" type="font/otf" crossorigin>');
  const extras=[
   ['og:type','website'],['og:site_name',config.organization.name],['og:title',page.title],['og:description',page.description],['og:url',url],['og:image',image],['og:image:alt',config.socialImageAlt]
  ].map(([property,content])=>`<meta property="${property}" content="${escape(content)}">`).join('')+

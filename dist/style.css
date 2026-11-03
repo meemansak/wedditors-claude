@@ -53,34 +53,22 @@ body:has(.cinema-journey) header,header{background:var(--header-bg,var(--green))
 @media(max-width:700px){header nav.open{background:var(--green)!important;color:var(--cream)!important;border-radius:0 0 24px 24px}.header-light nav.open{background:var(--cream)!important;color:var(--green)!important}}
 .note-word{opacity:var(--word-opacity,1)}
 
-/* Fashion editorial display type, balanced with the original wedding italics. */
-@font-face{font-family:WedditorsEditorial;src:url('/assets/libre-bodoni.ttf') format('truetype');font-weight:400 700;font-style:normal;font-display:swap}
-:root{--serif:WedditorsEditorial,Baskervville,Georgia,serif;--reading-serif:Baskervville,Georgia,serif}
-h1,h2,h3{font-weight:400;font-synthesis:none;font-optical-sizing:auto;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
-h1 em,h2 em,h3 em{font-family:Ivy,Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.025em}
-.wordmark,.world-masthead{font-family:Baskervville,Georgia,serif}
-.world-panel h1,.world-panel h2{line-height:1.1;letter-spacing:-.045em}
-.partner-copy h2{max-width:11ch;line-height:1.12;letter-spacing:-.04em}
-.workflow-heading h2,.trust>h2,.format-showcase>h2,.testimonial-stories>h2,.founder-intro h2,.light-switch-close h2{line-height:1.12;letter-spacing:-.04em}
-.workflow-card h3,.trust-grid h3{line-height:1.16;letter-spacing:-.025em}
-.service-title-light h3{line-height:1.14;letter-spacing:-.04em;padding:.06em .02em}
-.format-tile-copy h3{line-height:1.13;letter-spacing:-.025em}
-.founder-pair figcaption h3{font-size:clamp(28px,2.65vw,40px);line-height:1.2;letter-spacing:-.025em;min-height:2.4em}
-.achievements h2{letter-spacing:-.055em;line-height:1.08;font-variant-numeric:lining-nums}
-.review-card blockquote{font-family:var(--reading-serif);letter-spacing:-.01em;line-height:1.55}
-.eyebrow,.section-label{letter-spacing:.18em;line-height:1.65}
-nav,.button{letter-spacing:.12em}
-.page-intro h1,.contact-aside h1{line-height:1.14}
-@media(min-width:1200px){.format-tile-copy h3{font-size:clamp(30px,2.65vw,42px)}}
-@media(max-width:700px){
-  .world-panel h1,.world-panel h2{line-height:1.13;letter-spacing:-.035em}
-  .partner-copy h2{font-size:clamp(43px,12.8vw,56px);max-width:11ch}
-  .workflow-heading h2,.trust>h2,.format-showcase>h2,.testimonial-stories>h2,.founder-intro h2{font-size:clamp(40px,11.7vw,52px);line-height:1.14}
-  .founder-pair figcaption h3{font-size:clamp(22px,6.2vw,28px);min-height:2.4em;line-height:1.2}
-  .service-title-light h3{font-size:clamp(44px,13.5vw,65px);overflow-wrap:normal}
-  .light-switch-close h2{font-size:clamp(38px,11.5vw,49px);line-height:1.17}
-  .eyebrow,.section-label{letter-spacing:.14em}
-}
+/* Approved demo-site typography: Juana Alt headings, Newsreader subheadings, Manrope body. */
+@font-face{font-family:WedditorsJuanaAlt;src:url('/assets/fonts/juana-alt-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:WedditorsNewsreader;src:url('/assets/fonts/newsreader-regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+:root{--serif:WedditorsJuanaAlt,Georgia,serif;--sans:WedditorsNavigation,Arial,sans-serif;--ui-font:WedditorsNavigation,Arial,sans-serif}
+body,p,li,dt,dd,label,legend,blockquote,input,textarea,select,button,a{font-family:var(--sans)}
+h1,h2,.world-masthead,.package-mobile-plan summary,.package-mobile-plan summary>span:first-child,.package-spec-scroll thead th{font-family:WedditorsJuanaAlt,Georgia,serif!important;font-weight:400!important;font-synthesis:none;letter-spacing:-.025em}
+h1 em,h2 em{font-family:inherit;font-style:normal;font-weight:400}
+h3,h4,h5,h6,.collection-copy h3,.package-plan h3,.package-preview h3,.founder-pair figcaption h3,.service-copy h3,.service-word,.faq summary,.package-faq summary{font-family:WedditorsNewsreader,Georgia,serif!important;font-weight:400!important;font-style:normal;font-synthesis:none;letter-spacing:-.01em}
+.service-word em{font-family:inherit;font-style:normal}
+.world-masthead{font-size:13.5vw!important;letter-spacing:-.045em;line-height:1.08}
+.orbit-card h3{font-family:var(--sans)!important}
+header nav,.menu-toggle,.eyebrow,.collection-tabs button,.collection-film-title,.collection-back,.grade-modes button,.grade-playback,.world-link,.button{font-family:var(--sans)!important}
+.review-card blockquote{font-family:var(--sans);font-weight:400;line-height:1.75}
+.package-plan h3,.package-preview h3{line-height:1.15}
+@media(max-width:700px){.world-masthead{font-size:13.5vw!important;letter-spacing:-.045em}.founder-pair figcaption h3{line-height:1.14}}
+.packages-lead,.season-lead{font-family:WedditorsNewsreader,Georgia,serif!important;font-weight:400;font-style:normal;letter-spacing:-.015em}
 
 @font-face{font-family:WedditorsFashion;src:url('/assets/italiana.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 /* A crisp editorial masthead and a quiet, pointer-following light. */
@@ -386,3 +374,20 @@ header nav a:hover,header nav a:focus-visible{text-decoration:none}
 @media(max-width:850px){.collection-film-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
 @media(max-width:500px){.collection-film-grid{grid-template-columns:minmax(0,1fr);gap:24px}.collection-viewer{padding:20px 16px}.collection-film-title{font-size:16px}}
 .collection-viewer-top{position:sticky;top:0;z-index:3;background:var(--green);padding-block:8px}
+
+/* Approved demo-site typography: Juana Alt headings, Newsreader subheadings, Manrope body. */
+@font-face{font-family:WedditorsJuanaAlt;src:url('/assets/fonts/juana-alt-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:WedditorsNewsreader;src:url('/assets/fonts/newsreader-regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+:root{--serif:WedditorsJuanaAlt,Georgia,serif;--sans:WedditorsNavigation,Arial,sans-serif;--ui-font:WedditorsNavigation,Arial,sans-serif}
+body,p,li,dt,dd,label,legend,blockquote,input,textarea,select,button,a{font-family:var(--sans)}
+h1,h2,.world-masthead,.package-mobile-plan summary,.package-mobile-plan summary>span:first-child,.package-spec-scroll thead th{font-family:WedditorsJuanaAlt,Georgia,serif!important;font-weight:400!important;font-synthesis:none;letter-spacing:-.025em}
+h1 em,h2 em{font-family:inherit;font-style:normal;font-weight:400}
+h3,h4,h5,h6,.collection-copy h3,.package-plan h3,.package-preview h3,.founder-pair figcaption h3,.service-copy h3,.service-word,.faq summary,.package-faq summary{font-family:WedditorsNewsreader,Georgia,serif!important;font-weight:400!important;font-style:normal;font-synthesis:none;letter-spacing:-.01em}
+.service-word em{font-family:inherit;font-style:normal}
+.world-masthead{font-size:13.5vw!important;letter-spacing:-.045em;line-height:1.08}
+.orbit-card h3{font-family:var(--sans)!important}
+header nav,.menu-toggle,.eyebrow,.collection-tabs button,.collection-film-title,.collection-back,.grade-modes button,.grade-playback,.world-link,.button{font-family:var(--sans)!important}
+.review-card blockquote{font-family:var(--sans);font-weight:400;line-height:1.75}
+.package-plan h3,.package-preview h3{line-height:1.15}
+@media(max-width:700px){.world-masthead{font-size:13.5vw!important;letter-spacing:-.045em}.founder-pair figcaption h3{line-height:1.14}}
+.packages-lead,.season-lead{font-family:WedditorsNewsreader,Georgia,serif!important;font-weight:400;font-style:normal;letter-spacing:-.015em}

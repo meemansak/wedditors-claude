@@ -98,6 +98,9 @@ await applyWebsiteContent(root);
 // Shared Phase 1 accessibility, reading and responsive corrections.
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'phase-one.css'),'utf8'));
 
+// Approved three-family demo-site typography.
+await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'typography.css'),'utf8'));
+
 // Content-based versions prevent older cached form code surviving a deployment.
 const {createHash}=await import('node:crypto');
 const faviconVersion=createHash('sha256').update(await fs.readFile(path.join(dist,'assets/logo.png'))).digest('hex').slice(0,12);
