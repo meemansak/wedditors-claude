@@ -1,5 +1,5 @@
 /* Approved demo-site typography: Juana Alt headings, Newsreader subheadings, Manrope body. */
-@font-face{font-family:WedditorsJuanaAlt;src:url('/assets/fonts/JuanaLight.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:WedditorsJuanaAlt;src:url('/assets/fonts/editorial-today.thin.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:WedditorsNewsreader;src:url('/assets/fonts/newsreader-regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 :root{--serif:WedditorsJuanaAlt,Georgia,serif;--sans:WedditorsNavigation,Arial,sans-serif;--ui-font:WedditorsNavigation,Arial,sans-serif}
 body,p,li,dt,dd,label,legend,blockquote,input,textarea,select,button,a{font-family:var(--sans)}
