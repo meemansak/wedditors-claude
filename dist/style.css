@@ -53,22 +53,11 @@ body:has(.cinema-journey) header,header{background:var(--header-bg,var(--green))
 @media(max-width:700px){header nav.open{background:var(--green)!important;color:var(--cream)!important;border-radius:0 0 24px 24px}.header-light nav.open{background:var(--cream)!important;color:var(--green)!important}}
 .note-word{opacity:var(--word-opacity,1)}
 
-/* Approved demo-site typography: Juana Alt headings, Newsreader subheadings, Manrope body. */
-@font-face{font-family:WedditorsJuanaAlt;src:url('/assets/fonts/editorial-today.thin.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:WedditorsNewsreader;src:url('/assets/fonts/newsreader-regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-:root{--serif:WedditorsJuanaAlt,Georgia,serif;--sans:WedditorsNavigation,Arial,sans-serif;--ui-font:WedditorsNavigation,Arial,sans-serif}
-body,p,li,dt,dd,label,legend,blockquote,input,textarea,select,button,a{font-family:var(--sans)}
-h1,h2,.world-masthead,.package-mobile-plan summary,.package-mobile-plan summary>span:first-child,.package-spec-scroll thead th{font-family:WedditorsJuanaAlt,Georgia,serif!important;font-weight:400!important;font-synthesis:none;letter-spacing:-.025em}
-h1 em,h2 em{font-family:inherit;font-style:normal;font-weight:400}
-h3,h4,h5,h6,.collection-copy h3,.package-plan h3,.package-preview h3,.founder-pair figcaption h3,.service-copy h3,.service-word,.faq summary,.package-faq summary{font-family:WedditorsNewsreader,Georgia,serif!important;font-weight:400!important;font-style:normal;font-synthesis:none;letter-spacing:-.01em}
-.service-word em{font-family:inherit;font-style:normal}
-.world-masthead{font-size:13.5vw!important;letter-spacing:-.045em;line-height:1.08}
-.orbit-card h3{font-family:var(--sans)!important}
-header nav,.menu-toggle,.eyebrow,.collection-tabs button,.collection-film-title,.collection-back,.grade-modes button,.grade-playback,.world-link,.button{font-family:var(--sans)!important}
-.review-card blockquote{font-family:var(--sans);font-weight:400;line-height:1.75}
-.package-plan h3,.package-preview h3{line-height:1.15}
-@media(max-width:700px){.world-masthead{font-size:13.5vw!important;letter-spacing:-.045em}.founder-pair figcaption h3{line-height:1.14}}
-.packages-lead,.season-lead{font-family:WedditorsNewsreader,Georgia,serif!important;font-weight:400;font-style:normal;letter-spacing:-.015em}
+/* Restored typography from 3 November 2026, before the Juana/Newsreader experiment.
+   Existing heading sizes/weights and component exceptions come from the established styles.
+   Keep future font overrides here; this is appended after the component styles. */
+@font-face{font-family:WedditorsFashion;src:url('/assets/italiana.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+:root{--serif:WedditorsFashion,Georgia,serif;--sans:HelveticaSite,Arial,sans-serif;--ui-font:WedditorsNavigation,HelveticaSite,Arial,sans-serif}
 
 @font-face{font-family:WedditorsFashion;src:url('/assets/italiana.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 /* A crisp editorial masthead and a quiet, pointer-following light. */
@@ -375,22 +364,11 @@ header nav a:hover,header nav a:focus-visible{text-decoration:none}
 @media(max-width:500px){.collection-film-grid{grid-template-columns:minmax(0,1fr);gap:24px}.collection-viewer{padding:20px 16px}.collection-film-title{font-size:16px}}
 .collection-viewer-top{position:sticky;top:0;z-index:3;background:var(--green);padding-block:8px}
 
-/* Approved demo-site typography: Juana Alt headings, Newsreader subheadings, Manrope body. */
-@font-face{font-family:WedditorsJuanaAlt;src:url('/assets/fonts/editorial-today.thin.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:WedditorsNewsreader;src:url('/assets/fonts/newsreader-regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-:root{--serif:WedditorsJuanaAlt,Georgia,serif;--sans:WedditorsNavigation,Arial,sans-serif;--ui-font:WedditorsNavigation,Arial,sans-serif}
-body,p,li,dt,dd,label,legend,blockquote,input,textarea,select,button,a{font-family:var(--sans)}
-h1,h2,.world-masthead,.package-mobile-plan summary,.package-mobile-plan summary>span:first-child,.package-spec-scroll thead th{font-family:WedditorsJuanaAlt,Georgia,serif!important;font-weight:400!important;font-synthesis:none;letter-spacing:-.025em}
-h1 em,h2 em{font-family:inherit;font-style:normal;font-weight:400}
-h3,h4,h5,h6,.collection-copy h3,.package-plan h3,.package-preview h3,.founder-pair figcaption h3,.service-copy h3,.service-word,.faq summary,.package-faq summary{font-family:WedditorsNewsreader,Georgia,serif!important;font-weight:400!important;font-style:normal;font-synthesis:none;letter-spacing:-.01em}
-.service-word em{font-family:inherit;font-style:normal}
-.world-masthead{font-size:13.5vw!important;letter-spacing:-.045em;line-height:1.08}
-.orbit-card h3{font-family:var(--sans)!important}
-header nav,.menu-toggle,.eyebrow,.collection-tabs button,.collection-film-title,.collection-back,.grade-modes button,.grade-playback,.world-link,.button{font-family:var(--sans)!important}
-.review-card blockquote{font-family:var(--sans);font-weight:400;line-height:1.75}
-.package-plan h3,.package-preview h3{line-height:1.15}
-@media(max-width:700px){.world-masthead{font-size:13.5vw!important;letter-spacing:-.045em}.founder-pair figcaption h3{line-height:1.14}}
-.packages-lead,.season-lead{font-family:WedditorsNewsreader,Georgia,serif!important;font-weight:400;font-style:normal;letter-spacing:-.015em}
+/* Restored typography from 3 November 2026, before the Juana/Newsreader experiment.
+   Existing heading sizes/weights and component exceptions come from the established styles.
+   Keep future font overrides here; this is appended after the component styles. */
+@font-face{font-family:WedditorsFashion;src:url('/assets/italiana.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+:root{--serif:WedditorsFashion,Georgia,serif;--sans:HelveticaSite,Arial,sans-serif;--ui-font:WedditorsNavigation,HelveticaSite,Arial,sans-serif}
 
 /* Lightweight glass lettering: four clipped lights, no canvas/WebGL or idle animation. */
 .world-masthead{color:#c9d1cb;-webkit-text-stroke:.45px #eef5ec70}

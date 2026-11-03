@@ -98,7 +98,7 @@ await applyWebsiteContent(root);
 // Shared Phase 1 accessibility, reading and responsive corrections.
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'phase-one.css'),'utf8'));
 
-// Approved three-family demo-site typography.
+// Active typography selection (restored original font families).
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'typography.css'),'utf8'));
 
 // Glass masthead finish follows typography and mobile overrides.
