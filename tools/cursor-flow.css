@@ -1,0 +1,7 @@
+/* Soft light follows the real cursor; no pointer interception or external renderer. */
+.cursor-flow{position:fixed;inset:0;overflow:hidden;pointer-events:none!important;z-index:2147483000;mix-blend-mode:screen;contain:strict}
+.cursor-flow[hidden]{display:none!important}
+.cursor-flow-light{position:absolute;left:0;top:0;width:230px;height:230px;border-radius:50%;pointer-events:none!important;background:radial-gradient(ellipse at 48% 48%,#e9e9d98c 0%,#bce6d54d 22%,#a8c8c51c 43%,transparent 70%);will-change:transform,opacity}
+.cursor-flow[data-surface=light]{mix-blend-mode:multiply}
+.cursor-flow[data-surface=light] .cursor-flow-light{background:radial-gradient(ellipse at 48% 48%,#c4d5b58c 0%,#c6ddd633 27%,#d5d7c614 48%,transparent 70%)}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active){.cursor-flow{display:none!important}}
