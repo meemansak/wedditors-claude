@@ -50,6 +50,7 @@ await fs.writeFile(path.join(dist,'robots.txt'),'User-agent: *\nDisallow: /\n');
 await fs.writeFile(path.join(dist,'404.html'),page('Page not found | Wedditors','Find your way back to Wedditors.','<section class="section page-intro"><p class="eyebrow">404</p><h1>This frame<br><em>is missing.</em></h1><a class="button dark" href="/">Back to home ↗</a></section>','/404'));
 console.log('Built homepage, portfolio (35 films), contact and 404 pages.');
 const content=JSON.parse(await fs.readFile(path.join(root,'site-content.json'),'utf8'));
+content.collectionVideos=JSON.parse(await fs.readFile(path.join(root,'source/playlist-catalog.json'),'utf8'));
 const originalHome=await fs.readFile(path.join(dist,'index.html'),'utf8');
 await fs.writeFile(path.join(dist,'index.html'),refineExperience(originalHome,{poster,img,services,home,assets,content,faqs}));
 const noScript=`<noscript><style>.film-thumb,.menu-toggle,.motion-toggle,#video-toggle,.filters{display:none!important}header{height:auto;position:relative;flex-wrap:wrap;padding-top:22px;padding-bottom:22px;gap:20px}nav{display:flex!important;position:static!important;flex-wrap:wrap;flex-direction:row;width:100%;padding:0;gap:20px}nav a{font-size:10px}.film-card noscript a{font-size:12px}.hero video{display:none}.hero{background-image:linear-gradient(#13231966,#132319aa),url('${poster}');background-size:cover;background-position:center}</style></noscript>`;

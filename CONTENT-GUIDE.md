@@ -94,3 +94,8 @@ The contact form has one partnership select populated from the three plan names.
 Shared cleanup styles live in tools/phase-one.css. tools/modern-media.mjs generates the reusable collection viewer on home and portfolio; Feature Films uses its existing playlist. tools/reel-gallery.mjs and .js support real vertical assets/YouTube/Instagram entries in site-content.json → reels; an empty list emits no gallery. Automatic Instagram feed fetching remains pending; the profile CTA is the active fallback.
 
 Run npm run build, npm run check, npm test and npm run audit. PHASE-1-REPORT.md records responsive checks and integration limits.
+
+## Playlist thumbnail grids — 3 November 2026
+Collection cards now open a real thumbnail grid, not YouTube's automatically playing playlist iframe. source/playlist-catalog.json stores verified public video IDs/titles for the five supplied playlists (4/9/5/6/8 videos). Run node tools/refresh-playlists.mjs when those playlists change, then npm run build. Refresh validates each playlist's reported count and writes only after all five are complete; an upstream format change fails without replacing the existing catalog. No YouTube API key or runtime metadata request is required.
+
+Selecting a grid item creates one manual-play iframe (autoplay=0); category changes, Back, close and Escape remove it. The viewer works on home and portfolio with responsive 3/2/1-column grids. Background scroll animation work pauses while a media dialog is open, and closing preserves the underlying scroll position. Browser verified all five counts, zero iframes on category open, one on selection, zero on Back/close, real YouTube play/pause, Escape and 390px layout. Existing backend tests and public audit passed.
