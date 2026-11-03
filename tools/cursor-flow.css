@@ -1,7 +1,10 @@
-/* Soft light follows the real cursor; no pointer interception or external renderer. */
+/* A single elastic liquid ribbon; native SVG, no glow blobs or external renderer. */
 .cursor-flow{position:fixed;inset:0;overflow:hidden;pointer-events:none!important;z-index:2147483000;mix-blend-mode:screen;contain:strict}
 .cursor-flow[hidden]{display:none!important}
-.cursor-flow-light{position:absolute;left:0;top:0;width:230px;height:230px;border-radius:50%;pointer-events:none!important;background:radial-gradient(ellipse at 48% 48%,#e9e9d98c 0%,#bce6d54d 22%,#a8c8c51c 43%,transparent 70%);will-change:transform,opacity}
+.cursor-liquid{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none!important}
+.cursor-liquid-body{fill:url(#cursor-liquid-sheen);stroke:none}
+.cursor-liquid-rim{fill:none;stroke:url(#cursor-liquid-edge);stroke-width:.8;stroke-linecap:round}
+.cursor-liquid-inner{fill:none;stroke:#e8f7ee;stroke-width:.5;stroke-opacity:.32;stroke-linecap:round}
 .cursor-flow[data-surface=light]{mix-blend-mode:multiply}
-.cursor-flow[data-surface=light] .cursor-flow-light{background:radial-gradient(ellipse at 48% 48%,#c4d5b58c 0%,#c6ddd633 27%,#d5d7c614 48%,transparent 70%)}
+.cursor-flow[data-surface=light] .cursor-liquid-inner{stroke:#76938c;stroke-opacity:.18}
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active){.cursor-flow{display:none!important}}
