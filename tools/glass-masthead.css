@@ -1,0 +1,9 @@
+/* Lightweight glass lettering: four clipped lights, no canvas/WebGL or idle animation. */
+.world-masthead{color:#c9d1cb;-webkit-text-stroke:.45px #eef5ec70}
+@supports(background-clip:text) or (-webkit-background-clip:text){
+ .world-masthead{color:transparent;background:linear-gradient(174deg,#f4f7f087 7%,#d2ded84a 35%,#f7faf4a8 49%,#a6b7ad38 55%,#e8eee48c 80%);background-clip:text;-webkit-background-clip:text}
+}
+.world-masthead:after,.cinema-motion .world-masthead:after{display:block;content:attr(data-glow);position:absolute;inset:0;padding:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;color:transparent;-webkit-text-stroke:0;background:radial-gradient(ellipse 140px 105px at var(--light-x0,-300px) var(--light-y0,0px),#fffef5 0%,#f0ead4bf 24%,transparent 75%),radial-gradient(ellipse 180px 110px at var(--light-x1,-300px) var(--light-y1,0px),#d9e7bdc9 0%,#cce3c96b 30%,transparent 74%),radial-gradient(ellipse 190px 120px at var(--light-x2,-300px) var(--light-y2,0px),#9cd9cba6 0%,#a4d9d84d 35%,transparent 76%),radial-gradient(ellipse 210px 120px at var(--light-x3,-300px) var(--light-y3,0px),#c8ced380 0%,transparent 78%);background-clip:text;-webkit-background-clip:text;opacity:var(--light-opacity,0);filter:drop-shadow(0 0 6px #dbefd333);transition:none;pointer-events:none}
+@media(max-width:700px){.world-masthead{-webkit-text-stroke:.35px #eef5ec70}}
+@media(prefers-reduced-motion:reduce){.world-masthead:after,.cinema-motion .world-masthead:after{display:none}}
+@media(forced-colors:active){.world-masthead{color:CanvasText;background:none;-webkit-text-stroke:0}.world-masthead:after{display:none!important}}

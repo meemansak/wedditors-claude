@@ -101,6 +101,9 @@ await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join
 // Approved three-family demo-site typography.
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'typography.css'),'utf8'));
 
+// Glass masthead finish follows typography and mobile overrides.
+await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'glass-masthead.css'),'utf8'));
+
 // Content-based versions prevent older cached form code surviving a deployment.
 const {createHash}=await import('node:crypto');
 const faviconVersion=createHash('sha256').update(await fs.readFile(path.join(dist,'assets/logo.png'))).digest('hex').slice(0,12);

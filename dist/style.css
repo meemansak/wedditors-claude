@@ -54,7 +54,7 @@ body:has(.cinema-journey) header,header{background:var(--header-bg,var(--green))
 .note-word{opacity:var(--word-opacity,1)}
 
 /* Approved demo-site typography: Juana Alt headings, Newsreader subheadings, Manrope body. */
-@font-face{font-family:WedditorsJuanaAlt;src:url('/assets/fonts/juana-alt-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:WedditorsJuanaAlt;src:url('/assets/fonts/editorial-today.thin.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:WedditorsNewsreader;src:url('/assets/fonts/newsreader-regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 :root{--serif:WedditorsJuanaAlt,Georgia,serif;--sans:WedditorsNavigation,Arial,sans-serif;--ui-font:WedditorsNavigation,Arial,sans-serif}
 body,p,li,dt,dd,label,legend,blockquote,input,textarea,select,button,a{font-family:var(--sans)}
@@ -376,7 +376,7 @@ header nav a:hover,header nav a:focus-visible{text-decoration:none}
 .collection-viewer-top{position:sticky;top:0;z-index:3;background:var(--green);padding-block:8px}
 
 /* Approved demo-site typography: Juana Alt headings, Newsreader subheadings, Manrope body. */
-@font-face{font-family:WedditorsJuanaAlt;src:url('/assets/fonts/juana-alt-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:WedditorsJuanaAlt;src:url('/assets/fonts/editorial-today.thin.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:WedditorsNewsreader;src:url('/assets/fonts/newsreader-regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 :root{--serif:WedditorsJuanaAlt,Georgia,serif;--sans:WedditorsNavigation,Arial,sans-serif;--ui-font:WedditorsNavigation,Arial,sans-serif}
 body,p,li,dt,dd,label,legend,blockquote,input,textarea,select,button,a{font-family:var(--sans)}
@@ -391,3 +391,13 @@ header nav,.menu-toggle,.eyebrow,.collection-tabs button,.collection-film-title,
 .package-plan h3,.package-preview h3{line-height:1.15}
 @media(max-width:700px){.world-masthead{font-size:13.5vw!important;letter-spacing:-.045em}.founder-pair figcaption h3{line-height:1.14}}
 .packages-lead,.season-lead{font-family:WedditorsNewsreader,Georgia,serif!important;font-weight:400;font-style:normal;letter-spacing:-.015em}
+
+/* Lightweight glass lettering: four clipped lights, no canvas/WebGL or idle animation. */
+.world-masthead{color:#c9d1cb;-webkit-text-stroke:.45px #eef5ec70}
+@supports(background-clip:text) or (-webkit-background-clip:text){
+ .world-masthead{color:transparent;background:linear-gradient(174deg,#f4f7f087 7%,#d2ded84a 35%,#f7faf4a8 49%,#a6b7ad38 55%,#e8eee48c 80%);background-clip:text;-webkit-background-clip:text}
+}
+.world-masthead:after,.cinema-motion .world-masthead:after{display:block;content:attr(data-glow);position:absolute;inset:0;padding:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;color:transparent;-webkit-text-stroke:0;background:radial-gradient(ellipse 140px 105px at var(--light-x0,-300px) var(--light-y0,0px),#fffef5 0%,#f0ead4bf 24%,transparent 75%),radial-gradient(ellipse 180px 110px at var(--light-x1,-300px) var(--light-y1,0px),#d9e7bdc9 0%,#cce3c96b 30%,transparent 74%),radial-gradient(ellipse 190px 120px at var(--light-x2,-300px) var(--light-y2,0px),#9cd9cba6 0%,#a4d9d84d 35%,transparent 76%),radial-gradient(ellipse 210px 120px at var(--light-x3,-300px) var(--light-y3,0px),#c8ced380 0%,transparent 78%);background-clip:text;-webkit-background-clip:text;opacity:var(--light-opacity,0);filter:drop-shadow(0 0 6px #dbefd333);transition:none;pointer-events:none}
+@media(max-width:700px){.world-masthead{-webkit-text-stroke:.35px #eef5ec70}}
+@media(prefers-reduced-motion:reduce){.world-masthead:after,.cinema-motion .world-masthead:after{display:none}}
+@media(forced-colors:active){.world-masthead{color:CanvasText;background:none;-webkit-text-stroke:0}.world-masthead:after{display:none!important}}

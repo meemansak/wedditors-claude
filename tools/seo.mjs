@@ -28,11 +28,12 @@ function graphFor(config,route,page){
 export function renderSeo(html,config,route){
  const page=config.pages[route];if(!page)throw Error('Missing SEO page '+route);
  const url=config.siteOrigin+route,image=config.siteOrigin+config.socialImage;
+ const headingFont=config.headingFont||'/assets/italiana.ttf',headingMime=headingFont.endsWith('.otf')?'font/otf':headingFont.endsWith('.woff2')?'font/woff2':'font/ttf';
  html=html.replace(/<title>[\s\S]*?<\/title>/,`<title>${escape(page.title)}</title>`)
  .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${escape(page.description)}">`)
  .replace(/<meta name="robots" content="[^"]*">/,`<meta name="robots" content="${config.indexingEnabled?'index,follow,max-image-preview:large':'noindex,follow'}">`)
  .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${escape(url)}">`)
- .replace(/<link rel="preload" href="\/assets\/libre-bodoni.ttf"[^>]*>/,'<link rel="preload" href="/assets/fonts/juana-alt-regular.otf" as="font" type="font/otf" crossorigin>');
+ .replace(/<link rel="preload" href="\/assets\/libre-bodoni.ttf"[^>]*>/,`<link rel="preload" href="${escape(headingFont)}" as="font" type="${headingMime}" crossorigin>`);
  const extras=[
   ['og:type','website'],['og:site_name',config.organization.name],['og:title',page.title],['og:description',page.description],['og:url',url],['og:image',image],['og:image:alt',config.socialImageAlt]
  ].map(([property,content])=>`<meta property="${property}" content="${escape(content)}">`).join('')+
@@ -49,6 +50,8 @@ export function seoRobots(config){
 export function seoSitemap(config){return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+Object.keys(config.pages).map(route=>'  <url><loc>'+escape(config.siteOrigin+route)+'</loc></url>').join('\n')+'\n</urlset>\n';}
 export async function applySeo(root){
  const config=validateSeoConfig(JSON.parse(await fs.readFile(path.join(root,'seo-config.json'),'utf8'))),dist=path.join(root,'dist');
+ // Follow the owner's current heading font rather than preloading a deleted font.
+ config.headingFont=(await fs.readFile(path.join(root,'tools/typography.css'),'utf8')).match(/@font-face\s*\{[^}]*src:url\(['"]?([^)'"]+)/)?.[1];
  for(const route of Object.keys(config.pages)){
   const file=path.join(dist,route.slice(1),'index.html');let html=await fs.readFile(file,'utf8');
   html=html.replaceAll('alt="The original Wedditors film-reel model"','alt="A wedding couple photographed outdoors"');
