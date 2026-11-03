@@ -390,3 +390,6 @@ header nav a:hover,header nav a:focus-visible{text-decoration:none}
 .cursor-flow[data-surface=light]{mix-blend-mode:multiply}
 .cursor-flow[data-surface=light] .cursor-liquid-inner{stroke:#76938c;stroke-opacity:.18}
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active){.cursor-flow{display:none!important}}
+.cursor-liquid-baseline{display:inline-block;width:0;height:0;padding:0;border:0;vertical-align:baseline;pointer-events:none}
+.cursor-liquid-letters{stroke:none}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.world-masthead:after,.cinema-motion .world-masthead:after{display:none!important}}
