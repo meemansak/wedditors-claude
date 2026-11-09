@@ -4,7 +4,7 @@ export function refineExperience(html,{poster,img,services,home,assets,content,f
  // Replace the analogue object with actual photography and a moving cinematic aperture.
  const indianPhoto = name => `/assets/indian-weddings/${name}.jpg`;
  const scenePhotos=[
-  poster,
+  content.heroImage||poster,
   indianPhoto('garden-couple'),
   img('bride-2566244.jpg'),
   img('Post Production'),

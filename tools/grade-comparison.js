@@ -1,17 +1,36 @@
 (() => {
  const root=document.querySelector('[data-grade-comparison]');if(!root)return;
  const panels=[...root.querySelectorAll('[data-grade-panel]')],button=root.querySelector('.grade-playback'),feedback=root.querySelector('.grade-feedback'),canvas=root.querySelector('.grade-canvas'),modes=[...root.querySelectorAll('[data-grade-mode]')];
+ const audioButtons=[...root.querySelectorAll('[data-grade-audio]')];
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let active=panels[0],visible=false,wantsPlay=!reduce.matches,userChoice=false,generation=0,frameId=null,frameVideo=null,pendingPosition=null,transitionId=0,animations=[];
  const videos=panel=>[panel.querySelector('[data-grade-before]'),panel.querySelector('[data-grade-after]')];
+ let audioSide=null;
  let modalOpen=document.body.classList.contains('media-viewer-open');
  panels.forEach(panel=>{
   videos(panel).forEach(video=>{video.muted=true;video.addEventListener('error',()=>{if(panel!==active)return;wantsPlay=false;pause();feedback.hidden=false;feedback.textContent='The comparison could not load. Please try playing it again.';});});
  });
+ function selectAudio(side){
+  audioSide=side;
+  // Mute the outgoing track before enabling another, including across formats.
+  panels.forEach(panel=>videos(panel).forEach(video=>{video.muted=true;}));
+  if(side)active.querySelector(`[data-grade-${side}]`).muted=false;
+  audioButtons.forEach(control=>{
+   const audible=active.contains(control)&&control.dataset.gradeAudio===side;
+   control.setAttribute('aria-pressed',String(audible));
+   control.querySelector('span').textContent=audible?'Sound on':'Sound off';
+  });
+ }
+ audioButtons.forEach(control=>control.addEventListener('click',()=>{
+  if(!active.contains(control))return;
+  const side=control.dataset.gradeAudio;
+  selectAudio(audioSide===side?null:side);
+ }));
  function stopClock(){if(frameVideo&&frameId!==null)frameVideo.cancelVideoFrameCallback?.(frameId);frameId=null;frameVideo=null;}
  function sync(){
   const [before,after]=videos(active);
-  if(before.readyState>=2&&after.readyState>=2&&!before.seeking&&Math.abs(before.currentTime-after.currentTime)>.075)before.currentTime=after.currentTime;
+  const [leader,follower]=audioSide==='before'?[before,after]:[after,before];
+  if(leader.readyState>=2&&follower.readyState>=2&&!leader.seeking&&!follower.seeking&&Math.abs(leader.currentTime-follower.currentTime)>.075)follower.currentTime=leader.currentTime;
  }
  function ready(video){
   if(video.readyState>=3)return Promise.resolve();
@@ -29,22 +48,25 @@
  }
  function label(){const playing=videos(active).every(v=>!v.paused),running=playing||root.classList.contains('is-loading');button.textContent=running?'Pause':'Play comparison';button.setAttribute('aria-label',running?'Pause comparison':'Play comparison');root.classList.toggle('is-playing',playing);}
  function pause(){generation++;stopClock();root.classList.remove('is-loading');feedback.hidden=true;panels.forEach(panel=>videos(panel).forEach(v=>v.pause()));label();}
- async function play(prepareOnly=false){
+ async function play(prepareOnly=false,fromGesture=false){
   if(!visible||document.hidden||modalOpen||(!wantsPlay&&!prepareOnly))return;
   const token=++generation,[before,after]=videos(active);feedback.hidden=true;[before,after].forEach(video=>{if(video.error)video.load();});
   // Synchronize again once both players have enough data to start.
   try{
    if([before,after].some(v=>v.readyState<3)){root.classList.add('is-loading');feedback.hidden=false;feedback.textContent='Loading comparison…';label();}
-   await Promise.all([ready(before),ready(after)]);
+   // Invoke play directly from the button event so browsers allow selected audio.
+   if(fromGesture)await Promise.all([before.play(),after.play()]);
+   else await Promise.all([ready(before),ready(after)]);
    if(token!==generation||!visible||document.hidden||modalOpen)return;
    if(pendingPosition!==null){const duration=Math.min(before.duration,after.duration);const time=Number.isFinite(duration)&&duration>0?pendingPosition%duration:pendingPosition;before.currentTime=time;after.currentTime=time;pendingPosition=null;}
    root.classList.remove('is-loading');feedback.hidden=true;sync();
    if(!wantsPlay){label();return;}
-   await Promise.all([before.play(),after.play()]);if(token!==generation||!visible||document.hidden||modalOpen||!wantsPlay){if(token===generation)pause();return;}sync();stopClock();clock();label();
+   if(!fromGesture)await Promise.all([before.play(),after.play()]);
+   if(token!==generation||!visible||document.hidden||modalOpen||!wantsPlay){if(token===generation)pause();return;}sync();stopClock();clock();label();
   }
-  catch(error){if(token!==generation)return;pause();if(error.name!=='NotAllowedError'&&error.name!=='AbortError'){feedback.hidden=false;feedback.textContent='Playback could not start. Tap play to try again.';}}
+  catch(error){if(token!==generation)return;pause();if(error.name!=='AbortError'&&(error.name!=='NotAllowedError'||audioSide)){feedback.hidden=false;feedback.textContent='Playback could not start. Tap play to try again.';}}
  }
- button.addEventListener('click',()=>{userChoice=true;wantsPlay=!(root.classList.contains('is-loading')||videos(active).every(v=>!v.paused));if(wantsPlay){visible=true;play();}else pause();});
+ button.addEventListener('click',()=>{userChoice=true;wantsPlay=!(root.classList.contains('is-loading')||videos(active).every(v=>!v.paused));if(wantsPlay){visible=true;play(false,true);}else pause();});
  panels.forEach(panel=>{
   const [before,after]=videos(panel);
   after.addEventListener('timeupdate',()=>{if(panel===active)sync();});
@@ -68,7 +90,7 @@
    animations.push(outgoing);await outgoing.finished.catch(()=>{});
    if(ticket!==transitionId)return;
   }
-  active.hidden=true;active=next;active.hidden=false;pendingPosition=position;updateModes();label();play(true);
+  active.hidden=true;active=next;selectAudio(null);active.hidden=false;pendingPosition=position;updateModes();label();play(true);
   if(animate){
    const target=active.getBoundingClientRect().height+2,easing='cubic-bezier(.22,1,.36,1)';
    animations.push(canvas.animate([{height:height+'px'},{height:target+'px'}],{duration:680,easing,fill:'forwards'}));

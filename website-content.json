@@ -18,7 +18,7 @@
   },
   "beforeAfter": {
     "heading": ["Raw footage in.", "Your film out."],
-    "description": "From the original footage to the finished colour. Watch both versions together and see how the grade changes the feeling.",
+    "description": "Watch the original footage and finished grade side by side. Turn on sound for either version to hear its soundtrack.",
     "view": "paired",
     "status": "Before & after film coming soon.",
     "beforeLabel": "Raw footage",
@@ -27,14 +27,14 @@
     "afterDetail": "Colour · sound · final cut",
     "media": {
       "landscape": {
-        "before": "/assets/grading/landscape-before.mp4",
-        "after": "/assets/grading/landscape-after.mp4",
-        "beforePoster": "/assets/grading/landscape-before.jpg",
-        "afterPoster": "/assets/grading/landscape-after.jpg"
+        "before": "/assets/grading/landscape-before.mp4?v=teaser-1",
+        "after": "/assets/grading/landscape-after.mp4?v=teaser-1",
+        "beforePoster": "/assets/grading/landscape-before.jpg?v=teaser-1",
+        "afterPoster": "/assets/grading/landscape-after.jpg?v=teaser-1"
       },
       "vertical": {
-        "before": "/assets/grading/vertical-before.mp4",
-        "after": "/assets/grading/vertical-after.mp4",
+        "before": "/assets/grading/vertical-before.mp4?v=original-audio",
+        "after": "/assets/grading/vertical-after.mp4?v=original-audio",
         "beforePoster": "/assets/grading/vertical-before.jpg",
         "afterPoster": "/assets/grading/vertical-after.jpg"
       }
