@@ -104,9 +104,11 @@ await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join
 // Glass masthead finish follows typography and mobile overrides.
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'glass-masthead.css'),'utf8'));
 
-// Pointer-only ambient light across the shared public pages.
+// Desktop masthead glow and site-wide cursor trail.
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'cursor-flow.css'),'utf8'));
-await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(toolDir,'cursor-flow.js'),'utf8'));
+const cursorScripts = ['masthead-glow.js', 'vendor/gsap.min.js', 'vendor/Observer.min.js', 'cursor-flow.js'];
+const cursorBundle = await Promise.all(cursorScripts.map(file => fs.readFile(path.join(toolDir, file), 'utf8')));
+await fs.appendFile(path.join(dist,'app.js'), '\n;\n' + cursorBundle.join('\n;\n'));
 
 // Content-based versions prevent older cached form code surviving a deployment.
 const {createHash}=await import('node:crypto');

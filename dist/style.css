@@ -380,16 +380,15 @@ header nav a:hover,header nav a:focus-visible{text-decoration:none}
 @media(prefers-reduced-motion:reduce){.world-masthead:after,.cinema-motion .world-masthead:after{display:none}}
 @media(forced-colors:active){.world-masthead{color:CanvasText;background:none;-webkit-text-stroke:0}.world-masthead:after{display:none!important}}
 
-/* A single elastic liquid ribbon; native SVG, no glow blobs or external renderer. */
-.cursor-flow{position:fixed;inset:0;overflow:hidden;pointer-events:none!important;z-index:2147483000;mix-blend-mode:screen;contain:strict}
-.cursor-flow[hidden]{display:none!important}
-.cursor-liquid{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none!important}
-.cursor-liquid-body{fill:url(#cursor-liquid-sheen);stroke:none}
-.cursor-liquid-rim{fill:none;stroke:url(#cursor-liquid-edge);stroke-width:.8;stroke-linecap:round}
-.cursor-liquid-inner{fill:none;stroke:#e8f7ee;stroke-width:.5;stroke-opacity:.32;stroke-linecap:round}
-.cursor-flow[data-surface=light]{mix-blend-mode:multiply}
-.cursor-flow[data-surface=light] .cursor-liquid-inner{stroke:#76938c;stroke-opacity:.18}
-@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active){.cursor-flow{display:none!important}}
-.cursor-liquid-baseline{display:inline-block;width:0;height:0;padding:0;border:0;vertical-align:baseline;pointer-events:none}
-.cursor-liquid-letters{stroke:none}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.world-masthead:after,.cinema-motion .world-masthead:after{display:none!important}}
+/* The canvas replaces the masthead only after a complete first render. */
+.world-masthead.flowmap-ready{color:transparent!important;background:none!important;-webkit-text-stroke:0!important;user-select:none}
+.world-masthead.flowmap-ready:after{display:none!important}
+.flowmap-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none!important}
+.flowmap-baseline{display:inline-block;width:0;height:0;padding:0;border:0;vertical-align:baseline;pointer-events:none}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active){.flowmap-canvas{display:none!important}.world-masthead.flowmap-ready{color:#c9d1cb!important;background:linear-gradient(174deg,#f4f7f087,#d2ded84a,#f7faf4a8,#a6b7ad38,#e8eee48c)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-stroke:.45px #eef5ec70!important}}
+.flowmap-canvas[hidden]{display:none!important}
+@media(forced-colors:active){.world-masthead.flowmap-ready{color:CanvasText!important;background:none!important;-webkit-text-stroke:0!important}}
+
+.cursor-trail{position:fixed;top:0;left:0;width:112px;height:112px;z-index:2147483000;pointer-events:none;contain:strict}
+.cursor-trail[hidden]{display:none}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active){.cursor-trail{display:none!important}}

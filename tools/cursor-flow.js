@@ -1,65 +1,141 @@
-// One connected, tapered liquid ribbon with spring inertia and restrained iridescent edges.
 (() => {
- const pointer=matchMedia('(hover:hover) and (pointer:fine)'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
- const ns='http://www.w3.org/2000/svg',count=26;
- let root,svg,body,rim,inner,sheen,edge,letterLiquid,maskText,baseline,masthead=document.querySelector('.world-masthead'),stops=[],edgeStops=[],points=[],target={x:0,y:0},frame=0,last=0,lastMove=-Infinity,opacity=0,initialized=false,speed=0;
- const enabled=()=>pointer.matches&&!reduce.matches&&!document.hidden&&!document.body.classList.contains('media-viewer-open')&&!document.body.classList.contains('motion-disabled');
- function element(name,attributes={}){const e=document.createElementNS(ns,name);for(const[k,v]of Object.entries(attributes))e.setAttribute(k,v);return e;}
- function clear(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;lastMove=-Infinity;opacity=0;speed=0;initialized=false;if(root){root.hidden=true;[body,rim,inner,letterLiquid].filter(Boolean).forEach(p=>p.setAttribute('d',''));}}
- function create(){
-  root=document.createElement('div');root.className='cursor-flow';root.setAttribute('aria-hidden','true');root.hidden=true;
-  svg=element('svg',{class:'cursor-liquid',focusable:'false'});const defs=element('defs');
-  sheen=element('linearGradient',{id:'cursor-liquid-sheen',gradientUnits:'userSpaceOnUse'});edge=element('linearGradient',{id:'cursor-liquid-edge',gradientUnits:'userSpaceOnUse'});
-  ['0%','30%','60%','100%'].forEach(offset=>{const a=element('stop',{offset}),b=element('stop',{offset});stops.push(a);edgeStops.push(b);sheen.append(a);edge.append(b);});defs.append(sheen,edge);
-  if(masthead){
-   baseline=document.createElement('span');baseline.className='cursor-liquid-baseline';baseline.setAttribute('aria-hidden','true');masthead.append(baseline);
-   const mask=element('clipPath',{id:'cursor-letter-mask',clipPathUnits:'userSpaceOnUse'});maskText=element('text');maskText.textContent=masthead.dataset.glow||masthead.textContent.trim();mask.append(maskText);defs.append(mask);
-   const iridescent=element('linearGradient',{id:'cursor-letter-sheen',x1:'0%',y1:'0%',x2:'65%',y2:'100%'});
-   [['0%','#e3d6a9','.1'],['24%','#c98d75','.58'],['48%','#9dc9c6','.68'],['68%','#819bc6','.55'],['88%','#dbc18e','.6'],['100%','#d8ede7','0']].forEach(([offset,colour,opacity])=>iridescent.append(element('stop',{offset,'stop-color':colour,'stop-opacity':opacity})));defs.append(iridescent);
-   letterLiquid=element('path',{class:'cursor-liquid-letters','clip-path':'url(#cursor-letter-mask)',fill:'url(#cursor-letter-sheen)'});alignMask();
+  const gsap = window.gsap;
+  const Observer = window.Observer;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+  if (!gsap || !Observer || !fine.matches || reduced.matches) return;
+
+  gsap.registerPlugin(Observer);
+  const maxLength = 48;
+  const maxAge = 130;
+  const size = 112;
+  const centre = size / 2;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'cursor-trail';
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.dataset.trailState = 'idle';
+  canvas.hidden = true;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = canvas.height = Math.round(size * dpr);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(dpr, dpr);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  document.body.append(canvas);
+
+  const positionX = gsap.quickSetter(canvas, 'x', 'px');
+  const positionY = gsap.quickSetter(canvas, 'y', 'px');
+  const setOpacity = gsap.quickSetter(canvas, 'opacity');
+  let points = [];
+  let fade;
+
+  function clear() {
+    fade?.kill();
+    points = [];
+    canvas.hidden = true;
+    canvas.dataset.trailState = 'idle';
   }
-  body=element('path',{class:'cursor-liquid-body'});rim=element('path',{class:'cursor-liquid-rim'});inner=element('path',{class:'cursor-liquid-inner'});svg.append(defs,body,rim,inner);if(letterLiquid)svg.append(letterLiquid);root.append(svg);document.body.append(root);
- }
- function surface(value){if(root.dataset.surface===value)return;root.dataset.surface=value;const light=value==='light';
-  const colours=light?['#8a948a','#76a6a0','#b2a3ba','#c7ba95']:['#f1ead7','#9fe4dc','#b7bce3','#f0d3a5'];
-  stops.forEach((s,i)=>{s.setAttribute('stop-color',colours[i]);s.setAttribute('stop-opacity',String(light?[.04,.12,.055,0][i]:[.04,.19,.08,0][i]));});
-  edgeStops.forEach((s,i)=>{s.setAttribute('stop-color',colours[i]);s.setAttribute('stop-opacity',String(light?[.03,.34,.14,0][i]:[.12,.75,.34,0][i]));});
- }
- function alignMask(){if(!maskText)return;const st=getComputedStyle(masthead),r=masthead.getBoundingClientRect();if(letterLiquid)letterLiquid.style.opacity=st.opacity;maskText.setAttribute('x',String(r.left+parseFloat(st.paddingLeft)));maskText.setAttribute('y',String(baseline.getBoundingClientRect().top));maskText.style.fontFamily=st.fontFamily;maskText.style.fontSize=st.fontSize;maskText.style.fontWeight=st.fontWeight;maskText.style.letterSpacing=st.letterSpacing;}
- const round=n=>n.toFixed(2);
- function curve(list){if(list.length<2)return'';let d=`M${round(list[0].x)},${round(list[0].y)}`;for(let i=1;i<list.length-1;i++){const p=list[i],next=list[i+1];d+=` Q${round(p.x)},${round(p.y)} ${round((p.x+next.x)/2)},${round((p.y+next.y)/2)}`;}const end=list.at(-1);return d+` L${round(end.x)},${round(end.y)}`;}
- function tick(time){
-  frame=0;if(!enabled()){clear();return;}
-  const dt=Math.min(32,last?time-last:16.67),step=dt/16.67;last=time;
-  const active=time-lastMove<85;opacity+=(Number(active)-opacity)*(1-Math.exp(-dt/(active?65:330)));
-  if(!active&&opacity<.006){clear();return;}
-  let movement=0;
-  points.forEach((p,i)=>{const aim=i?points[i-1]:target,force=i?.24:.38,damping=Math.pow(i?.59:.55,step);p.vx=(p.vx+(aim.x-p.x)*force*step)*damping;p.vy=(p.vy+(aim.y-p.y)*force*step)*damping;p.x+=p.vx*step;p.y+=p.vy*step;if(!i)movement=Math.hypot(p.vx,p.vy);});
-  speed+=(Math.min(movement,32)-speed)*.22;
-  const left=[],right=[],centre=[],wideLeft=[],wideRight=[];let length=0;
-  for(let i=0;i<count;i++){
-   const p=points[i],prev=points[Math.max(0,i-1)],next=points[Math.min(count-1,i+1)],dx=next.x-prev.x,dy=next.y-prev.y,mag=Math.hypot(dx,dy)||1,t=i/(count-1);
-   if(i)length+=Math.hypot(p.x-prev.x,p.y-prev.y);
-   const taper=Math.sin(Math.PI*Math.pow(t,.68))*(1-t*.5),width=(2+Math.min(speed,20)*.38)*taper;
-   // Curvature and damped spring velocities make the reflection stretch and roll naturally.
-   const bend=Math.max(-3,Math.min(3,(p.vx*(-dy/mag)+p.vy*(dx/mag))*.07))*taper;
-   const x=p.x-dy/mag*bend,y=p.y+dx/mag*bend,nx=-dy/mag,ny=dx/mag;
-   wideLeft.push({x:x+nx*width*5,y:y+ny*width*5});wideRight.push({x:x-nx*width*5,y:y-ny*width*5});
-   left.push({x:x+nx*width,y:y+ny*width});right.push({x:x-nx*width,y:y-ny*width});centre.push({x:x+nx*width*.35,y:y+ny*width*.35});
+
+  function allowed() {
+    return fine.matches && !reduced.matches && !document.hidden &&
+      !document.body.matches('.media-viewer-open, .motion-disabled');
   }
-  if(length>2){const outline=curve([...left,...right.reverse(),left[0]])+' Z';body.setAttribute('d',outline);rim.setAttribute('d',curve(left));inner.setAttribute('d',curve(centre));if(letterLiquid)letterLiquid.setAttribute('d',curve([...wideLeft,...wideRight.reverse(),wideLeft[0]])+' Z');}
-  else [body,rim,inner].forEach(p=>p.setAttribute('d',''));
-  for(const gradient of[sheen,edge]){gradient.setAttribute('x1',String(points[0].x));gradient.setAttribute('y1',String(points[0].y));gradient.setAttribute('x2',String(points.at(-1).x));gradient.setAttribute('y2',String(points.at(-1).y));}
-  svg.style.opacity=String(opacity);frame=requestAnimationFrame(tick);
- }
- document.addEventListener('pointermove',e=>{
-  if(e.pointerType!=='mouse'||!enabled()){clear();return;}
-  if(!root)create();target={x:e.clientX,y:e.clientY};if(!initialized){points=Array.from({length:count},()=>({...target,vx:0,vy:0}));initialized=true;}
-  const header=e.target.closest?.('header'),section=e.target.closest?.('[data-theme]');surface(header?(header.classList.contains('header-light')?'light':'dark'):(section?.dataset.theme||'light'));
-  alignMask();root.hidden=false;lastMove=performance.now();if(!frame)frame=requestAnimationFrame(tick);
- },{passive:true});
- document.documentElement.addEventListener('pointerleave',clear,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
- new MutationObserver(()=>{if(!enabled())clear();}).observe(document.body,{attributes:true,attributeFilter:['class']});
- addEventListener('scroll',alignMask,{passive:true});document.fonts?.ready.then(alignMask);
- pointer.addEventListener('change',clear);reduce.addEventListener('change',clear);addEventListener('blur',clear);addEventListener('resize',clear,{passive:true});
+
+  function soften() {
+    if (canvas.hidden) return;
+    fade?.kill();
+    fade = gsap.to(canvas, { opacity: 0, duration: .16, ease: 'power2.out', onComplete: clear });
+  }
+
+  function move({ event }) {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    if (!allowed() || event.target.closest?.('input, textarea, select, [contenteditable]')) {
+      clear();
+      return;
+    }
+
+    const head = { x: event.clientX, y: event.clientY, time: performance.now() };
+    const previous = points[0];
+    const step = previous ? Math.hypot(head.x - previous.x, head.y - previous.y) : 0;
+    if (previous && step < 1.5) return;
+    // Start a fresh trace on re-entry or a pointer jump across the window.
+    if (step > 140 || (previous && head.time - previous.time > maxAge)) clear();
+    points.unshift(head);
+
+    let length = 0;
+    let count = 1;
+    for (let i = 1; i < points.length && i < 24; i++) {
+      const point = points[i];
+      if (head.time - point.time > maxAge) break;
+      const before = points[i - 1];
+      const distance = Math.hypot(point.x - before.x, point.y - before.y);
+      count++;
+      if (length + distance >= maxLength) {
+        const fraction = (maxLength - length) / distance;
+        points[i] = { x: before.x + (point.x - before.x) * fraction,
+          y: before.y + (point.y - before.y) * fraction, time: point.time };
+        length = maxLength;
+        break;
+      }
+      length += distance;
+    }
+    points.length = count;
+    if (length < 6) return;
+
+    const header = event.target.closest?.('header');
+    const section = event.target.closest?.('[data-theme]');
+    const dark = header ? !header.classList.contains('header-light') :
+      section?.dataset.theme === 'dark' || !!event.target.closest?.('footer');
+    const tail = points.at(-1);
+    const x = point => centre + point.x - head.x;
+    const y = point => centre + point.y - head.y;
+    ctx.clearRect(0, 0, size, size);
+    const tint = ctx.createLinearGradient(x(tail), y(tail), centre, centre);
+    tint.addColorStop(0, 'transparent');
+    tint.addColorStop(.5, dark ? '#9fbebc35' : '#5078762e');
+    tint.addColorStop(.88, dark ? '#e7d5aeaa' : '#345c5980');
+    tint.addColorStop(1, dark ? '#f8e8c8ca' : '#355c5999');
+
+    ctx.beginPath();
+    ctx.moveTo(x(tail), y(tail));
+    for (let i = points.length - 2; i > 0; i--) {
+      const point = points[i], next = points[i - 1];
+      ctx.quadraticCurveTo(x(point), y(point), (x(point) + x(next)) / 2, (y(point) + y(next)) / 2);
+    }
+    const near = points[1];
+    const headGap = Math.min(.45, 5 / Math.hypot(near.x - head.x, near.y - head.y));
+    ctx.lineTo(centre + (near.x - head.x) * headGap, centre + (near.y - head.y) * headGap);
+    ctx.strokeStyle = tint;
+    ctx.lineWidth = 4.5;
+    ctx.globalAlpha = .23;
+    ctx.stroke();
+    ctx.lineWidth = 1.25;
+    ctx.globalAlpha = 1;
+    ctx.stroke();
+
+    fade?.kill();
+    setOpacity(1);
+    positionX(head.x - centre);
+    positionY(head.y - centre);
+    canvas.hidden = false;
+    canvas.dataset.trailState = 'active';
+  }
+
+  Observer.create({
+    target: document.documentElement,
+    type: 'pointer',
+    onMove: move,
+    onDrag: move,
+    onStop: soften,
+    onStopDelay: .055
+  });
+  document.documentElement.addEventListener('pointerleave', clear, { passive: true });
+  document.addEventListener('visibilitychange', clear);
+  addEventListener('blur', clear);
+  addEventListener('scroll', clear, { passive: true });
+  fine.addEventListener('change', clear);
+  reduced.addEventListener('change', clear);
+  new MutationObserver(() => { if (!allowed()) clear(); })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
