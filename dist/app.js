@@ -208,6 +208,11 @@ measureExperience();
   if(!active.contains(control))return;
   const side=control.dataset.gradeAudio;
   selectAudio(audioSide===side?null:side);
+  // A sound tap during loading also authorizes playback with sound.
+  if(wantsPlay&&videos(active).some(video=>video.paused)){
+   visible=true;
+   play(false,true);
+  }
  }));
  function stopClock(){if(frameVideo&&frameId!==null)frameVideo.cancelVideoFrameCallback?.(frameId);frameId=null;frameVideo=null;}
  function sync(){
