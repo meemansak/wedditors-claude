@@ -286,7 +286,7 @@ measureExperience();
  await document.fonts.ready;
  const canvas=document.createElement('canvas');canvas.className='flowmap-canvas';canvas.setAttribute('aria-hidden','true');canvas.dataset.flowmapState='initializing';
  const baseline=document.createElement('span');baseline.className='flowmap-baseline';baseline.setAttribute('aria-hidden','true');masthead.append(baseline,canvas);
- const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+ const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
  if(!gl){canvas.dataset.flowmapState='fallback';canvas.remove();baseline.remove();return;}
  const half=gl.getExtension('OES_texture_half_float'),halfLinear=gl.getExtension('OES_texture_half_float_linear');
  let fieldType=half&&halfLinear?half.HALF_FLOAT_OES:gl.UNSIGNED_BYTE;gl.getExtension('EXT_color_buffer_half_float');
@@ -322,7 +322,8 @@ measureExperience();
   vec3 lightGreen=vec3(.66,.85,.71);
   // Add a soft fringe without blurring the sharp glyph mask.
   float halo=glow*.34*texture2D(uHalo,vUv).a*(1.-mask);
-  if(mask==0.){gl_FragColor=vec4(lightGreen,halo);return;}
+  // Transparent pixels must also carry zero RGB when the canvas is composited.
+  if(mask==0.){gl_FragColor=vec4(lightGreen*halo,halo);return;}
   vec2 pixel=1.1/uSize;
   vec4 sides=vec4(texture2D(uLetters,vUv+vec2(pixel.x,0.)).a,texture2D(uLetters,vUv-vec2(pixel.x,0.)).a,texture2D(uLetters,vUv+vec2(0.,pixel.y)).a,texture2D(uLetters,vUv-vec2(0.,pixel.y)).a);
   float edge=smoothstep(0.,1.,mask-min(min(sides.x,sides.y),min(sides.z,sides.w)));
@@ -331,9 +332,7 @@ measureExperience();
   vec3 colour=mix(mix(base,silver,edge*.82),lightGreen,glow*(.72+edge*.22));
   float alpha=mask*(.37+edge*.22+glow*(.22+edge*.04));
   halo*=1.-alpha;
-  colour=(colour*alpha+lightGreen*halo)/(alpha+halo);
-  alpha+=halo;
-  gl_FragColor=vec4(colour,alpha);
+  gl_FragColor=vec4(colour*alpha+lightGreen*halo,alpha+halo);
  }`;
  let fieldProgram,displayProgram,quad,letterTexture,haloTexture,targets=[],front=0,frame=0,last=0,lastInput=-Infinity;
  let width=1,height=1,fw=256,fh=64,visible=true,lost=false,mouse=null,painted=null,velocity={x:0,y:0},pending=false,lastSample=null;
@@ -347,7 +346,13 @@ measureExperience();
  function field(unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);}
  function allowed(){return!lost&&visible&&!document.hidden&&fine.matches&&!reduce.matches&&!forced.matches&&!document.body.classList.contains('media-viewer-open');}
  function draw(rest=1){if(lost)return;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);bind(displayProgram);const u=displayProgram.uniforms;field(0,targets[front].texture);field(1,letterTexture);field(2,haloTexture);gl.uniform1i(u.uField,0);gl.uniform1i(u.uLetters,1);gl.uniform1i(u.uHalo,2);gl.uniform2f(u.uSize,width,height);gl.uniform1f(u.uRest,rest);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
- function clearField(){if(lost)return;gl.clearColor(128/255,128/255,128/255,128/255);targets.forEach(t=>{gl.bindFramebuffer(gl.FRAMEBUFFER,t.fbo);gl.clear(gl.COLOR_BUFFER_BIT);});front=0;}
+ function clearField(){
+  if(lost)return;
+  gl.clearColor(128/255,128/255,128/255,128/255);
+  targets.forEach(t=>{gl.bindFramebuffer(gl.FRAMEBUFFER,t.fbo);gl.clear(gl.COLOR_BUFFER_BIT);});
+  gl.clearColor(0,0,0,0);
+  front=0;
+ }
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;pending=false;lastSample=mouse=painted=null;velocity={x:0,y:0};if(!lost&&targets.length){clearField();draw();}canvas.dataset.flowmapState=lost?'fallback':'idle';}
  function showStaticLetters(){
   lost=true;
@@ -453,6 +458,7 @@ measureExperience();
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible)stop();},{threshold:0}).observe(masthead);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});new MutationObserver(()=>{if(!allowed())stop();}).observe(document.body,{attributes:true,attributeFilter:['class']});
  addEventListener('blur',stop);addEventListener('resize',resize,{passive:true});
+ addEventListener('scroll',()=>{if(frame)stop();},{passive:true});
  for(const preference of [fine,reduce,forced])preference.addEventListener('change',stop);
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();showStaticLetters();});
  canvas.addEventListener('webglcontextrestored',()=>{canvas.dataset.flowmapState='fallback';});
