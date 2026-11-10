@@ -91,7 +91,7 @@ test('editor -> manager -> QC corrections -> recheck -> client approval workflow
  const f=await setup(t),e=await f.agent('e'),m=await f.agent('m'),q=await f.agent('q'),c=await f.agent('c');
  const update=async(who,body)=>{const p=(await who.req('/api/projects/'+f.p1)).data.project;const r=await who.req('/api/projects/'+f.p1,'PATCH',{...body,version:p.version});assert.equal(r.status,200,JSON.stringify(r.data));return r.data;};
  await update(e,{stage:'Editing',progress:25});
- assert.equal((await e.req('/api/projects/'+f.p1,'PATCH',{version:2,stage:'Delivered'})).status,403);
+ assert.equal((await e.req('/api/projects/'+f.p1,'PATCH',{version:2,stage:'Delivered'})).status,400);
  await update(e,{stage:'Manager Review',progress:100,deliveryLink:'https://example.com/draft'});
  assert.equal((await c.req('/api/projects/'+f.p1)).data.project.deliveryLink,'');
  await update(m,{stage:'Ready for QC'});
@@ -101,7 +101,14 @@ test('editor -> manager -> QC corrections -> recheck -> client approval workflow
  r=await q.req('/api/projects/'+f.p1+'/reviews','POST',{version:p.version,action:'approve',body:'Ready'});assert.equal(r.status,200);assert.equal(r.data.stage,'Client Review');
  const d=(await c.req('/api/projects/'+f.p1)).data;assert.equal(d.project.deliveryLink,'https://example.com/draft');assert.equal(d.reviews.length,0);
  r=await c.req('/api/projects/'+f.p1+'/reviews','POST',{version:d.project.version,action:'approve',body:'Looks good'});assert.equal(r.data.stage,'Delivered');
- assert.equal((await e.req('/api/projects/'+f.p1,'PATCH',{version:r.data.version,stage:'Editing'})).status,403);
+ assert.equal((await e.req('/api/projects/'+f.p1,'PATCH',{version:r.data.version,stage:'Editing'})).status,200);
+});
+test('editor updates can carry team notes and client revisions stages',async t=>{
+ const f=await setup(t),e=await f.agent('e'),a=await f.agent('a'),c=await f.agent('c');
+ const r=await e.req('/api/projects/'+f.p1,'PATCH',{version:1,stage:'Re-Editing',progress:20,updateNote:'Working on the requested changes'});
+ assert.equal(r.status,200);assert.equal(r.data.stage,'Re-Editing');
+ assert.equal((await a.req('/api/projects/'+f.p1)).data.messages.at(-1).body,'Working on the requested changes');
+ assert.equal((await c.req('/api/projects/'+f.p1)).data.messages.length,0);
 });
 test('client conversation is separate from editor/QC conversations',async t=>{
  const f=await setup(t),c=await f.agent('c'),e=await f.agent('e'),a=await f.agent('a');

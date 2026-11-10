@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {fail,text,link,money,hashPassword} from './security.mjs';
-export const STAGES=['Assigned','Downloading','Editing','On Hold','Manager Review','Ready for QC','QC in Progress','Changes Required','QC Recheck','Client Review','Client Revisions','Delivered','Closed'];
+export const EDITOR_STAGES=['Uploaded on Dropbox','Downloading','Downloaded','Waiting on song','On Hold','Editing','Editing Complete','Re-Editing','Re-Editing Complete','Under Review','Under QC Changes',"Client's Notes Recieved","Editing on Client's Notes",'Manager Review','QC Recheck','Client Revisions','Delivered','Closed'];
+export const STAGES=[...new Set(['Assigned',...EDITOR_STAGES,'Ready for QC','QC in Progress','Changes Required','Client Review'])];
 export const ROLES=['admin','manager','qc','editor','client'];
 export const CURRENCIES=['INR','USD','EUR','GBP','CAD','AUD','NZD','NPR'];
 export const PERMISSIONS=['project.create','project.edit','project.assign','project.progress','project.submit','project.qc','project.review','message.internal','message.client','finance.client','finance.editor','finance.write'];
@@ -139,7 +140,7 @@ export function createProject(s,u,data) {
 export function updateProject(s,u,id,data) {
   const old=access(s,u,id);if(data.version!==old.version)fail(409,'This project changed. Refresh it before saving.');
   const metadata=['name','clientId','deliverables','clientBrief','internalNotes','software','footageLink','referenceLink','clientDeadline','internalDeadline','priority','isTrial','editorId','qcId','managerId'];
-  if(Object.keys(data).some(k=>!['version','stage','progress','deliveryLink',...metadata].includes(k)))fail(400,'Unsupported project field.');
+  if(Object.keys(data).some(k=>!['version','stage','progress','deliveryLink','updateNote',...metadata].includes(k)))fail(400,'Unsupported project field.');
   if(metadata.some(k=>data[k]!==undefined)&&(!can(u,'project.edit')||!['admin','manager'].includes(u.role)))fail(403,'Project management access required.');
   let p=projectFields(s,u,data,old);
   if(p.clientId!==old.clientId)fail(400,'Studio membership is fixed after creation. Create a separate project for a different studio.');
@@ -148,10 +149,9 @@ export function updateProject(s,u,id,data) {
   if(data.deliveryLink!==undefined&&(!can(u,'project.submit')||u.role==='client'||u.role==='qc'))fail(403,'Submission access required.');
   if(data.stage!==undefined&&data.stage!==old.stage) {
     if(!STAGES.includes(data.stage))fail(400,'Choose a valid stage.');
-    if(['Closed','Delivered'].includes(old.stage)&&u.role!=='admin'&&u.role!=='manager')fail(403,'Ask a manager to reopen this project.');
+    if(old.stage==='Closed'&&u.role!=='admin'&&u.role!=='manager')fail(403,'Ask a manager to reopen this project.');
     if(u.role==='editor') {
-      const allowed={Assigned:['Downloading','Editing','On Hold'],Downloading:['Editing','On Hold'],Editing:['Manager Review','On Hold'],'On Hold':['Editing'],'Changes Required':['Editing','QC Recheck'],'Client Revisions':['Editing','Manager Review']};
-      if(!can(u,'project.progress')||!(allowed[old.stage]||[]).includes(data.stage))fail(403,'This stage change requires a manager or QC reviewer.');
+      if(!can(u,'project.progress')||!EDITOR_STAGES.includes(data.stage))fail(403,'This stage change requires a manager or QC reviewer.');
       if(['Manager Review','QC Recheck'].includes(data.stage)&&(!can(u,'project.submit')||!p.deliveryLink))fail(400,'Add a delivery link before submitting.');
     }else if(u.role==='qc'||u.role==='client')fail(403,'Use the review actions for this role.');
     else if(!can(u,'project.edit'))fail(403,'Project management access required.');
@@ -161,6 +161,8 @@ export function updateProject(s,u,id,data) {
     if(p.stage==='Client Review')p.clientDeliveryLink=p.deliveryLink;
     if(['Ready for QC','QC Recheck'].includes(p.stage))p.qcRound++;
   }
+  const updateNote=text(data.updateNote??'','update notes',6000);
+  if(updateNote){if(!can(u,'message.internal')||u.role==='client')fail(403,'Team messaging access required.');s.put('message',{projectId:id,authorId:u.id,authorName:displayName(u),audience:'internal',body:updateNote,link:'',createdAt:new Date().toISOString()});}
   p.version++;p.updatedAt=new Date().toISOString();s.put('project',p);audit(s,u,'Project updated',id,p.stage);notify(s,p,`${p.name}: ${p.stage}`,u.id);if(p.stage!==old.stage)notify(s,p,`${p.name}: ${p.stage}`,u.id,'client');return viewProject(s,u,p);
 }
 export function addMessage(s,u,id,data) {

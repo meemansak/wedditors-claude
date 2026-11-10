@@ -121,3 +121,6 @@ progress.progress{display:block;border:0;appearance:none}progress::-webkit-progr
   .topbar{gap:4px}
   .top-actions{gap:2px}
 }
+
+/* Keep financial figures easy to read. */
+.money{font-family:var(--sans);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:0}
