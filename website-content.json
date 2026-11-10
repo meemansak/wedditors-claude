@@ -33,8 +33,8 @@
         "afterPoster": "/assets/grading/landscape-after.jpg?v=teaser-1"
       },
       "vertical": {
-        "before": "/assets/grading/vertical-before.mp4?v=original-audio",
-        "after": "/assets/grading/vertical-after.mp4?v=original-audio",
+        "before": "/assets/grading/vertical-before.mp4?v=fast-portrait",
+        "after": "/assets/grading/vertical-after.mp4?v=fast-portrait",
         "beforePoster": "/assets/grading/vertical-before.jpg",
         "afterPoster": "/assets/grading/vertical-after.jpg"
       }

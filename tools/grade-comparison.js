@@ -3,7 +3,7 @@
  const panels=[...root.querySelectorAll('[data-grade-panel]')],button=root.querySelector('.grade-playback'),feedback=root.querySelector('.grade-feedback'),canvas=root.querySelector('.grade-canvas'),modes=[...root.querySelectorAll('[data-grade-mode]')];
  const audioButtons=[...root.querySelectorAll('[data-grade-audio]')];
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let active=panels[0],visible=false,wantsPlay=!reduce.matches,userChoice=false,generation=0,frameId=null,frameVideo=null,pendingPosition=null,transitionId=0,animations=[];
+ let active=panels[0],visible=false,wantsPlay=!reduce.matches,userChoice=false,generation=0,frameId=null,frameVideo=null,transitionId=0,animations=[];
  const videos=panel=>[panel.querySelector('[data-grade-before]'),panel.querySelector('[data-grade-after]')];
  let audioSide=null;
  let lastCorrection=-Infinity;
@@ -58,7 +58,13 @@
    const loaded=()=>{cleanup();resolve();},failed=()=>{cleanup();reject(Error('Comparison media unavailable'));};
    const timer=setTimeout(failed,20000);
    video.addEventListener('canplay',loaded,{once:true});video.addEventListener('error',failed,{once:true});
-   video.preload='auto';if(video.networkState!==HTMLMediaElement.NETWORK_LOADING)video.load();
+  });
+ }
+ function preload(panel){
+  videos(panel).forEach(video=>{
+   if(video.preload==='auto')return;
+   video.preload='auto';
+   if(video.networkState===HTMLMediaElement.NETWORK_EMPTY)video.load();
   });
  }
  function clock(){
@@ -76,6 +82,7 @@
  function pauseAutomatically(){pause();if(audioSide)selectAudio(null);}
  async function play(prepareOnly=false,fromGesture=false){
   if(!visible||document.hidden||modalOpen||(!wantsPlay&&!prepareOnly))return;
+  preload(active);
   const token=++generation,[before,after]=videos(active);feedback.hidden=true;[before,after].forEach(video=>{if(video.error)video.load();});
   // Synchronize again once both players have enough data to start.
   try{
@@ -84,7 +91,6 @@
    if(fromGesture)await Promise.all([before.play(),after.play()]);
    else await Promise.all([ready(before),ready(after)]);
    if(token!==generation||!visible||document.hidden||modalOpen)return;
-   if(pendingPosition!==null){const duration=Math.min(before.duration,after.duration);const time=Number.isFinite(duration)&&duration>0?pendingPosition%duration:pendingPosition;before.currentTime=time;after.currentTime=time;pendingPosition=null;}
    root.classList.remove('is-loading');feedback.hidden=true;sync();
    if(!wantsPlay){label();return;}
    if(!fromGesture)await Promise.all([before.play(),after.play()]);
@@ -99,17 +105,17 @@
   if(wantsPlay){visible=true;play(false,true);}else pause();
  });
  panels.forEach(panel=>{
-  const [,after]=videos(panel);
-  after.addEventListener('timeupdate',()=>{if(panel===active)sync();});
+  videos(panel).forEach(video=>video.addEventListener('timeupdate',()=>{if(panel===active)sync();}));
  });
  function updateModes(){modes.forEach((mode,i)=>{const selected=mode.dataset.gradeMode===active.dataset.gradePanel;mode.setAttribute('aria-pressed',String(selected));if(selected)root.querySelector('.grade-modes')?.style.setProperty('--mode-index',i);});}
  function cancelTransition(){animations.forEach(animation=>animation.cancel());animations=[];}
- async function switchMode(mode){
-  const next=panels.find(panel=>panel.dataset.gradePanel===mode.dataset.gradeMode);if(!next)return;
+ const panelFor=mode=>panels.find(panel=>panel.dataset.gradePanel===mode.dataset.gradeMode);
+ async function switchMode(next){
+  if(!next)return;
+  preload(next);
   const ticket=++transitionId,height=canvas.getBoundingClientRect().height;
   cancelTransition();pause();
   if(next===active){canvas.style.height='';play(true);return;}
-  const position=pendingPosition??videos(active)[1].currentTime;
   const animate=!reduce.matches&&typeof active.animate==='function';
   if(animate){
    canvas.style.height=height+'px';
@@ -117,7 +123,8 @@
    animations.push(outgoing);await outgoing.finished.catch(()=>{});
    if(ticket!==transitionId)return;
   }
-  active.hidden=true;active=next;selectAudio(null);active.hidden=false;pendingPosition=position;updateModes();label();play(true);
+  // The orientations show different films. Each pair keeps its own playback position.
+  active.hidden=true;active=next;selectAudio(null);active.hidden=false;updateModes();label();play(true);
   if(animate){
    const target=active.getBoundingClientRect().height+2,easing='cubic-bezier(.22,1,.36,1)';
    animations.push(canvas.animate([{height:height+'px'},{height:target+'px'}],{duration:680,easing,fill:'forwards'}));
@@ -130,17 +137,31 @@
   canvas.style.height='';
   const rect=root.getBoundingClientRect();if(rect.top<85||rect.bottom>innerHeight-20)root.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
  }
- modes.forEach(mode=>mode.addEventListener('click',()=>switchMode(mode)));
+ modes.forEach(mode=>{
+  const panel=panelFor(mode);
+  if(!panel)return;
+  mode.addEventListener('click',()=>switchMode(panel));
+  mode.addEventListener('pointerenter',()=>preload(panel),{once:true});
+  mode.addEventListener('focus',()=>preload(panel),{once:true});
+ });
  // Set the initial layout before it enters the viewport; later resizes respect the user's choice.
  if(matchMedia('(max-width:700px)').matches){const vertical=panels.find(panel=>panel.dataset.gradePanel==='vertical');if(vertical){active.hidden=true;active=vertical;active.hidden=false;}}
  updateModes();
  addEventListener('resize',()=>{transitionId++;cancelTransition();canvas.style.height='';});
- if('IntersectionObserver'in window)new IntersectionObserver(entries=>{
-  const inView=entries[0].intersectionRatio>=.2;
-  if(inView===visible)return;
-  visible=inView;
-  if(visible)play(pendingPosition!==null);else pauseAutomatically();
- },{threshold:.2}).observe(root);
+ if('IntersectionObserver'in window){
+  const warmup=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting)return;
+   preload(active);
+   warmup.disconnect();
+  },{rootMargin:'600px 0px'});
+  warmup.observe(root);
+  new IntersectionObserver(([entry])=>{
+   const inView=entry.intersectionRatio>=.2;
+   if(inView===visible)return;
+   visible=inView;
+   if(visible)play();else pauseAutomatically();
+  },{threshold:.2}).observe(root);
+ }
  // Without IntersectionObserver keep this as an explicit click-to-play comparison.
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAutomatically();else play();});
  new MutationObserver(()=>{const open=document.body.classList.contains('media-viewer-open');if(open===modalOpen)return;modalOpen=open;if(open)pauseAutomatically();else play();}).observe(document.body,{attributes:true,attributeFilter:['class']});

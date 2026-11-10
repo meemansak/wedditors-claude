@@ -11,5 +11,5 @@ export function gradeComparison(content){
   return `<div class="grade-panel grade-${mode}" id="grade-${mode}" data-grade-panel="${mode}"${i?' hidden':''}><div class="grade-stage grade-pair">${stage}</div></div>`;
  }).join('');
  const playback=`<button class="grade-playback" type="button" aria-label="Play comparison"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="grade-play-icon" d="M7 4.5v15l13-7.5z"/><path class="grade-pause-icon" d="M7 5h3v14H7zm7 0h3v14h-3z"/></svg></button>`;
- return `<div class="grade-experience" data-grade-comparison>${switcher}<div class="grade-canvas">${panels}${playback}</div><p class="grade-feedback" role="status" hidden></p></div>`;
+ return `<div class="grade-experience" data-grade-comparison>${switcher}<div class="grade-canvas">${panels}</div>${playback}<p class="grade-feedback" role="status" hidden></p></div>`;
 }

@@ -227,11 +227,21 @@ header nav a:hover,header nav a:focus-visible{text-decoration-line:underline;opa
 .whatsapp-button svg{width:20px;height:20px;flex:none}
 .cinema-journey~.section{padding-block:clamp(52px,6.2vw,88px)}
 .cinema-journey~.partner-story{min-height:0}
+.reel-scene+.section.partner-story{padding-top:clamp(30px,4vw,58px)}
+.cinema-journey~.packages-overview{padding-bottom:30px}
+.cinema-journey~.testimonial-stories{padding-block:36px 34px}
+.testimonial-stories>h2{margin:0 0 26px}
+.testimonial-stories .review-card{margin:0;min-height:0;padding:clamp(22px,2.4vw,34px)}
+.testimonial-stories .review-card blockquote{margin:12px 0 22px}
+.cinema-journey~.social-profile{padding-top:36px}
 .reel-heading>div:last-child p.reel-note{display:block;font-family:var(--serif);font-size:clamp(19px,2.2vw,33px);line-height:1.18;letter-spacing:0;margin:0 0 10px}
 .reel-track .film-thumb img{width:100%;height:100%;object-fit:cover}
 .reel-heading{margin-bottom:22px}
 .refinement-motion .service-caption{justify-content:flex-end}
-.testimonial-orbit{height:320svh}
+.testimonial-orbit{height:auto;min-height:230svh;--orbit-card-width:clamp(144px,min(22vw,25svh),230px)}
+.testimonial-orbit .testimonial-pin{height:auto;min-height:0;justify-content:flex-start;padding:36px 0 20px}
+.testimonial-orbit .orbit-stage{flex:none;height:calc(var(--orbit-card-width) * 16 / 9 + 34px);min-height:0;max-height:none;margin:20px 0 0}
+.testimonial-orbit .orbit-card{width:var(--orbit-card-width);margin-left:0;translate:-50% 0}
 .orbit-heading{width:100%;max-width:1440px;margin-inline:auto;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;text-align:left;padding-inline:6.5%}
 .orbit-heading h2{margin:0}
 .orbit-heading>p.orbit-invitation:last-child{display:block;max-width:29ch;margin:0;font-size:clamp(15px,1.65vw,22px);line-height:1.45;opacity:.85}
@@ -239,12 +249,26 @@ header nav a:hover,header nav a:focus-visible{text-decoration-line:underline;opa
  .cinema-motion .cinema-journey{height:590svh}
  .cinema-motion .anchor-about{top:135svh}
  .cinema-motion .anchor-process{top:350svh}
- .scene-motion .reel-scene{height:225svh}
- .scene-motion .reel-sticky{justify-content:flex-start;gap:16px;padding-block:100px 24px}
+ .scene-motion .reel-scene{height:auto;min-height:175svh}
+ .scene-motion .reel-sticky{height:auto;min-height:0;justify-content:flex-start;gap:16px;padding-block:96px 26px}
  .scene-motion .reel-sticky .reel-heading{margin-bottom:0}
  .scene-motion .reel-track .film-thumb{height:48svh}
  .refinement-motion .service-lightstage{height:475svh}
+ .refinement-motion .service-light-sticky{padding-top:90px}
+ .refinement-motion .service-scene{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-content:start;align-items:center;gap:10px 24px;padding:0}
+ .refinement-motion .service-title-light,.refinement-motion .service-cinema-image{grid-column:1/-1}
+ .refinement-motion .service-title-light h3{font-size:clamp(66px,8.5vw,132px);margin:0}
+ .refinement-motion .service-cinema-image{position:relative;inset:auto;width:min(64%,960px);height:min(37svh,430px);margin:0 auto}
+ .refinement-motion .service-explanation,.refinement-motion .service-work-link{position:static;margin:0}
+ .refinement-motion .service-explanation{max-width:42ch}
 }
+footer .footer-top,footer .footer-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px 24px}
+footer .footer-top{padding:10px 0 12px!important}
+footer .footer-bottom{padding-top:4px!important}
+footer .footer-top p{margin:0;text-align:center;font-family:var(--serif);font-size:clamp(22px,2vw,30px);line-height:1.25;letter-spacing:0;opacity:1}
+footer .footer-top>div,footer .footer-bottom>a{justify-self:end;text-align:right}
+footer .footer-top>div a{font-size:clamp(15px,1.25vw,19px);line-height:1.4;letter-spacing:0;overflow-wrap:anywhere}
+footer .footer-bottom>div{justify-content:center}
 .studio-proof{display:grid;gap:18px;max-width:26ch;font-size:17px;line-height:1.6}
 .studio-proof strong{display:block;font-family:WedditorsFashion,Georgia,serif;font-size:clamp(40px,4vw,60px);font-weight:400;line-height:1.15;margin-bottom:12px}
 .achievements.achievements-with-proof{grid-template-columns:1fr .8fr 1.1fr;gap:5%}
@@ -259,7 +283,10 @@ header nav a:hover,header nav a:focus-visible{text-decoration-line:underline;opa
  .first-film-actions{flex-direction:column}
  .first-film-actions .button{width:min(100%,260px)}
  .orbit-heading{grid-template-columns:1fr;gap:10px}
- .testimonial-orbit{height:290svh}
+ .testimonial-orbit{min-height:210svh;--orbit-card-width:min(47vw,23svh,190px)}
+ .testimonial-orbit .testimonial-pin{padding-block:24px 14px}
+ footer .footer-top,footer .footer-bottom{grid-template-columns:1fr;justify-items:center;gap:10px;text-align:center}
+ footer .footer-top>div,footer .footer-bottom>a{justify-self:center;text-align:center}
  .season-problems{gap:12px;margin:20px 0}
  .achievements.achievements-with-proof{grid-template-columns:1fr;gap:40px}
 }
@@ -267,9 +294,11 @@ header nav a:hover,header nav a:focus-visible{text-decoration-line:underline;opa
  .cinema-motion .cinema-journey{height:400svh}
  .cinema-motion .anchor-about{top:82svh}
  .cinema-motion .anchor-process{top:220svh}
- .scene-motion .reel-scene{height:195svh}
+ .scene-motion .reel-scene{height:auto;min-height:155svh}
+ .scene-motion .reel-sticky{height:auto;min-height:0;justify-content:flex-start;padding-block:86px 23px}
  .scene-motion .reel-track .film-thumb{height:36svh}
  .refinement-motion .service-lightstage{height:calc(100svh + var(--service-count,7)*48svh)}
+ .refinement-motion .service-cinema-image{margin-block:10px}
 }
 
 .grade-experience{max-width:1440px;margin:0 auto;scroll-margin-top:24px}
@@ -288,11 +317,12 @@ header nav a:hover,header nav a:focus-visible{text-decoration-line:underline;opa
 .grade-audio[aria-pressed=true]{background:#f4f1e8;color:#132319}
 .grade-audio:focus-visible{outline:2px solid #f4f1e8;outline-offset:3px}
 .grade-audio[aria-pressed=false] .grade-audio-audible,.grade-audio[aria-pressed=true] .grade-audio-muted{display:none}
-.grade-playback{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:48px;height:48px;padding:0;background:none;color:#f4f1e8;border:0;cursor:pointer}
-.grade-playback svg{width:32px;height:32px;filter:drop-shadow(0 1px 3px #000)}
+.grade-playback{display:grid;place-items:center;width:48px;height:48px;margin:6px auto 0;padding:0;background:none;color:#f4f1e8;border:0;cursor:pointer}
+.grade-playback svg{width:29px;height:29px}
 .grade-playback:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
-.grade-pause-icon,.grade-playback.is-running .grade-play-icon{display:none}
-.grade-playback.is-running .grade-pause-icon{display:block}
+.grade-playback path{transform-origin:center;transition:opacity 180ms ease,transform 200ms ease}
+.grade-pause-icon,.grade-playback.is-running .grade-play-icon{opacity:0;transform:scale(.72)}
+.grade-playback.is-running .grade-pause-icon{opacity:1;transform:scale(1)}
 .grade-modes button{font:inherit;font-family:WedditorsNavigation,Arial,sans-serif;font-size:14px;line-height:1.4;color:#f4f1e8;background:#ffffff12;border:0;border-radius:30px;padding:12px 22px;min-height:44px;cursor:pointer}
 .grade-modes{position:relative;isolation:isolate;display:flex;width:fit-content;justify-content:center;gap:0;padding:4px;margin:0 auto 28px;background:#ffffff0c;border-radius:40px}
 .grade-modes:before{content:"";position:absolute;z-index:-1;left:4px;top:4px;width:calc((100% - 8px)/2);height:calc(100% - 8px);border-radius:36px;background:#f4f1e8;box-shadow:0 0 24px #f4f1e812;transform:translateX(calc(var(--mode-index,0)*100%));transition:transform 600ms cubic-bezier(.22,1,.36,1)}
@@ -311,7 +341,7 @@ header nav a:hover,header nav a:focus-visible{text-decoration-line:underline;opa
  .grade-modes button{min-width:128px;padding:12px 16px;font-size:13px;gap:8px}
  .grade-experience{scroll-margin-top:24px}
 }
-@media(prefers-reduced-motion:reduce){.grade-modes:before,.grade-modes button{transition:none}}
+@media(prefers-reduced-motion:reduce){.grade-modes:before,.grade-modes button,.grade-playback path{transition:none}}
 
 /* Phase 1: preserve the established display/reading fonts and cinematic layouts. */
 :root{--ui-font:WedditorsNavigation,HelveticaSite,Arial,sans-serif}

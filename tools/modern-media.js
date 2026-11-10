@@ -5,7 +5,7 @@
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let current=0,target=0,active=-1,frame=0,top=0,range=1,lastFocus=null;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
- function measure(){top=orbit.getBoundingClientRect().top+scrollY;range=Math.max(1,orbit.offsetHeight-pin.offsetHeight);schedule();}
+ function measure(){top=orbit.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(pin).top)||0);range=Math.max(1,orbit.offsetHeight-pin.offsetHeight);schedule();}
  function draw(){frame=0;target=clamp((scrollY-top)/range,0,1)*(cards.length-1);current=reduce.matches?target:current+(target-current)*.13;
   if(Math.abs(target-current)<.001)current=target;
   const selected=Math.round(current),spacing=innerWidth<600?innerWidth*.66:Math.min(310,innerWidth*.25);
