@@ -1,6 +1,6 @@
 {
   "siteOrigin": "https://www.wedditors.com",
-  "indexingEnabled": false,
+  "indexingEnabled": true,
   "googleSiteVerification": "",
   "organization": {
     "name": "Wedditors",

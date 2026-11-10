@@ -1,5 +1,7 @@
 import {readFileSync} from 'node:fs';
 const seoConfig=JSON.parse(readFileSync(new URL('../seo-config.json',import.meta.url),'utf8'));
+const canonicalHost=new URL(seoConfig.siteOrigin).hostname;
+const alternateHost=canonicalHost.replace(/^www\./,'');
 import express from 'express';
 import mysql from 'mysql2/promise';
 import path from 'node:path';
@@ -11,8 +13,14 @@ export function createApp({store,secret,root=path.join(path.dirname(fileURLToPat
  const app=express(),signer=createSigner(secret||randomBytes(32));
  app.disable('x-powered-by');app.set('trust proxy',1);
  // Keep previews and API responses out of Search even after the production launch switch.
- app.use((req,res,next)=>{if(!seoConfig.indexingEnabled||req.hostname!==new URL(seoConfig.siteOrigin).hostname||req.path.startsWith('/api/')||req.path.startsWith('/app-preview')||req.path==='/404.html')res.set('X-Robots-Tag','noindex, follow');next();});
+ app.use((req,res,next)=>{if(!seoConfig.indexingEnabled||req.hostname!==canonicalHost||req.path.startsWith('/api/')||req.path.startsWith('/app-preview')||req.path==='/404.html')res.set('X-Robots-Tag','noindex, follow');next();});
  app.get(['/index.html','/portfolio/index.html','/contact/index.html','/packages/index.html'],(req,res)=>res.redirect(301,req.originalUrl.replace('/index.html','/')));
+ app.use((req,res,next)=>{
+  if(seoConfig.indexingEnabled&&alternateHost!==canonicalHost&&req.hostname===alternateHost&&['GET','HEAD'].includes(req.method)){
+   return res.redirect(301,seoConfig.siteOrigin+req.originalUrl);
+  }
+  next();
+ });
  app.use((req,res,next)=>{res.set('X-Content-Type-Options','nosniff');res.set('Referrer-Policy','strict-origin-when-cross-origin');next();});
  const requests=new Map();
  app.use('/api',(req,res,next)=>{
@@ -27,7 +35,9 @@ export function createApp({store,secret,root=path.join(path.dirname(fileURLToPat
  app.post('/api/enquiries',express.json({limit:'24kb'}),async(req,res)=>{
   try{
    if(!req.is('application/json'))throw new InputError('Please submit the form from this website.',415);
-   const expected=origin||`${req.protocol}://${req.get('host')}`;
+   const expected=seoConfig.indexingEnabled&&req.hostname===canonicalHost
+    ?seoConfig.siteOrigin
+    :origin||`${req.protocol}://${req.get('host')}`;
    if(req.get('origin')!==expected)throw new InputError('Please submit the form from this website.',403);
    const nonce=(req.get('cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith('wedditors_form='))?.slice('wedditors_form='.length);
    if(!signer.verify(req.get('x-form-token'),nonce))throw new InputError('Your form session expired. Please try again.',403);
