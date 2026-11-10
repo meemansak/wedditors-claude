@@ -25,8 +25,11 @@ export function approveImport(s,u,id,data) {
   if(!['import','ignore'].includes(data.action))fail(400,'Choose import or ignore.');
   if(data.action==='ignore'){r.decision='ignored';s.put('import',r);audit(s,u,'Import ignored','',r.name);return {ok:true};}
   if(r.decision==='imported')return {project:viewProject(s,u,s.get(r.projectId,'project'))};
-  if(!data.clientId||!s.get(data.clientId,'client'))fail(400,'Map this record to a client studio first.');
-  const existing=s.all('project').find(p=>p.sourceKey===r.sourceKey&&p.sourceId===r.sourceId);
+  const studio=s.get(data.clientId,'client');
+  if(!studio||studio.trashedAt)fail(400,'Map this record to an active client studio first.');
+  const existing=s.all('project').find(p=>p.clientId===studio.id&&(
+    p.sourceKey===r.sourceKey&&p.sourceId===r.sourceId||p.sheetClientKey===r.sourceKey||p.sheetEditorKey===r.sourceKey
+  ));
   if(existing){r.projectId=existing.id;r.decision='imported';s.put('import',r);return {project:viewProject(s,u,existing)};}
   const p=createProject(s,u,{name:r.name,clientId:data.clientId,deliverables:r.deliverables,editorId:data.editorId||'',managerId:data.managerId||'',qcId:data.qcId||'',internalNotes:`Imported source status: ${r.sourceStatus}. Source editor: ${r.editorName}. Review assignment and deadlines before starting.`});
   const full=s.get(p.id,'project');full.sourceKey=r.sourceKey;full.sourceId=r.sourceId;s.put('project',full);
@@ -34,5 +37,5 @@ export function approveImport(s,u,id,data) {
 }
 export function exportUpdates(s) {
   // No revenue, payouts, links, notes or credentials in this reporting export.
-  return {ok:true,updatedAt:new Date().toISOString(),projects:s.all('project').map(p=>({id:p.id,sourceKey:p.sourceKey||'',name:p.name,client:s.get(p.clientId,'client')?.name||'',editor:s.get(p.editorId,'user')?.name||'',stage:p.stage,progress:p.progress,internalDeadline:p.internalDeadline,clientDeadline:p.clientDeadline,version:p.version,updatedAt:p.updatedAt}))};
+  return {ok:true,updatedAt:new Date().toISOString(),projects:s.all('project').filter(p=>!s.get(p.clientId,'client')?.trashedAt).map(p=>({id:p.id,sourceKey:p.sourceKey||'',name:p.name,client:s.get(p.clientId,'client')?.name||'',editor:s.get(p.editorId,'user')?.sourceLabel||s.get(p.editorId,'user')?.name||'',stage:p.stage,progress:p.progress,internalDeadline:p.internalDeadline,clientDeadline:p.clientDeadline,version:p.version,updatedAt:p.updatedAt}))};
 }

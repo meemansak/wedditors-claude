@@ -5,8 +5,8 @@ export class HttpError extends Error {constructor(status,message){super(message)
 export const fail=(status,message)=>{throw new HttpError(status,message);};
 export const token=()=>randomBytes(32).toString('hex');
 export const digest=value=>createHash('sha256').update(value).digest('hex');
-export async function hashPassword(password) {
-  if(typeof password!=='string'||password.length<12||password.length>128)fail(400,'Use a password between 12 and 128 characters.');
+export async function hashPassword(password, {temporaryMinimum=12}={}) {
+  if(typeof password!=='string'||password.length<temporaryMinimum||password.length>128)fail(400,`Use a password between ${temporaryMinimum} and 128 characters.`);
   const salt=randomBytes(16).toString('hex');const hash=await scrypt(password,salt,64);
   return `${salt}:${hash.toString('hex')}`;
 }

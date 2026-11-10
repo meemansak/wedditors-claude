@@ -21,11 +21,19 @@ export async function demoApi(url,{method='GET',body={}}={}){
  try{
   let result;
   if(url==='/api/me')result={user:publicUser(u),csrf:'demo-no-auth'};
-  else if(url==='/api/bootstrap')result={user:publicUser(u),stages:STAGES,roles:ROLES,permissions:PERMISSIONS,currencies:CURRENCIES,clients:['admin','manager'].includes(u.role)?state.all('client'):state.all('client').filter(c=>c.id===u.clientId).map(c=>({id:c.id,name:c.name})),users:u.role==='admin'?state.all('user').map(publicUser):u.role==='client'?[]:state.all('user').filter(a=>a.role!=='client').map(a=>({id:a.id,name:a.name,role:a.role})),projects:state.all('project').filter(p=>visible(u,p)).map(p=>viewProject(state,u,p)),notifications:state.all('notification').filter(n=>n.userId===u.id).slice(-100).reverse(),imports:[],sync:{configured:false,lastBatches:[]}};
+  else if(url==='/api/bootstrap')result={demo:true,user:publicUser(u),stages:STAGES,roles:ROLES,permissions:PERMISSIONS,currencies:CURRENCIES,clients:['admin','manager'].includes(u.role)?state.all('client').filter(c=>!c.trashedAt):state.all('client').filter(c=>c.id===u.clientId&&!c.trashedAt).map(c=>({id:c.id,name:c.name})),trashedClients:u.role==='admin'?state.all('client').filter(c=>c.trashedAt):[],users:u.role==='admin'?state.all('user').map(publicUser):u.role==='client'?[]:state.all('user').filter(a=>a.role!=='client').map(a=>({id:a.id,name:a.name,role:a.role})),projects:state.all('project').filter(p=>visible(u,p,state)).map(p=>viewProject(state,u,p)),notifications:state.all('notification').filter(n=>n.userId===u.id).slice(-100).reverse(),imports:[],sync:{configured:false,lastBatches:[]}};
   else if(url==='/api/logout')result={ok:true};
   else if(url==='/api/notifications/read'){for(const n of state.all('notification'))if(n.userId===u.id)n.read=true;result={ok:true};}
   else if(url==='/api/audit'){if(u.role!=='admin')throw Error('Admin view only.');result={entries:state.all('audit').slice(-100).reverse()};}
-  else if(url==='/api/editor-directory/import'||url.startsWith('/api/users')||url==='/api/password'||url==='/api/login')throw Error('Account and password management require the real server. Use the demo role selector instead.');
+  else if(url==='/api/editor-directory/import'||url==='/api/editor-logins'||url.startsWith('/api/users')||url==='/api/password'||url==='/api/profile'||url==='/api/login')throw Error('Account and password management require the real server. Use the demo role selector instead.');
+  else if(/^\/api\/clients\/[^/]+\/trash$/.test(url)&&method==='PATCH'){
+   if(u.role!=='admin')throw Error('Admin view only.');
+   const c=state.get(url.split('/')[3],'client');
+   if(!c)throw Error('Studio not found.');
+   if(body.trashed&&body.confirmName!==c.name)throw Error('Confirm the studio name.');
+   c.trashedAt=body.trashed?new Date().toISOString():'';
+   result={ok:true};
+  }
   else if(url==='/api/clients'&&method==='POST'){
    if(u.role!=='admin')throw Error('Admin view only.');result=state.put('client',{name:String(body.name||'').slice(0,200),sop:String(body.sop||'').slice(0,6000)});
   }else if(url.startsWith('/api/clients/')&&method==='PATCH'){

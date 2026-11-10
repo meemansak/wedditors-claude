@@ -129,7 +129,10 @@ test('notifications are scoped to account and revoked project access',async t=>{
 test('signed Sheets imports are replay safe, staged, validated and never overwrite projects',async t=>{
  const f=await setup(t),a=await f.agent('a');async function signed(body,signatureOverride){const raw=JSON.stringify(body),timestamp=String(Date.now()),signature=createHmac('sha256','test-secret').update(timestamp+'.'+raw).digest('hex');const r=await fetch(f.base+'/integrations/sheets/snapshot',{method:'POST',headers:{'content-type':'application/json','x-sync-time':timestamp,'x-sync-signature':signatureOverride||signature},body:raw});return {status:r.status,data:await r.json()};}
  const body={batchId:randomUUID(),sourceId:SOURCE_IDS.client,projects:[{sourceKey:'studio|couple|deliverables',name:'नया Wedding',clientName:'Studio One',editorName:'Unknown editor',sourceStatus:'Editing'}]};
- assert.equal((await signed(body,'00'.repeat(32))).status,403);assert.equal((await signed({...body,sourceId:'unknown'})).status,400);
+ assert.equal((await signed(body,'00'.repeat(32))).status,403);
+ assert.equal((await signed(body)).status,409);
+ assert.equal((await a.req('/api/sheets/sync','POST',{enabled:true})).status,200);
+ assert.equal((await signed({...body,sourceId:'unknown'})).status,400);
  assert.equal((await signed(body)).data.count,1);assert.equal((await signed(body)).data.duplicate,true);
  let boot=(await a.req('/api/bootstrap')).data;assert.equal(boot.imports.length,1);assert.equal(boot.projects.length,2);
  const r=await a.req('/api/imports/'+boot.imports[0].id,'POST',{action:'import',clientId:'c1',editorId:'e',managerId:'m'});assert.equal(r.status,200);assert.equal(r.data.project.stage,'Assigned');

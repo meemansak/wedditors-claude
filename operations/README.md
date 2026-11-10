@@ -11,7 +11,8 @@ A separate operations app for `app.wedditors.com`. The public website at the rep
 - Separate client charges and editor amounts in INR/USD/EUR/GBP/CAD/AUD/NZD/NPR. Partial receipts/payouts, immutable payment ledger, transaction references, idempotent payment submissions, and totals grouped by currency. Money is stored as integer minor units. Reassigning an editor resets the agreed editor amount; old payouts remain in the admin ledger and are hidden from the new editor.
 - Internal and client conversations, link attachments, in-app notifications and an admin activity log. Draft delivery links remain private until published to Client Review.
 - Installable PWA with static-only offline caching. Project data, messages, credentials and API responses are never cached by the service worker. Working with live data requires an internet connection.
-- Signed Google Sheets import/reporting connector, with stable keys, explicit admin import review, and duplicate protection.
+- Admin-managed Google Sheets sync, with client workbook and editor tab discovery, stable project matching and separate client and editor amounts. The earlier import review is available for previously staged records.
+- Personal profile settings, sortable lists, a mobile navigation dock, and studio Trash with restoration.
 
 ## Hostinger deployment
 
@@ -43,18 +44,12 @@ If the Hostinger import flow does not offer a repository root directory, upload 
 
 ## Google Sheets setup
 
-This connector intentionally starts with **reviewed import + separate reporting**, rather than an additional automatic writer to the existing status columns. Existing Client Master/Manager/QC scripts remain responsible for their current source cells.
-
-1. Create a **new standalone Google Apps Script project** under the account that can read Client Master and edit Manager. Do not replace any existing workbook script.
-2. Paste `google-sheets/Code.gs`.
-3. Privately generate a long random secret (at least 32 characters; 32 random bytes encoded as hex is recommended). Set it as `SHEETS_SYNC_SECRET` in the operations app and `SYNC_SECRET` in Script Properties.
-4. Set `APP_ORIGIN` in Script Properties to the app's exact HTTPS origin. Redeploy the app after setting its secret.
-5. Run `syncNow` and authorize Google access. The script reads the existing `All Client Projects` staging tab, skips closed/archive-eligible records, and sends up to 100 candidates per run. If more than 100 exist, the next run continues from the saved offset.
-6. In the app's Google Sheets screen, map each candidate to a studio and team, then import or ignore it. Imported projects start at Assigned. The original status/editor are retained in the internal note for review. Prices, historical payments, historical QC rounds, source deadlines and progress are **not migrated automatically** in this release; reconcile them before enabling staff/client accounts. A repeated stable source key does not create another project.
-7. The script writes status/progress into a new `App Updates` tab in Manager. It does not overwrite Client Projects, Editor Projects, QC Tracker, or client billing columns. It refuses to overwrite an unrelated existing App Updates tab. The report contains no client charges, editor rates, raw file links, internal notes or passwords.
-8. After a successful manual test, run `installThirtyMinuteSync`. Run `pauseSync` to remove this connector's own timer. Existing workbook triggers are untouched.
-
-Automatic two-way updates to original workbook columns need a later field-ownership migration, including a review of the latest Apps Script versions. Do not run competing writers against the same fields. Historical QC migration needs matching verified project IDs; imported names alone are not sufficient.
+1. Update the standalone Wedditors Operations Sync Apps Script with `google-sheets/Code.gs`. Keep it separate from the scripts bound to the workbooks.
+2. Set `APP_ORIGIN` to the exact HTTPS workspace origin. Set a matching random secret of at least 32 characters in `SYNC_SECRET` and the app's `SHEETS_SYNC_SECRET`. Optionally set `CLIENT_FOLDER_IDS` to comma-separated Drive folders that contain client workbooks.
+3. With the workspace paused, the Google account owner can authorize and run `installWorkspaceSync`. Its first tick checks the signed control endpoint. It reads the sources only after an admin presses **Sync now**. **Pause sync** takes effect for scheduled and in-flight imports.
+4. Once enabled, the connector checks approximately every minute for changed workbooks. Client files are matched by the suffix `x Wedditors`, case-insensitively. The connector reads project tabs in those files and in Wedding Editors. It links existing projects by source ID or an unambiguous studio and project name, and uses Wedding Editors' closed flag when the sources disagree. KFP has one editor identity. New editor tabs create assignable directory profiles.
+5. Client prices prefer the quoted non-INR currency when a sheet supplies an INR conversion. Editor amounts are in INR. Sync preserves payment ledger entries and manually changed agreed amounts, and reports ambiguous matches. A source row marked Delivered retains its source status. Publishing a delivery in the app still follows the normal link and review workflow.
+6. The scheduled connector reads from Sheets into the workspace. The older reviewed queue remains available, and `runLegacyStaging` can be run explicitly to produce the separate Manager **App Updates** report. Automatic changes to source cells require a separate field-ownership design.
 
 ## Security and persistence
 
@@ -88,6 +83,6 @@ The root website build invokes `operations/scripts/build-demo.mjs --out dist/app
 
 ## Import editor names without enabling login
 
-People & access → Import editor names accepts one source label per line from Wedding Editors (workbook `1uXEkbJdRNYS1HGoJCa5Zzz46IbuDdBrV5EK2XsM6dC8`). Split the KFP Editor Name column into individual people; never import the season tab as a person. Exclude Payments and settings. Keep distinct labels and truncated names for admin review instead of guessing identities.
+People & access → Import editor names accepts one source label per line from Wedding Editors (workbook `1uXEkbJdRNYS1HGoJCa5Zzz46IbuDdBrV5EK2XsM6dC8`). Use **KFP** as the shared assignment identity for the KFP tab. Exclude Payments and settings.
 
-This admin-only import creates directory profiles with no password and login disabled. Repeating a normalized source name skips it, including an existing editor with the same name. Closed labels remain archived, Hold labels remain on hold, and available profiles can be assigned without granting login. Existing accounts, assignments and finance records are not changed. An admin must explicitly select Active and set a temporary password before an imported profile can sign in. The password must change on first login. This is a one-time name import, not scheduled editor-directory sync.
+**Set up editor logins** enables selected available profiles in place. It suggests the Sheet username when supplied or a first-name username for review. Enter a temporary pattern containing `{firstname}` and enter Tanmay’s temporary credentials separately. Tanmay’s editing and QC usernames have separate roles. First sign-in requires a password change. Profile settings keep a user's display name and contact details separate from their source label and tab identity.

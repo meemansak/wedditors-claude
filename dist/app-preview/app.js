@@ -1,7 +1,7 @@
 import {demoApi} from './demo-api.mjs';
 'use strict';
 const root=document.querySelector('#app'),modal=document.querySelector('#modal');
-const S={user:null,csrf:'',data:null,page:'overview',project:null,search:'',stage:'',client:'',busy:false};
+const S={user:null,csrf:'',data:null,page:'overview',project:null,search:'',stage:'',client:'',busy:false,sorts:{},editorFilter:'',moreOpen:false};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',projects:'M3 7h18v14H3z M3 7V4h7l2 3',reviews:'M9 11l3 3 8-8 M20 12v8H4V4h11',payments:'M3 5h18v14H3z M3 9h18 M7 14h3',people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',studios:'M3 21h18 M5 21V7l7-4 7 4v14 M9 11h1 M14 11h1 M9 15h1 M14 15h1',sheets:'M5 3h14v18H5z M5 9h14 M5 15h14 M11 9v12',activity:'M3 12h4l3-8 4 16 3-8h4',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',refresh:'M20 7v5h-5 M4 17v-5h5 M6 7a7 7 0 0 1 12-1l2 2 M18 17a7 7 0 0 1-12 1l-2-2',menu:'M3 6h18 M3 12h18 M3 18h18'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="${icons[k]||icons.projects}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -19,21 +19,137 @@ function input(key,label,value='',type='text',required=false,extra=''){return `<
 function area(key,label,value='',required=false){return `<label class="field"><span>${esc(label)}</span><textarea name="${key}" ${required?'required':''} maxlength="6000">${esc(value)}</textarea></label>`;}
 function select(key,label,options,value='',required=false){return `<label class="field"><span>${esc(label)}</span><select name="${key}" ${required?'required':''}>${options.map(o=>{const v=typeof o==='string'?o:o.id,l=typeof o==='string'?o:o.name;return `<option value="${esc(v)}" ${v===value?'selected':''}>${esc(l)}</option>`;}).join('')}</select></label>`;}
 const err='<p class="error" role="alert"></p>';
+Object.assign(icons,{
+  editors:'M12 20H4V4h16v8 M13 16l6-6 3 3-6 6-4 1z',
+  more:'M5 12h1 M11.5 12h1 M18 12h1',
+  close:'M6 6l12 12M18 6L6 18'
+});
+function avatar(){
+  return `<span class="avatar">${S.user.avatarVersion?`<img alt="" src="/api/profile/avatar?v=${encodeURIComponent(S.user.avatarVersion)}">`:esc(nameInitials(S.user.name))}</span>`;
+}
+const sorts={latest:'Latest added',oldest:'Oldest added',alpha:'Alphabetical A–Z',priority:'Priority'};
+function sortPicker(defaultLabel='Latest added'){
+  return `<select data-sort aria-label="Sort list"><option value="">${esc(defaultLabel)}</option>${Object.entries(sorts).filter(([id])=>id!=='priority'&&sorts[id]!==defaultLabel).map(([id,label])=>`<option value="${id}" ${S.sorts[S.page]===id?'selected':''}>${label}</option>`).join('')}</select>`;
+}
+function sortRows(rows,fallback='latest',name=item=>item.name){
+  const sort=S.sorts[S.page]||fallback;
+  const stamp=item=>item.createdAt||item.receivedAt||item.updatedAt||'';
+  return [...rows].sort((a,b)=>{
+    const alphabetic=String(name(a)||'').localeCompare(String(name(b)||''),undefined,{numeric:true,sensitivity:'base'});
+    if(sort==='alpha')return alphabetic;
+    if(sort==='priority')return Number(Boolean(overdue(b)))-Number(Boolean(overdue(a)))||stamp(b).localeCompare(stamp(a))||alphabetic;
+    return (sort==='oldest'?stamp(a).localeCompare(stamp(b)):stamp(b).localeCompare(stamp(a)))||alphabetic;
+  });
+}
+const listControls=content=>`<div class="filters list-controls">${content}</div>`;
+function syncButton(){
+  if(!admin())return '';
+  return `<button class="btn secondary" data-act="sync-now">${icon('refresh')} Sync now</button>`;
+}
+function toolbar(...buttons){return `<div class="actions page-actions">${syncButton()}${buttons.join('')}</div>`;}
+function syncBanner(){
+  const sync=S.data.sync;
+  if(!sync?.configured)return '<div class="banner warn">Connect the signed Google Sheets connector to enable Sync now.</div>';
+  if(!sync.enabled)return '<div class="banner">Google Sheets sync is paused. Press Sync now to start importing and refreshing linked sheets.</div>';
+  const last=sync.completedAt&&new Date(sync.completedAt)>=new Date(sync.requestedAt)?sync.completedAt:'';
+  const recent=sync.connectorSeenAt&&Date.now()-Date.parse(sync.connectorSeenAt)<180000;
+  const summary=sync.summary;
+  const status=summary?.error?esc(summary.error):last?`Last sync ${esc(new Date(last).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}))}. ${summary?.added||0} projects added, ${summary?.updated||0} updated, ${summary?.conflicts||0} conflicts and ${summary?.unmatched||0} unmatched editor rows.`:
+    recent?'Waiting for the next Google Sheets refresh.':'Waiting for the Apps Script connector to check in.';
+  return `<div class="banner ${summary?.error||!recent?'warn':''} sync-status"><span>${status}</span><button class="btn secondary" data-act="sync-pause">Pause sync</button></div>`;
+}
+function totals(projects,kind){
+  const groups=new Map();
+  for(const p of projects){
+    const value=p[kind+'Finance'];
+    if(value&&value.agreed)groups.set(value.currency,(groups.get(value.currency)||0)+value.agreed);
+  }
+  return [...groups].map(([currency,amount])=>cash(amount,currency)).join(' · ')||'—';
+}
+function profileForm(){
+  const u=S.user;
+  formModal('Profile settings','profile',`
+    <div class="profile-preview">${avatar()}<span class="small muted">${esc(u.username)}</span></div>
+    ${input('name','Display name',u.name,'text',true,'maxlength="150" autocomplete="name"')}
+    ${input('email','Email',u.email,'email',false,'maxlength="254" autocomplete="email"')}
+    <div class="two-fields">${input('countryCode','Country calling code',u.countryCode,'tel',false,'list="calling-codes" maxlength="4" autocomplete="tel-country-code"')}
+    ${input('phone','Contact number',u.phone,'tel',false,'maxlength="25" autocomplete="tel-national"')}</div>
+    <datalist id="calling-codes"><option value="+91">India</option><option value="+1">US / Canada</option><option value="+44">United Kingdom</option><option value="+61">Australia</option><option value="+64">New Zealand</option><option value="+977">Nepal</option><option value="+971">UAE</option><option value="+65">Singapore</option><option value="+49">Germany</option><option value="+33">France</option><option value="+92">Pakistan</option><option value="+94">Sri Lanka</option></datalist>
+    <label class="field"><span>Profile photo</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG or WebP · up to 1.5 MB</small></label>
+    ${u.avatarVersion?'<label class="small"><input name="removePhoto" type="checkbox"> Remove current photo</label>':''}
+    <button class="btn secondary" data-act="password" type="button">Change password</button>`);
+}
+function editorLoginsForm(){
+  const roster=S.data.users.filter(u=>u.role==='editor'&&u.directoryOnly&&u.directoryStatus==='available');
+  const tanmay=S.data.users.some(u=>u.role==='editor'&&firstName(u)==='tanmay');
+  const qcAvailable=tanmay&&!S.data.users.some(u=>u.username==='tanmayqc');
+  const rows=sortRows(roster,'alpha').map(u=>`<div class="login-roster-row"><label><input type="checkbox" name="editor" value="${esc(u.id)}" ${firstName(u)==='kfp'?'':'checked'}> ${esc(u.sourceLabel||u.name)}</label>
+    ${input('username-'+u.id,'Username for '+(u.sourceLabel||u.name),suggestedUsername(u),'text',false,'autocomplete="off" maxlength="100"')}</div>`).join('');
+  if(!rows&&!qcAvailable){toast('There are no available editor logins to set up.');return;}
+  formModal('Set up editor logins','editor-logins',`<p class="small muted">Review usernames and select the accounts to enable. Each person must change their temporary password at first sign-in.</p><div class="login-roster">${rows}</div>
+    ${roster.some(u=>firstName(u)!=='tanmay')?input('template','Temporary password pattern with {firstname}','','password',false,'autocomplete="new-password" maxlength="128"'):''}
+    ${roster.some(u=>firstName(u)==='tanmay')?input('tanmayEditorPassword','Tanmay editor temporary password','','password',false,'autocomplete="new-password" maxlength="128"'):''}
+    ${qcAvailable?'<label class="small"><input type="checkbox" name="createTanmayQc"> Create Tanmay’s separate QC login (tanmayqc)</label>'+input('tanmayQcPassword','Tanmay QC temporary password','','password',false,'autocomplete="new-password" maxlength="128"'):''}`);
+}
+function firstName(u){return (u.sourceLabel||u.name).trim().split(/\s+/)[0].normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function suggestedUsername(u){
+  const first=firstName(u);
+  if(first==='tanmay')return 'tanmay';
+  if(u.sheetUsername)return u.sheetUsername;
+  if(first.length>=3)return first;
+  return (u.sourceLabel||u.name).trim().normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'');
+}
 function showModal(title,content){modal.innerHTML=`<header class="modal-head"><h2 id="modal-title">${esc(title)}</h2><button data-act="close" aria-label="Close dialog">×</button></header>${content}`;modal.showModal();}
 function formModal(title,kind,body,id=''){showModal(title,`<form data-form="${kind}" data-id="${esc(id)}">${body}${err}<div class="modal-footer"><button class="btn secondary" type="button" data-act="close">Cancel</button><button class="btn" type="submit">Save</button></div></form>`);}
 function login(){root.innerHTML='<div class="empty"><h2>Choose a demo role above.</h2><p>This sample preview has no real login or password system.</p></div>';}
 function passwordScreen(){root.innerHTML=`<main class="login-form initial"><section><a href="/app-preview/" class="wordmark">wedditors</a><h2>Choose your password.</h2><p class="muted small">Replace your temporary password before entering the workspace.</p><form data-form="password">${passwordFields()}${err}<button class="btn full">Save password</button></form></section></main>`;}
 function passwordFields(){return `${input('currentPassword','Current password','','password',true,'autocomplete="current-password"')}${input('newPassword','New password (12–128 characters)','','password',true,'autocomplete="new-password" minlength="12" maxlength="128"')}${input('confirmPassword','Confirm new password','','password',true,'autocomplete="new-password" minlength="12" maxlength="128"')}`;}
 async function load(){S.data=await api('/api/bootstrap');S.user=S.data.user;render();}
-const navItems=()=>[['overview','Overview'],['projects','Projects'],...(S.user.role!=='client'?[['reviews','Review queue']]:[]),...((has('finance.client')&& !['editor','qc'].includes(S.user.role))||(has('finance.editor')&&S.user.role!=='client')?[['payments',S.user.role==='editor'?'My payouts':'Payments']]:[]),...(admin()?[['people','People & access'],['studios','Client studios'],['sheets','Google Sheets'],['activity','Activity log']]:[])];
-function render(){if(!S.user)return login();if(S.user.mustChange)return passwordScreen();if(!S.data)return;const nav=navItems();if(!nav.some(x=>x[0]===S.page))S.page='overview';root.innerHTML=`<div class="shell"><aside class="sidebar"><a href="/app-preview/" class="wordmark">wedditors</a><div class="workspace-label">Studio workspace</div><nav class="nav" aria-label="Main navigation">${nav.map(([key,label])=>`<button data-act="nav" data-page="${key}" class="${S.page===key?'active':''}" ${S.page===key?'aria-current="page"':''}>${icon(key)}${label}</button>`).join('')}</nav><div class="sidebar-bottom"><div class="person"><span class="avatar">${esc(nameInitials(S.user.name))}</span><div><strong>${esc(S.user.name)}</strong><small>${esc(S.user.role)} workspace</small></div></div><div class="sidebar-actions"><button data-act="password">Password</button><button data-act="logout">Sign out</button></div></div></aside><main class="main"><header class="topbar"><button class="icon-btn mobile-menu" data-act="menu" aria-label="Open navigation">${icon('menu')}</button><span class="breadcrumbs">Workspace / ${esc(nav.find(x=>x[0]===S.page)?.[1])}</span><div class="top-actions"><span class="small muted">${esc(new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}))}</span><button class="icon-btn" data-act="refresh" aria-label="Refresh workspace">${icon('refresh')}</button><button class="icon-btn" data-act="notifications" aria-label="Notifications">${icon('bell')}${S.data.notifications.some(n=>!n.read)?'<span class="dot"></span>':''}</button></div></header><div id="page"></div></main></div>`;renderPage();}
+const navItems=()=>[['overview','Overview'],['projects','Projects'],...(S.user.role!=='client'?[['reviews','Review queue']]:[]),...((has('finance.client')&& !['editor','qc'].includes(S.user.role))||(has('finance.editor')&&S.user.role!=='client')?[['payments',S.user.role==='editor'?'My payouts':'Payments']]:[]),...(admin()?[['people','People & access'],['studios','Client studios'],['editors','Editors'],['sheets','Google Sheets'],['activity','Activity log']]:[])];
+function render(){
+  if(!S.user)return login();
+  if(S.user.mustChange)return passwordScreen();
+  if(!S.data)return;
+  const nav=navItems();
+  if(!nav.some(([key])=>key===S.page))S.page='overview';
+  const mobileKeys=['overview','projects','reviews','payments'].filter(key=>nav.some(([k])=>k===key));
+  const navButton=([key,label],short=label)=>`<button data-act="nav" data-page="${key}" aria-label="${esc(label)}" class="${S.page===key?'active':''}" ${S.page===key?'aria-current="page"':''}>${icon(key)}<span>${esc(short)}</span></button>`;
+  const profile=avatar();
+  root.innerHTML=`<div class="shell">
+    <aside class="sidebar ${S.moreOpen?'open':''}" id="workspace-menu">
+      <div class="sidebar-head"><a href="/app-preview/" class="wordmark">wedditors</a><button class="icon-btn mobile-menu" data-act="menu" aria-label="Close navigation">${icon('close')}</button></div>
+      <div class="workspace-label">Studio workspace</div>
+      <nav class="nav" aria-label="Main navigation">${nav.map(item=>navButton(item)).join('')}</nav>
+      <div class="sidebar-bottom">
+        <button class="person profile-button" data-act="profile" aria-label="Profile settings">${profile}<div><strong>${esc(S.user.name)}</strong><small>${esc(S.user.role)} workspace</small></div></button>
+        <div class="sidebar-actions"><button data-act="logout">Sign out</button></div>
+      </div>
+    </aside>
+    ${S.moreOpen?'<button class="mobile-scrim" data-act="menu" aria-label="Close navigation"></button>':''}
+    <main class="main">
+      <header class="topbar"><a href="/app-preview/" class="wordmark mobile-brand">wedditors</a><span class="breadcrumbs">Workspace / ${esc(nav.find(x=>x[0]===S.page)?.[1])}</span>
+        <div class="top-actions"><span class="small muted">${fmtDate(today())}</span>
+          <button class="icon-btn" data-act="refresh" aria-label="Refresh workspace">${icon('refresh')}</button>
+          <button class="icon-btn" data-act="notifications" aria-label="Notifications">${icon('bell')}${S.data.notifications.some(n=>!n.read)?'<span class="dot"></span>':''}</button>
+          <button class="icon-btn mobile-profile" data-act="profile" aria-label="Profile settings">${profile}</button>
+        </div>
+      </header>
+      <div id="page"></div>
+    </main>
+    <nav class="mobile-dock" aria-label="Quick navigation">
+      ${mobileKeys.map(key=>navButton(nav.find(([k])=>k===key),{overview:'Home',projects:'Work',reviews:'Review',payments:'Pay'}[key])).join('')}
+      <button data-act="menu" aria-label="More pages" aria-controls="workspace-menu" aria-expanded="${S.moreOpen}" class="${S.moreOpen||!mobileKeys.includes(S.page)?'active':''}">${icon('more')}<span>More</span></button>
+    </nav>
+  </div>`;
+  renderPage();
+}
 function head(title,subtitle,button=''){return `<header class="page-head"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${button}</header>`;}
 const addProjectButton=()=>staff()&&has('project.create')?'<button class="btn" data-act="new-project">+ New project</button>':'';
-function renderPage(){const el=document.querySelector('#page');if(S.project)return projectPage(el);switch(S.page){case 'overview':return overview(el);case 'projects':case 'reviews':return projectsPage(el);case 'payments':return paymentsPage(el);case 'people':return peoplePage(el);case 'studios':return studiosPage(el);case 'sheets':return sheetsPage(el);case 'activity':return activityPage(el);}}
-function overview(el){const all=S.data.projects,active=all.filter(p=>!closed(p)),qc=active.filter(p=>['Ready for QC','QC in Progress','QC Recheck','Changes Required'].includes(p.stage)),waiting=active.filter(p=>['Client Review','Client Revisions'].includes(p.stage));el.innerHTML=head(`Hello, ${S.user.name.split(' ')[0]}.`,'A little clarity for everything in progress.',addProjectButton())+`<section class="stats" aria-label="Project summary">${[['Active projects',active.length,'Currently in progress'],['In review',qc.length,'QC and corrections'],['Overdue projects',active.filter(overdue).length,'Past their deadline'],['Client review',waiting.length,'Feedback and approval']].map(([label,value,desc])=>`<div class="stat"><span class="eyebrow">${label}</span><span class="value">${value}</span><span class="small muted">${desc}</span></div>`).join('')}</section><div class="section-head"><h2>Your projects in motion</h2><button class="small" data-act="nav" data-page="projects">View all projects</button></div>${projectTable([...active].sort((a,b)=>Number(overdue(b))-Number(overdue(a))||b.updatedAt.localeCompare(a.updatedAt)).slice(0,8))}<p class="bottom-note">Only projects available to your account appear here. Updates refresh every minute while this app is open.</p>`;}
-function projectTable(projects){if(!projects.length)return `<div class="empty"><h2>A clear workspace.</h2><p>No projects match this view.</p>${addProjectButton()}</div>`;return `<div class="table-wrap"><table><thead><tr><th>Project / studio</th><th>Stage</th>${S.user.role!=='client'?'<th>Editor</th>':''}<th>Progress</th><th>Deadline</th></tr></thead><tbody>${projects.map(p=>`<tr><td><button class="row-link" data-act="project" data-id="${p.id}"><strong>${esc(p.name)}</strong><span class="muted">${esc(p.clientName)}${p.isTrial?' · Trial':''}</span></button></td><td>${badge(p.stage)}</td>${S.user.role!=='client'?`<td>${esc(p.editorName)}</td>`:''}<td class="progress-cell">${p.progress}%<progress class="progress" max="100" value="${p.progress}" aria-label="${esc(p.name)} progress"></progress></td><td class="${overdue(p)?'danger-text':''}">${fmtDate(p.internalDeadline||p.clientDeadline)}${overdue(p)?'<span class="muted">Overdue</span>':''}</td></tr>`).join('')}</tbody></table></div>`;}
-function filteredProjects(){return S.data.projects.filter(p=>(S.page!=='reviews'||['Manager Review','Ready for QC','QC in Progress','QC Recheck','Changes Required','Client Review','Client Revisions'].includes(p.stage))&&(!S.stage||p.stage===S.stage)&&(!S.client||p.clientId===S.client)&&`${p.name} ${p.clientName} ${p.editorName||''}`.toLowerCase().includes(S.search.toLowerCase()));}
-function projectsPage(el){el.innerHTML=head(S.page==='reviews'?'Every review, in view.':'The work, all together.',S.page==='reviews'?'Manager review, QC, corrections, and client feedback.':'Open a project for instructions, links, updates, and conversations.',addProjectButton())+`<div class="filters"><input class="search" data-filter="search" placeholder="Search project, studio or editor" aria-label="Search projects" value="${esc(S.search)}"><select data-filter="stage" aria-label="Filter by stage"><option value="">All stages</option>${S.data.stages.map(s=>`<option ${s===S.stage?'selected':''}>${esc(s)}</option>`).join('')}</select>${staff()?`<select data-filter="client" aria-label="Filter by studio"><option value="">All studios</option>${S.data.clients.map(c=>`<option value="${c.id}" ${c.id===S.client?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}</div><div id="project-table">${projectTable(filteredProjects())}</div>`;}
+function renderPage(){const el=document.querySelector('#page');if(S.project)return projectPage(el);switch(S.page){case 'overview':return overview(el);case 'projects':case 'reviews':return projectsPage(el);case 'payments':return paymentsPage(el);case 'people':case 'editors':return peoplePage(el);case 'studios':return studiosPage(el);case 'sheets':return sheetsPage(el);case 'activity':return activityPage(el);}}
+function overview(el){const all=S.data.projects,active=all.filter(p=>!closed(p)),qc=active.filter(p=>['Ready for QC','QC in Progress','QC Recheck','Changes Required'].includes(p.stage)),waiting=active.filter(p=>['Client Review','Client Revisions'].includes(p.stage));el.innerHTML=head(`Hello, ${S.user.name.split(' ')[0]}.`,'A little clarity for everything in progress.',addProjectButton())+`<section class="stats" aria-label="Project summary">${[['Active projects',active.length,'Currently in progress'],['In review',qc.length,'QC and corrections'],['Overdue projects',active.filter(overdue).length,'Past their deadline'],['Client review',waiting.length,'Feedback and approval']].map(([label,value,desc])=>`<div class="stat"><span class="eyebrow">${label}</span><span class="value">${value}</span><span class="small muted">${desc}</span></div>`).join('')}</section><div class="section-head"><h2>Your projects in motion</h2><button class="small" data-act="nav" data-page="projects">View all projects</button></div>${listControls(sortPicker('Priority'))}${projectTable(sortRows(active,'priority').slice(0,8))}<p class="bottom-note">Only projects available to your account appear here. Updates refresh every minute while this app is open.</p>`;}
+function projectTable(projects){if(!projects.length)return `<div class="empty"><h2>A clear workspace.</h2><p>No projects match this view.</p>${addProjectButton()}</div>`;return `<div class="table-wrap project-list"><table><thead><tr><th>Project / studio</th><th>Stage</th>${S.user.role!=='client'?'<th>Editor</th>':''}<th>Progress</th><th>Deadline</th></tr></thead><tbody>${projects.map(p=>`<tr><td data-label="Project"><button class="row-link" data-act="project" data-id="${p.id}"><strong>${esc(p.name)}</strong><span class="muted">${esc(p.clientName)}${p.isTrial?' · Trial':''}</span></button></td><td data-label="Stage">${badge(p.stage)}</td>${S.user.role!=='client'?`<td data-label="Editor">${esc(p.editorName)}</td>`:''}<td data-label="Progress" class="progress-cell">${p.progress}%<progress class="progress" max="100" value="${p.progress}" aria-label="${esc(p.name)} progress"></progress></td><td data-label="Deadline" class="${overdue(p)?'danger-text':''}">${fmtDate(p.internalDeadline||p.clientDeadline)}${overdue(p)?'<span class="muted">Overdue</span>':''}</td></tr>`).join('')}</tbody></table></div>`;}
+function filteredProjects(){return sortRows(S.data.projects.filter(p=>(S.page!=='reviews'||['Manager Review','Ready for QC','QC in Progress','QC Recheck','Changes Required','Client Review','Client Revisions'].includes(p.stage))&&(!S.stage||S.stage==='ongoing'&&!closed(p)||p.stage===S.stage)&&(!S.client||p.clientId===S.client)&&`${p.name} ${p.clientName} ${p.editorName||''}`.toLowerCase().includes(S.search.toLowerCase())));}
+function projectsPage(el){el.innerHTML=head(S.page==='reviews'?'Every review, in view.':'The work, all together.',S.page==='reviews'?'Manager review, QC, corrections, and client feedback.':'Open a project for instructions, links, updates, and conversations.',toolbar(addProjectButton()))+`<div class="filters"><input class="search" data-filter="search" placeholder="Search project, studio or editor" aria-label="Search projects" value="${esc(S.search)}"><select data-filter="stage" aria-label="Filter by stage"><option value="">All stages</option><option value="ongoing" ${S.stage==='ongoing'?'selected':''}>Ongoing</option>${S.data.stages.map(s=>`<option ${s===S.stage?'selected':''}>${esc(s)}</option>`).join('')}</select>${staff()?`<select data-filter="client" aria-label="Filter by studio"><option value="">All studios</option>${S.data.clients.map(c=>`<option value="${c.id}" ${c.id===S.client?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}${sortPicker()}</div><div id="project-table">${projectTable(filteredProjects())}</div>`;}
 async function openProject(id){S.project=await api('/api/projects/'+encodeURIComponent(id));modal.close();renderPage();window.scrollTo({top:0,behavior:'instant'});}
 function assignments(role,value){return [{id:'',name:'Unassigned'},...S.data.users.filter(u=>u.role===role&&(u.active!==false||role==='editor'&&u.directoryOnly&&u.directoryStatus==='available')).map(u=>({id:u.id,name:u.name}))];}
 function projectForm(p={}){
@@ -44,26 +160,141 @@ function projectPage(el){const {project:p,messages,reviews,payments,activity}=S.
 function reviewPanel(p){const isClient=S.user.role==='client',qc=['Ready for QC','QC in Progress','QC Recheck'].includes(p.stage);if(isClient&&p.stage!=='Client Review'||!isClient&&(!qc||!has('project.qc')))return '';return `<section class="panel"><h3>${isClient?'Your feedback':'Quality review'}</h3><form data-form="review">${select('action','Action',isClient?[{id:'approve',name:'Approve films'},{id:'changes',name:'Request changes'}]:[{id:'start',name:'Start / continue QC'},{id:'changes',name:'Request corrections'},{id:'approve',name:'Approve for client review'}])}${area('body','Notes / changes')}${!isClient?input('timecode','Timestamp (optional)','','text',false,'placeholder="02:35"'):''}${input('link','Report / notes link (optional)','','url')}${err}<button class="btn">Submit review</button></form></section>`;}
 function messageForm(){const audiences=[...(S.user.role!=='client'&&has('message.internal')?[{id:'internal',name:'Team only'}]:[]),...(!['editor','qc'].includes(S.user.role)&&has('message.client')?[{id:'client',name:'Client conversation'}]:[])];if(!audiences.length)return '';return `<form data-form="message">${select('audience','Conversation',audiences)}${area('body','Your message','',true)}${input('link','Attachment link (optional)','','url')}${err}<button class="btn">Send message</button></form>`;}
 function financePanel(kind,f,payments){return `<section class="panel"><span class="eyebrow muted">${kind==='client'?'Client billing':'Editor payout'}</span><p class="money">${esc(cash(f.agreed,f.currency))}</p><p class="small muted">Agreed project amount</p><div class="money-line"><span>${kind==='client'?'Received':'Paid'}</span><span>${esc(cash(f.paid,f.currency))}</span></div><div class="money-line balance"><span>Balance</span><span>${esc(cash(f.agreed-f.paid,f.currency))}</span></div>${staff()&&has('finance.write')?`<br><button class="btn secondary" data-act="payment" data-kind="${kind}">Record ${kind==='client'?'receipt':'payout'}</button>`:''}<div class="ledger">${payments.filter(x=>x.kind===kind).map(x=>`<div><span>${fmtDate(x.paidOn)}</span><strong>${esc(cash(x.amount,x.currency))}</strong><p>${esc(x.note||'Payment recorded')}${admin()&&kind==='editor'&&x.payeeId!==S.project.project.editorId?' · Previous editor':''}</p></div>`).join('')}</div></section>`;}
-function paymentsPage(el){const groups=new Map();for(const p of S.data.projects)for(const kind of ['client','editor']){const f=p[kind+'Finance'];if(!f)continue;const key=kind+f.currency;const g=groups.get(key)||{kind,currency:f.currency,agreed:0,paid:0};g.agreed+=f.agreed;g.paid+=f.paid;groups.set(key,g);}el.innerHTML=head(S.user.role==='editor'?'Your work. Your payouts.':'Keep every payment clear.','Agreed amounts and recorded payments for projects visible to you.')+`<div class="cards">${[...groups.values()].map(g=>`<section class="panel"><span class="eyebrow muted">${g.kind==='client'?'Client billing':'Editor payouts'} / ${g.currency}</span><p class="money">${esc(cash(g.agreed-g.paid,g.currency))}</p><p class="small muted">Outstanding balance</p><div class="money-line"><span>Total agreed</span><span>${esc(cash(g.agreed,g.currency))}</span></div><div class="money-line"><span>${g.kind==='client'?'Received':'Paid'}</span><span>${esc(cash(g.paid,g.currency))}</span></div></section>`).join('')}</div>${projectTable(S.data.projects.filter(p=>p.clientFinance||p.editorFinance))}<p class="bottom-note">Currencies are kept separate. Recording a payment here does not move money or connect to Wise.</p>`;}
-function peoplePage(el){el.innerHTML=head('The people behind the work.','Create accounts, manage permissions, and lock access when needed.','<button class="btn secondary" data-act="import-editors">Import editor names</button><button class="btn" data-act="new-user">+ Create account</button>')+`<div class="table-wrap"><table><thead><tr><th>Name / username</th><th>Role</th><th>Access</th><th>Studio</th><th></th></tr></thead><tbody>${S.data.users.map(u=>`<tr><td><strong>${esc(u.name)}</strong><span class="muted">${esc(u.username)}</span></td><td>${esc(u.role)}</td><td><span class="pill ${u.active?'done':'warn'}">${u.directoryOnly?'No login · '+esc(u.directoryStatus):u.active?'Active':'Locked'}</span></td><td>${esc(S.data.clients.find(c=>c.id===u.clientId)?.name||'Team')}</td><td><button class="btn secondary" data-act="edit-user" data-id="${u.id}">Manage</button></td></tr>`).join('')}</tbody></table></div>`;}
+function paymentsPage(el){const groups=new Map();for(const p of S.data.projects)for(const kind of ['client','editor']){const f=p[kind+'Finance'];if(!f)continue;const key=kind+f.currency;const g=groups.get(key)||{kind,currency:f.currency,agreed:0,paid:0};g.agreed+=f.agreed;g.paid+=f.paid;groups.set(key,g);}el.innerHTML=head(S.user.role==='editor'?'Your work. Your payouts.':'Keep every payment clear.','Agreed amounts and recorded payments for projects visible to you.')+`<div class="cards">${[...groups.values()].map(g=>`<section class="panel"><span class="eyebrow muted">${g.kind==='client'?'Client billing':'Editor payouts'} / ${g.currency}</span><p class="money">${esc(cash(g.agreed-g.paid,g.currency))}</p><p class="small muted">Outstanding balance</p><div class="money-line"><span>Total agreed</span><span>${esc(cash(g.agreed,g.currency))}</span></div><div class="money-line"><span>${g.kind==='client'?'Received':'Paid'}</span><span>${esc(cash(g.paid,g.currency))}</span></div></section>`).join('')}</div>${listControls(sortPicker())}${projectTable(sortRows(S.data.projects.filter(p=>p.clientFinance||p.editorFinance)))}<p class="bottom-note">Currencies are kept separate. Recording a payment here does not move money or connect to Wise.</p>`;}
+function peoplePage(el){
+  const editors=S.page==='editors';
+  const rows=sortRows(S.data.users.filter(u=>!editors||u.role==='editor').filter(u=>{
+    if(!S.editorFilter)return true;
+    if(S.editorFilter==='working')return u.role==='editor'&&S.data.projects.some(p=>p.editorId===u.id&&!closed(p));
+    if(S.editorFilter==='active')return u.active;
+    return u.directoryOnly&&u.directoryStatus==='available';
+  }));
+  const header=head(editors?'Editors':'The people behind the work.',editors?'Assignments, source tabs and agreed payouts.':'Manage accounts and access for the studio.',
+    toolbar('<button class="btn secondary" data-act="import-editors">Import editor names</button>',
+      '<button class="btn secondary" data-act="editor-logins">Set up editor logins</button>',editors?'':'<button class="btn" data-act="new-user">+ Create account</button>'));
+  const filter=`<select data-editor-filter aria-label="Filter by editor access">${[['','All accounts'],['working','Editors with ongoing work'],['active','Active logins'],['directory','Available without login']].map(([v,label])=>`<option value="${v}" ${v===S.editorFilter?'selected':''}>${label}</option>`).join('')}</select>`;
+  el.innerHTML=header+listControls(sortPicker()+filter)+`<div class="table-wrap roster-list"><table><thead><tr><th>Name / username</th><th>Role</th><th>Access</th><th>${editors?'Agreed payouts':'Studio'}</th><th></th></tr></thead><tbody>${rows.map(u=>{
+    const projects=S.data.projects.filter(p=>p.editorId===u.id);
+    return `<tr><td data-label="Name"><strong>${esc(u.name)}</strong><span class="muted">${esc(u.directoryOnly?(u.sourceLabel||'Directory profile'):u.username)}</span></td>
+    <td data-label="Role">${esc(u.role)}</td><td data-label="Access"><span class="pill ${u.active?'done':'warn'}">${u.directoryOnly?'No login · '+esc(u.directoryStatus):u.active?'Active':'Locked'}</span></td>
+    <td data-label="${editors?'Agreed payouts':'Studio'}">${editors?`${esc(totals(projects,'editor'))}<span class="muted">${projects.filter(p=>!closed(p)).length} ongoing</span>`:esc(S.data.clients.find(c=>c.id===u.clientId)?.name||'Team')}</td>
+    <td data-label="Account"><button class="btn secondary" data-act="edit-user" data-id="${esc(u.id)}">Manage</button></td></tr>`;
+  }).join('')}</tbody></table></div>${rows.length?'':'<div class="empty"><h2>No matching accounts.</h2></div>'}`;
+}
 function userForm(u){if(!u)return formModal('Create account','user',`${input('name','Name','','text',true)}${input('username','Username','','text',true,'autocomplete="off" minlength="3" maxlength="100"')}${select('role','Role',S.data.roles,'editor')}${select('clientId','Studio (required for client accounts)',[{id:'',name:'No studio / team account'},...S.data.clients])}${input('password','Temporary password','','password',true,'autocomplete="new-password" minlength="12" maxlength="128"')}<p class="small muted">The person must change this password on first sign-in. Share credentials privately.</p>`);
  formModal('Manage '+u.name,'user-edit',`${u.directoryOnly?'<p class="small muted">Imported name only. To enable login, choose Active and set a temporary password.</p><br>':''}${input('name','Name',u.name,'text',true)}${select('active','Account access',[{id:'true',name:'Active'},{id:'false',name:'Locked'}],String(u.active))}${input('password','Reset temporary password (optional)','','password',false,'autocomplete="new-password" minlength="12" maxlength="128"')}<h3>Additional permissions</h3><p class="small muted">Project visibility stays limited by role and assignment. Client and editor financial data remain separated.</p><br><div class="check-list">${S.data.permissions.map(p=>`<label><input type="checkbox" name="grants" value="${p}" ${u.grants.includes(p)?'checked':''}>${esc(p)}</label>`).join('')}</div><h3>Disable permissions</h3><br><div class="check-list">${S.data.permissions.map(p=>`<label><input type="checkbox" name="denied" value="${p}" ${u.denied.includes(p)?'checked':''}>${esc(p)}</label>`).join('')}</div><p class="small muted">Admins retain full access. Saving access changes signs this account out on all devices.</p>`,u.id);
 }
-function studiosPage(el){el.innerHTML=head('Every studio, its own space.','Client accounts share access only within their assigned studio.','<button class="btn" data-act="new-studio">+ Add studio</button>')+`<div class="cards">${S.data.clients.map(c=>`<article class="card"><span class="eyebrow muted">Client studio</span><h3>${esc(c.name)}</h3><p class="small muted">${S.data.projects.filter(p=>p.clientId===c.id&&!closed(p)).length} active projects</p><p class="pre">${esc(c.sop||'No studio SOP added yet.')}</p><div class="actions"><button class="btn secondary" data-act="studio-sop" data-id="${c.id}">Edit internal SOP</button></div></article>`).join('')}</div>${!S.data.clients.length?'<div class="empty"><h2>Start with a studio.</h2><p>Add a client studio before creating its projects and client accounts.</p></div>':''}`;}
-function sheetsPage(el){const sync=S.data.sync;el.innerHTML=head('Connected, with control.','Review incoming Sheet records before adding them to the app.')+`<div class="banner ${sync.configured?'':'warn'}">${sync.configured?'The signed Sheets endpoint is enabled.':'The Sheets connection needs its server secret and Apps Script setup.'} ${sync.lastBatches.length?'Last batch received '+fmtDate(sync.lastBatches.at(-1).createdAt)+'.':'No batches have arrived yet.'}</div><section class="panel"><h3>How this connection works</h3><p class="pre">The connector reads the Client Master staging tab and sends project candidates here. You choose the studio and assignments before importing. Original source keys prevent duplicate imports.
-
-App status and progress are exported into a separate App Updates reporting tab. Your existing sheet automations keep their current source fields. Original worksheet cells are not overwritten by this connector.</p></section><div class="section-head"><h2>Import review</h2><span class="small">${S.data.imports.filter(r=>r.decision==='pending').length} pending records</span></div>${S.data.imports.length?`<div class="table-wrap"><table><thead><tr><th>Project / studio</th><th>Source editor</th><th>Source status</th><th>Decision</th><th></th></tr></thead><tbody>${S.data.imports.map(r=>`<tr><td><strong>${esc(r.name)}</strong><span class="muted">${esc(r.clientName)}</span></td><td>${esc(r.editorName||'Unassigned')}</td><td>${esc(r.sourceStatus)}</td><td>${badge(r.decision)}</td><td>${r.decision==='pending'?`<button class="btn secondary" data-act="import" data-id="${r.id}">Review</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty"><h2>No incoming records yet.</h2><p>Follow the included Hostinger and Sheets setup instructions to connect the private source.</p></div>'}`;}
-async function activityPage(el){el.innerHTML=head('A record of every change.','Account access, project updates, reviews, and payment activity.')+'<div class="loading">Loading activity…</div>';try{const {entries}=await api('/api/audit');if(S.page!=='activity')return;el.innerHTML=head('A record of every change.','The latest 500 account, project, review, and payment actions.')+`<div class="table-wrap"><table><thead><tr><th>When</th><th>Person</th><th>Action</th><th>Detail</th></tr></thead><tbody>${entries.map(a=>`<tr><td>${fmtDate(a.createdAt)}</td><td>${esc(a.actorName)}</td><td>${esc(a.action)}</td><td class="pre">${esc(a.detail||'')}</td></tr>`).join('')}</tbody></table></div>`;}catch(e){el.querySelector('.loading').textContent=e.message;}}
+function studiosPage(el){
+  const active=sortRows(S.data.clients),trashed=sortRows(S.data.trashedClients||[]);
+  el.innerHTML=head('Every studio, its own space.','Manage connected workbooks, projects and studio records.',
+    toolbar('<button class="btn" data-act="new-studio">+ Add studio</button>'))+listControls(sortPicker())+
+    `<div class="cards">${active.map(c=>{
+      const projects=S.data.projects.filter(p=>p.clientId===c.id);
+      return `<article class="card"><span class="eyebrow muted">${c.sheetBookId?'Sheets connected':'Client studio'}</span><h3>${esc(c.name)}</h3>
+        <p class="small muted">${projects.filter(p=>!closed(p)).length} ongoing · ${esc(totals(projects,'client'))} agreed</p><p class="pre">${esc(c.sop||'No studio SOP added yet.')}</p>
+        <div class="actions"><button class="btn secondary" data-act="studio-sop" data-id="${esc(c.id)}">Edit internal SOP</button><button class="btn danger" data-act="trash-studio" data-id="${esc(c.id)}">Move to Trash</button></div></article>`;
+    }).join('')}</div>${active.length?'':'<div class="empty"><h2>Start with a studio.</h2></div>'}
+    <section class="trash-section"><div class="section-head"><h2>Trash</h2><span class="small">${trashed.length} studios</span></div>
+      ${trashed.length?`<div class="cards">${trashed.map(c=>`<article class="card"><h3>${esc(c.name)}</h3><p class="small muted">Moved ${fmtDate(c.trashedAt)}</p><div class="actions"><button class="btn secondary" data-act="restore-studio" data-id="${esc(c.id)}">Restore studio</button></div></article>`).join('')}</div>`:'<p class="small muted">No studios in Trash.</p>'}</section>`;
+}
+function sheetsPage(el){
+  el.innerHTML=head('Connected, with control.','Discover client workbooks and editor tabs, then refresh projects and agreed amounts.',toolbar())+
+    syncBanner()+`<section class="panel"><h3>What sync reads</h3><p class="pre">Client workbooks ending in “x Wedditors” and active project tabs in Wedding Editors. KFP uses one editor identity. Sheet pricing updates agreed amounts while existing payment entries are retained. This connector reads the source sheets.</p></section>
+    <div class="section-head"><h2>Earlier import review</h2><span class="small">${S.data.imports.filter(r=>r.decision==='pending').length} pending records</span></div>`+
+    listControls(sortPicker())+`<div class="table-wrap"><table><thead><tr><th>Project / studio</th><th>Source editor</th><th>Source status</th><th>Decision</th><th></th></tr></thead><tbody>${sortRows(S.data.imports).map(r=>`<tr><td><strong>${esc(r.name)}</strong><span class="muted">${esc(r.clientName)}</span></td><td>${esc(r.editorName||'Unassigned')}</td><td>${esc(r.sourceStatus)}</td><td>${badge(r.decision)}</td><td>${r.decision==='pending'?`<button class="btn secondary" data-act="import" data-id="${esc(r.id)}">Review</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+async function activityPage(el){el.innerHTML=head('A record of every change.','Account access, project updates, reviews, and payment activity.')+listControls(sortPicker())+'<div class="loading">Loading activity…</div>';try{const {entries}=await api('/api/audit');if(S.page!=='activity')return;el.innerHTML=head('A record of every change.','The latest 500 account, project, review, and payment actions.')+listControls(sortPicker())+`<div class="table-wrap"><table><thead><tr><th>When</th><th>Person</th><th>Action</th><th>Detail</th></tr></thead><tbody>${sortRows(entries,'latest',a=>a.actorName).map(a=>`<tr><td>${fmtDate(a.createdAt)}</td><td>${esc(a.actorName)}</td><td>${esc(a.action)}</td><td class="pre">${esc(a.detail||'')}</td></tr>`).join('')}</tbody></table></div>`;}catch(e){el.querySelector('.loading').textContent=e.message;}}
 async function notifications(){showModal('Your notifications',S.data.notifications.length?S.data.notifications.map(n=>`<button class="notice ${n.read?'':'unread'}" data-act="project" data-id="${n.projectId}"><strong>${esc(n.title)}</strong><small>${fmtDate(n.createdAt)}</small></button>`).join(''):'<p class="muted">You’re all caught up.</p>');await api('/api/notifications/read',{method:'POST',body:{}});S.data.notifications.forEach(n=>n.read=true);}
-document.addEventListener('click',async event=>{const button=event.target.closest('[data-act]');if(!button)return;const action=button.dataset.act,id=button.dataset.id;try{switch(action){case 'close':modal.close();break;case 'menu':document.querySelector('.sidebar').classList.toggle('open');break;case 'nav':S.page=button.dataset.page;S.project=null;S.search='';S.stage='';S.client='';render();break;case 'refresh':await load();if(S.project)await openProject(S.project.project.id);toast('Workspace refreshed.');break;case 'project':await openProject(id);break;case 'reload-project':await openProject(S.project.project.id);break;case 'back':S.project=null;await load();break;case 'new-project':projectForm();break;case 'edit-project':projectForm(S.project.project);break;case 'import-editors':formModal('Import editor names','editor-import',area('names','Editor names (one per line)')+'<p class="small muted">Import names from Wedding Editors. Repeated names are skipped. Closed and on-hold labels are retained. No passwords or login access are created.</p>');break;case 'new-user':userForm();break;case 'edit-user':userForm(S.data.users.find(u=>u.id===id));break;case 'new-studio':formModal('Add client studio','studio',input('name','Studio name','','text',true)+area('sop','Internal studio SOP'));break;case 'studio-sop':{const c=S.data.clients.find(x=>x.id===id);formModal('SOP: '+c.name,'studio-sop',area('sop','Internal studio SOP',c.sop),id);break;}case 'password':formModal('Change your password','password',passwordFields());break;case 'notifications':await notifications();break;case 'logout':await api('/api/logout',{method:'POST',body:{}});S.user=null;S.csrf='';S.data=null;S.project=null;login();break;case 'finance':{const p=S.project.project;formModal('Agreed project amounts','finance',`<div class="two-fields">${input('clientAmount','Client amount',(p.clientFinance?.agreed||0)/100,'number',true,'min="0" step="0.01"')}${select('clientCurrency','Client currency',S.data.currencies,p.clientFinance?.currency||'USD')}${input('editorAmount','Editor amount',(p.editorFinance?.agreed||0)/100,'number',true,'min="0" step="0.01"')}${select('editorCurrency','Editor currency',S.data.currencies,p.editorFinance?.currency||'INR')}</div>`);break;}case 'payment':{const kind=button.dataset.kind;formModal(kind==='client'?'Record client receipt':'Record editor payout','payment',`<input type="hidden" name="kind" value="${kind}"><input type="hidden" name="requestId" value="${crypto.randomUUID()}">${input('amount','Amount ('+S.project.project[kind+'Finance'].currency+')','','number',true,'min="0.01" step="0.01"')}${input('paidOn','Payment date',today(),'date',true)}${input('note','Reference / method / notes','','text',false,'maxlength="1000"')}<p class="small muted">Record payments already made. This does not send money. Ledger entries are retained in the audit history.</p>`);break;}case 'import':{const r=S.data.imports.find(x=>x.id===id);formModal('Import '+r.name,'import',`<p class="small muted">Source: ${esc(r.clientName)} · ${esc(r.sourceStatus)}</p><br>${select('action','Decision',[{id:'import',name:'Import as a new Assigned project'},{id:'ignore',name:'Ignore this record'}])}${select('clientId','Map client studio',[{id:'',name:'Choose studio'},...S.data.clients])}${select('editorId','Assign editor',assignments('editor'))}${select('managerId','Assign manager',assignments('manager'))}${select('qcId','Assign QC reviewer',assignments('qc'))}<p class="small muted">Source status is preserved as a note. Review the project stage, amounts and deadlines after import.</p>`,id);break;}}}catch(error){toast(error.message);}});
+document.addEventListener('click',async event=>{const button=event.target.closest('[data-act]');if(!button)return;const action=button.dataset.act,id=button.dataset.id;try{switch(action){case 'close':modal.close();break;case 'menu':toggleMobileMenu(!S.moreOpen);break;case 'nav':S.moreOpen=false;S.editorFilter='';S.page=button.dataset.page;S.project=null;S.search='';S.stage='';S.client='';render();break;case 'refresh':await load();if(S.project)await openProject(S.project.project.id);toast('Workspace refreshed.');break;case 'project':await openProject(id);break;case 'reload-project':await openProject(S.project.project.id);break;case 'back':S.project=null;await load();break;case 'new-project':projectForm();break;case 'edit-project':projectForm(S.project.project);break;case 'import-editors':formModal('Import editor names','editor-import',area('names','Editor names (one per line)')+'<p class="small muted">Import names from Wedding Editors. Repeated names are skipped. Closed and on-hold labels are retained. No passwords or login access are created.</p>');break;case 'new-user':userForm();break;case 'edit-user':userForm(S.data.users.find(u=>u.id===id));break;case 'new-studio':formModal('Add client studio','studio',input('name','Studio name','','text',true)+area('sop','Internal studio SOP'));break;case 'studio-sop':{const c=S.data.clients.find(x=>x.id===id);formModal('SOP: '+c.name,'studio-sop',area('sop','Internal studio SOP',c.sop),id);break;}case 'profile':if(S.moreOpen)toggleMobileMenu(false);profileForm();break;
+ case 'editor-logins':editorLoginsForm();break;
+ case 'sync-now':case 'sync-pause':{
+   button.disabled=true;
+   const enabled=action==='sync-now';
+   try{await api('/api/sheets/sync',{method:'POST',body:{enabled}});await load();toast(enabled?'Sync requested. Waiting for Google Sheets.':'Google Sheets sync paused.');}
+   finally{button.disabled=false;}break;
+ }
+ case 'trash-studio':{
+   const studio=S.data.clients.find(c=>c.id===id);
+   if(!studio)break;
+   formModal('Move '+studio.name+' to Trash','studio-trash',
+     `<p class="small muted">The studio and its projects will be hidden until restored. Studio client accounts will be signed out.</p><br>`+
+     input('confirmName','Type '+studio.name+' to confirm','','text',true,'autocomplete="off" maxlength="200"'),id);
+   modal.querySelector('button[type="submit"]').textContent='Move to Trash';
+   modal.querySelector('button[type="submit"]').classList.add('danger');break;
+ }
+ case 'restore-studio':await api('/api/clients/'+id+'/trash',{method:'PATCH',body:{trashed:false}});await load();toast('Studio restored.');break;
+ case 'password':modal.close();formModal('Change your password','password',passwordFields());break;case 'notifications':await notifications();break;case 'logout':await api('/api/logout',{method:'POST',body:{}});S.user=null;S.csrf='';S.data=null;S.project=null;login();break;case 'finance':{const p=S.project.project;formModal('Agreed project amounts','finance',`<div class="two-fields">${input('clientAmount','Client amount',(p.clientFinance?.agreed||0)/100,'number',true,'min="0" step="0.01"')}${select('clientCurrency','Client currency',S.data.currencies,p.clientFinance?.currency||'USD')}${input('editorAmount','Editor amount',(p.editorFinance?.agreed||0)/100,'number',true,'min="0" step="0.01"')}${select('editorCurrency','Editor currency',S.data.currencies,p.editorFinance?.currency||'INR')}</div>`);break;}case 'payment':{const kind=button.dataset.kind;formModal(kind==='client'?'Record client receipt':'Record editor payout','payment',`<input type="hidden" name="kind" value="${kind}"><input type="hidden" name="requestId" value="${crypto.randomUUID()}">${input('amount','Amount ('+S.project.project[kind+'Finance'].currency+')','','number',true,'min="0.01" step="0.01"')}${input('paidOn','Payment date',today(),'date',true)}${input('note','Reference / method / notes','','text',false,'maxlength="1000"')}<p class="small muted">Record payments already made. This does not send money. Ledger entries are retained in the audit history.</p>`);break;}case 'import':{const r=S.data.imports.find(x=>x.id===id);formModal('Import '+r.name,'import',`<p class="small muted">Source: ${esc(r.clientName)} · ${esc(r.sourceStatus)}</p><br>${select('action','Decision',[{id:'import',name:'Import as a new Assigned project'},{id:'ignore',name:'Ignore this record'}])}${select('clientId','Map client studio',[{id:'',name:'Choose studio'},...S.data.clients])}${select('editorId','Assign editor',assignments('editor'))}${select('managerId','Assign manager',assignments('manager'))}${select('qcId','Assign QC reviewer',assignments('qc'))}<p class="small muted">Source status is preserved as a note. Review the project stage, amounts and deadlines after import.</p>`,id);break;}}}catch(error){toast(error.message);}});
+function toggleMobileMenu(open){
+  S.moreOpen=open;
+  document.querySelector('.sidebar')?.classList.toggle('open',open);
+  const more=document.querySelector('.mobile-dock [data-act="menu"]');
+  more?.setAttribute('aria-expanded',String(open));
+  more?.classList.toggle('active',open||!document.querySelector(`.mobile-dock [data-page="${S.page}"]`));
+  document.querySelector('.mobile-scrim')?.remove();
+  if(open){
+    const scrim=document.createElement('button');
+    scrim.className='mobile-scrim';scrim.dataset.act='menu';scrim.setAttribute('aria-label','Close navigation');
+    document.querySelector('.shell').append(scrim);
+    document.querySelector('.sidebar .mobile-menu')?.focus();
+  }else more?.focus();
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&S.moreOpen&&!modal.open)toggleMobileMenu(false);
+});
+function photoPayload(file){
+  if(!file.size||file.size>1500000||!['image/jpeg','image/png','image/webp'].includes(file.type)){
+    return Promise.reject(Error('Choose a JPG, PNG or WebP photo up to 1.5 MB.'));
+  }
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve({data:String(reader.result).split(',')[1]});
+    reader.onerror=()=>reject(Error('Could not read this profile photo.'));
+    reader.readAsDataURL(file);
+  });
+}
 document.addEventListener('input',event=>{if(event.target.dataset.filter==='search'){S.search=event.target.value;document.querySelector('#project-table').innerHTML=projectTable(filteredProjects());}});
-document.addEventListener('change',event=>{const key=event.target.dataset.filter;if(key&&key!=='search'){S[key]=event.target.value;document.querySelector('#project-table').innerHTML=projectTable(filteredProjects());}});
+document.addEventListener('change',event=>{
+  if(event.target.hasAttribute('data-sort')){
+    S.sorts[S.page]=event.target.value;
+    renderPage();
+    document.querySelector('[data-sort]')?.focus();
+    return;
+  }
+  if(event.target.hasAttribute('data-editor-filter')){
+    S.editorFilter=event.target.value;renderPage();
+    document.querySelector('[data-editor-filter]')?.focus();
+    return;
+  }
+  const key=event.target.dataset.filter;
+  if(key&&key!=='search'){
+    S[key]=event.target.value;
+    document.querySelector('#project-table').innerHTML=projectTable(filteredProjects());
+  }
+});
 document.addEventListener('submit',async event=>{
  const form=event.target.closest('[data-form]');if(!form)return;event.preventDefault();const submit=form.querySelector('[type="submit"]')||form.querySelector('button:not([type="button"])');if(submit?.disabled)return;
  if(submit)submit.disabled=true;const error=form.querySelector('.error');error.textContent='';const fd=new FormData(form),data=Object.fromEntries(fd),kind=form.dataset.form;
  try{
   if(kind==='login'){const result=await api('/api/login',{method:'POST',body:data});S.user=result.user;S.csrf=result.csrf;if(S.user.mustChange)passwordScreen();else await load();return;}
   if(kind==='password'){if(data.newPassword!==data.confirmPassword)throw Error('The new passwords do not match.');const result=await api('/api/password',{method:'POST',body:data});S.user=result.user;modal.close();await load();toast('Password changed.');return;}
+  if(kind==='profile'){
+    const photo=fd.get('photo');
+    delete data.photo;
+    delete data.removePhoto;
+    if(photo?.size)data.avatar=await photoPayload(photo);
+    else if(fd.has('removePhoto'))data.avatar=null;
+    const result=await api('/api/profile',{method:'PATCH',body:data});
+    S.user=result.user;modal.close();await load();toast('Profile saved.');return;
+  }
+  if(kind==='editor-logins'){
+    const editors=fd.getAll('editor').map(id=>({id,username:fd.get('username-'+id)}));
+    const result=await api('/api/editor-logins',{method:'POST',body:{
+      editors,template:data.template||'',tanmayEditorPassword:data.tanmayEditorPassword||'',
+      tanmayQcPassword:fd.has('createTanmayQc')?data.tanmayQcPassword||'':''
+    }});
+    modal.close();await load();toast(`${result.users.length} temporary logins created.`);return;
+  }
+  if(kind==='studio-trash')await api('/api/clients/'+form.dataset.id+'/trash',{method:'PATCH',body:{trashed:true,confirmName:data.confirmName}});
   const p=S.project?.project,id=p?.id;
   if(kind==='studio')await api('/api/clients',{method:'POST',body:data});
   if(kind==='studio-sop')await api('/api/clients/'+form.dataset.id,{method:'PATCH',body:data});

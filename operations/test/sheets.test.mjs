@@ -30,3 +30,25 @@ test('report export escapes spreadsheet formulas and contains only reporting fie
 test('an unrelated existing report tab is never overwritten',()=>{
  const {ctx,writes}=context({reportHeader:'Existing private finance report'});assert.throws(()=>ctx.writeAppReport_(),/unrelated data/);assert.equal(writes.length,0);
 });
+test('a paused scheduled run only checks control and reads no Drive workbooks',()=>{
+ const {ctx,sent,writes}=context();
+ ctx.syncNow();
+ assert.equal(sent.length,1);
+ assert.match(sent[0].url,/\/control$/);
+ assert.equal(writes.length,0);
+});
+test('sheet parsing preserves stable IDs, currency, and explicit open flags',()=>{
+ const {ctx}=context(), values=[
+   ["Client's Name","_Wedditors Project ID","Final \nEditing \nProgress %","Project\nStatus","Wedding","Total Cost (CAD)","Total Cost (INR)","Project Close"],
+   ['Sample Couple','stable-1',0.5,'Client closed',1,250,18000,false]
+ ];
+ const {rows}=ctx.projectRows_({
+   getLastRow:()=>2,getLastColumn:()=>8,getSheetId:()=>10,getName:()=>'Sample Studio',
+   getRange:(row)=>row===1?{getValues:()=>values}:{getNumberFormats:()=>[['0%']]}
+ },'sample-book',false);
+ assert.equal(rows[0].key,'stable-1');
+ assert.equal(rows[0].closed,false);
+ assert.equal(rows[0].progress,50);
+ assert.equal(rows[0].price.amount,250);
+ assert.equal(rows[0].price.currency,'CAD');
+});
