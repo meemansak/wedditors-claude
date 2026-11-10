@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {HttpError,fail,token,digest,hashPassword,verifyPassword,text,verifySignature} from './security.mjs';
-import {STAGES,ROLES,PERMISSIONS,CURRENCIES,publicUser,ownUser,updateProfile,visible,viewProject,createUser,updateUser,createProject,updateProject,addMessage,review,setFinance,addPayment,detail,audit,importEditorNames} from './domain.mjs';
+import {STAGES,ROLES,PERMISSIONS,CURRENCIES,adminUser,displayName,ownUser,updateProfile,visible,viewProject,createUser,updateUser,createProject,updateProject,addMessage,review,setFinance,addPayment,detail,audit,importEditorNames} from './domain.mjs';
 import {receiveSnapshot,approveImport,exportUpdates} from './sheets.mjs';
 import {provisionEditorLogins, setStudioTrash} from './administration.mjs';
 import {syncStatus, setSyncEnabled, connectorControl, receiveWorkspace} from './workspace-sync.mjs';
@@ -82,7 +82,7 @@ export function createApp({store,origin,secure=true,sheetsSecret='',clock=()=>Da
   api('get','/api/bootstrap',(s,u)=>({user:ownUser(u),stages:STAGES,roles:ROLES,permissions:PERMISSIONS,currencies:CURRENCIES,
     clients:['admin','manager'].includes(u.role)?s.all('client').filter(c=>!c.trashedAt):s.all('client').filter(c=>c.id===u.clientId&&!c.trashedAt).map(c=>({id:c.id,name:c.name})),
     trashedClients:u.role==='admin'?s.all('client').filter(c=>c.trashedAt):[],
-    users:u.role==='admin'?s.all('user').map(publicUser):['manager','qc','editor'].includes(u.role)?s.all('user').filter(v=>(v.active||v.directoryOnly&&v.directoryStatus==='available')&&v.role!=='client').map(v=>({id:v.id,name:v.name,role:v.role,active:v.active,directoryOnly:!!v.directoryOnly,directoryStatus:v.directoryStatus||''})):[],
+    users:u.role==='admin'?s.all('user').map(adminUser):['manager','qc','editor'].includes(u.role)?s.all('user').filter(v=>(v.active||v.directoryOnly&&v.directoryStatus==='available')&&v.role!=='client').map(v=>({id:v.id,name:displayName(v),role:v.role,active:v.active,directoryOnly:!!v.directoryOnly,directoryStatus:v.directoryStatus||''})):[],
     projects:s.all('project').filter(p=>visible(u,p,s)).map(p=>viewProject(s,u,p)),
     notifications:s.all('notification').filter(n=>n.userId===u.id&&(!n.projectId||s.get(n.projectId,'project')&&visible(u,s.get(n.projectId,'project'),s))).slice(-100).reverse(),
     imports:u.role==='admin'?s.all('import'):[],sync:u.role==='admin'?{configured:!!sheetsSecret,...syncStatus(s),lastBatches:s.all('syncBatch').slice(-10)}:undefined}));

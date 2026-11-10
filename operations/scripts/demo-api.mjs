@@ -1,10 +1,11 @@
 // Browser-only fixture adapter. No authentication, server, database or real data.
 import {State} from './demo-state.mjs';
-import {STAGES,ROLES,PERMISSIONS,CURRENCIES,visible,publicUser,viewProject,createProject,updateProject,addMessage,review,setFinance,addPayment,detail} from './demo-domain.mjs';
+import {STAGES,ROLES,PERMISSIONS,CURRENCIES,visible,publicUser,adminUser,displayName,viewProject,createProject,updateProject,addMessage,review,setFinance,addPayment,detail,updateUser} from './demo-domain.mjs';
 const KEY='wedditors-demo-v1';
 function seed(){
  const s=new State();s.put('client',{id:'demo-studio',name:'Sample Studio',sop:'Fictional instructions: follow the approved reference and confirm music.'});
  for(const [id,name,role] of [['demo.admin','Demo Admin','admin'],['demo.manager','Demo Manager','manager'],['demo.editor','Demo Editor','editor'],['demo.qc','Demo QC','qc'],['demo.client','Demo Client','client']])s.put('user',{id,username:id,name,role,active:true,clientId:role==='client'?'demo-studio':'',grants:[],denied:[],mustChange:false});
+ Object.assign(s.get('demo.editor'),{sourceLabel:'Demo Editor · Premiere',displayName:'Demo Editor'});
  const date=days=>{const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10);};
  for(const [name,stage,progress,deadline,deliverables] of [['Avery & Jordan','Editing',45,5,'90-second teaser · 8-minute highlights'],['Taylor & Morgan','Ready for QC',100,2,'20-minute creative film'],['Casey & Riley','Client Review',100,7,'Highlights · ceremony film'],['Jamie & Quinn','Assigned',0,10,'Teaser · full film']]){
   const p=createProject(s,s.get('demo.admin'),{name,clientId:'demo-studio',editorId:'demo.editor',managerId:'demo.manager',qcId:'demo.qc',deliverables,internalDeadline:date(deadline),clientDeadline:date(deadline+2),internalNotes:'Sample data for trying the app. No real wedding footage is included.',clientBrief:'A natural, story-led film. Keep the speeches clear and let the moments breathe.'});
@@ -21,10 +22,11 @@ export async function demoApi(url,{method='GET',body={}}={}){
  try{
   let result;
   if(url==='/api/me')result={user:publicUser(u),csrf:'demo-no-auth'};
-  else if(url==='/api/bootstrap')result={demo:true,user:publicUser(u),stages:STAGES,roles:ROLES,permissions:PERMISSIONS,currencies:CURRENCIES,clients:['admin','manager'].includes(u.role)?state.all('client').filter(c=>!c.trashedAt):state.all('client').filter(c=>c.id===u.clientId&&!c.trashedAt).map(c=>({id:c.id,name:c.name})),trashedClients:u.role==='admin'?state.all('client').filter(c=>c.trashedAt):[],users:u.role==='admin'?state.all('user').map(publicUser):u.role==='client'?[]:state.all('user').filter(a=>a.role!=='client').map(a=>({id:a.id,name:a.name,role:a.role})),projects:state.all('project').filter(p=>visible(u,p,state)).map(p=>viewProject(state,u,p)),notifications:state.all('notification').filter(n=>n.userId===u.id).slice(-100).reverse(),imports:[],sync:{configured:false,lastBatches:[]}};
+  else if(url==='/api/bootstrap')result={demo:true,user:publicUser(u),stages:STAGES,roles:ROLES,permissions:PERMISSIONS,currencies:CURRENCIES,clients:['admin','manager'].includes(u.role)?state.all('client').filter(c=>!c.trashedAt):state.all('client').filter(c=>c.id===u.clientId&&!c.trashedAt).map(c=>({id:c.id,name:c.name})),trashedClients:u.role==='admin'?state.all('client').filter(c=>c.trashedAt):[],users:u.role==='admin'?state.all('user').map(adminUser):u.role==='client'?[]:state.all('user').filter(a=>a.role!=='client').map(a=>({id:a.id,name:displayName(a),role:a.role})),projects:state.all('project').filter(p=>visible(u,p,state)).map(p=>viewProject(state,u,p)),notifications:state.all('notification').filter(n=>n.userId===u.id).slice(-100).reverse(),imports:[],sync:{configured:false,lastBatches:[]}};
   else if(url==='/api/logout')result={ok:true};
   else if(url==='/api/notifications/read'){for(const n of state.all('notification'))if(n.userId===u.id)n.read=true;result={ok:true};}
   else if(url==='/api/audit'){if(u.role!=='admin')throw Error('Admin view only.');result={entries:state.all('audit').slice(-100).reverse()};}
+  else if(method==='PATCH'&&/^\/api\/users\/[^/]+$/.test(url)&&Object.keys(body).length===1&&body.displayName!==undefined)result=await updateUser(state,u,url.split('/').at(-1),body);
   else if(url==='/api/editor-directory/import'||url==='/api/editor-logins'||url.startsWith('/api/users')||url==='/api/password'||url==='/api/profile'||url==='/api/login')throw Error('Account and password management require the real server. Use the demo role selector instead.');
   else if(/^\/api\/clients\/[^/]+\/trash$/.test(url)&&method==='PATCH'){
    if(u.role!=='admin')throw Error('Admin view only.');

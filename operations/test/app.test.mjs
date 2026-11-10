@@ -45,6 +45,34 @@ test('editor is scoped to assignments and cannot fetch client revenue or grant i
  assert.equal((await e.req('/api/users/e','PATCH',{grants:['finance.client']})).status,403);
  assert.equal((await e.req('/api/projects/'+f.p1+'/finance','PATCH',{version:2,clientAmount:0})).status,403);
 });
+test('Sheet names are admin-only and a display-name edit preserves the editor session and sync identity',async t=>{
+ const f=await setup(t),label='Editor Name (Premiere & QC)';
+ await f.store.transaction(s=>{
+  Object.assign(s.get('e'),{name:label,sourceLabel:label,sheetTabLabel:label,sourceTabId:'123'});
+  const p=s.get(f.p1);
+  p.internalNotes=`Imported source status: Editing. Source editor: ${label}. Review assignment and deadlines before starting.\nPRIVATE TEAM NOTES`;
+  s.put('message',{projectId:p.id,authorId:'e',authorName:label,audience:'internal',body:'A legacy message'});
+ });
+ const a=await f.agent('a'),e=await f.agent('e'),m=await f.agent('m');
+ assert.equal((await e.req('/api/me')).data.user.name,'Editor');
+ assert.equal((await e.req('/api/users/e','PATCH',{displayName:'Unauthorized'})).status,403);
+ assert.equal((await a.req('/api/users/e','PATCH',{displayName:'Alex Editor'})).status,200);
+ assert.equal((await e.req('/api/me')).data.user.name,'Alex Editor');
+ const roster=(await a.req('/api/bootstrap')).data.users.find(u=>u.id==='e');
+ assert.equal(roster.sheetName,label);
+ assert.equal(roster.name,'Alex Editor');
+ const manager=(await m.req('/api/bootstrap')).data;
+ assert.equal(manager.users.find(u=>u.id==='e').name,'Alex Editor');
+ assert.ok(!JSON.stringify(manager).includes(label));
+ const project=(await e.req('/api/projects/'+f.p1)).data;
+ assert.equal(project.project.editorName,'Alex Editor');
+ assert.equal(project.project.internalNotes,'PRIVATE TEAM NOTES');
+ assert.equal(project.messages[0].authorName,'Alex Editor');
+ assert.ok(!JSON.stringify(project).includes(label));
+ const saved=await f.store.transaction(s=>s.get('e'));
+ assert.equal(saved.name,label);
+ assert.equal(saved.sourceTabId,'123');
+});
 test('manager scope is assigned projects; finance hidden until explicitly granted',async t=>{
  const f=await setup(t),m=await f.agent('m');const boot=(await m.req('/api/bootstrap')).data;assert.equal(boot.projects.length,1);assert.equal(boot.projects[0].clientFinance,undefined);assert.equal((await m.req('/api/projects/'+f.p2,'PATCH',{version:1,stage:'Editing'})).status,404);assert.equal((await m.req('/api/users','POST',{name:'x'})).status,403);
 });

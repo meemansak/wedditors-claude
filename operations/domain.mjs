@@ -8,8 +8,15 @@ const defaults={admin:PERMISSIONS,manager:['project.create','project.edit','proj
 export const can=(u,p)=>u.role==='admin'||((u.grants||[]).includes(p)||defaults[u.role]?.includes(p))&&!(u.denied||[]).includes(p);
 export function visible(u,p,s) {return !s?.get(p.clientId,'client')?.trashedAt&&(u.role==='admin'||u.role==='manager'&&p.managerId===u.id||u.role==='qc'&&p.qcId===u.id||u.role==='editor'&&p.editorId===u.id||u.role==='client'&&!!u.clientId&&p.clientId===u.clientId);}
 export function access(s,u,id) {const p=s.get(id,'project');if(!p||!visible(u,p,s))fail(404,'Project not found.');return p;}
-export const publicUser=u=>({id:u.id,name:u.name,username:u.username,role:u.role,clientId:u.clientId||'',active:u.active,mustChange:u.mustChange,grants:u.grants||[],denied:u.denied||[],directoryOnly:!!u.directoryOnly,directoryStatus:u.directoryStatus||'',sourceLabel:u.sourceLabel||'',sheetUsername:u.sheetUsername||'',createdAt:u.createdAt||'',permissions:PERMISSIONS.filter(p=>can(u,p))});
-export const ownUser=u=>({...publicUser(u),name:u.displayName||u.name,email:u.email||'',countryCode:u.countryCode||'',phone:u.phone||'',avatarVersion:u.avatarVersion||''});
+export function displayName(u) {
+  if(!u)return '';
+  if(u.displayName)return u.displayName;
+  if(u.role==='editor'&&(u.sourceLabel||u.sheetTabLabel))return u.name.trim().split(/\s+/)[0]||'Editor';
+  return u.name;
+}
+export const publicUser=u=>({id:u.id,name:displayName(u),username:u.username,role:u.role,clientId:u.clientId||'',active:u.active,mustChange:u.mustChange,grants:u.grants||[],denied:u.denied||[],directoryOnly:!!u.directoryOnly,directoryStatus:u.directoryStatus||'',createdAt:u.createdAt||'',permissions:PERMISSIONS.filter(p=>can(u,p))});
+export const adminUser=u=>({...publicUser(u),name:u.role==='editor'?displayName(u):u.name,sourceLabel:u.sourceLabel||'',sheetName:u.sheetTabLabel||u.sourceLabel||'',sheetUsername:u.sheetUsername||''});
+export const ownUser=u=>({...publicUser(u),email:u.email||'',countryCode:u.countryCode||'',phone:u.phone||'',avatarVersion:u.avatarVersion||''});
 export function updateProfile(s,u,data) {
   const displayName=text(data.name,'display name',150,true);
   const email=text(data.email??'','email',254);
@@ -42,12 +49,24 @@ export function notify(s,p,title,exclude='',audience='internal') {
   const ids=audience==='client'?s.all('user').filter(u=>u.role==='client'&&u.clientId===p.clientId).map(u=>u.id):[p.editorId,p.qcId,p.managerId,...s.all('user').filter(u=>u.role==='admin').map(u=>u.id)];
   for(const userId of new Set(ids.filter(id=>id&&id!==exclude)))s.put('notification',{userId,projectId:p.id,title,read:false,createdAt:new Date().toISOString()});
 }
+// Earlier imports embedded Sheet attribution in the editable instructions.
+const sheetAttribution=/^(?:Imported source status: .*?\. Source editor: .*?\. Review assignment and deadlines before starting\.|Imported (?:\d{1,2} \w+ \d{4} )?from Wedding Editors, tab .+|Wedding Editors: .*\. Listed editors: .+|Owner mapping, .*?: projects from KFP .+)/i;
+function splitProjectNotes(notes) {
+  const shared=[],attribution=[];
+  for(const line of (notes||'').split(/\r?\n/)){
+    const match=line.match(sheetAttribution);
+    if(!match){shared.push(line);continue;}
+    attribution.push(match[0]);
+    if(line.length>match[0].length)shared.push(line.slice(match[0].length).trimStart());
+  }
+  return {shared:shared.join('\n').trim(),attribution};
+}
 export function viewProject(s,u,p) {
   const out={id:p.id,name:p.name,clientId:p.clientId,clientName:s.get(p.clientId,'client')?.name||'',deliverables:p.deliverables,stage:p.stage,progress:p.progress,clientDeadline:p.clientDeadline,deliveryLink:u.role==='client'?(p.clientDeliveryLink||''):(p.deliveryLink||''),version:p.version,createdAt:p.createdAt||s.all('audit').find(a=>a.projectId===p.id&&a.action==='Project created')?.createdAt||p.updatedAt,updatedAt:p.updatedAt,clientBrief:p.clientBrief||''};
-  if(u.role!=='client')Object.assign(out,{editorId:p.editorId,qcId:p.qcId,managerId:p.managerId,editorName:s.get(p.editorId,'user')?.name||'Unassigned',qcName:s.get(p.qcId,'user')?.name||'Unassigned',managerName:s.get(p.managerId,'user')?.name||'Unassigned',priority:p.priority,internalDeadline:p.internalDeadline,footageLink:p.footageLink,referenceLink:p.referenceLink,internalNotes:p.internalNotes,software:p.software,isTrial:p.isTrial,sourceKey:p.sourceKey||'',qcRound:p.qcRound||0});
+  if(u.role!=='client')Object.assign(out,{editorId:p.editorId,qcId:p.qcId,managerId:p.managerId,editorName:displayName(s.get(p.editorId,'user'))||'Unassigned',qcName:displayName(s.get(p.qcId,'user'))||'Unassigned',managerName:displayName(s.get(p.managerId,'user'))||'Unassigned',priority:p.priority,internalDeadline:p.internalDeadline,footageLink:p.footageLink,referenceLink:p.referenceLink,internalNotes:u.role==='admin'?p.internalNotes:splitProjectNotes(p.internalNotes).shared,software:p.software,isTrial:p.isTrial,qcRound:p.qcRound||0});
   if(u.role!=='client'&&(can(u,'finance.editor')||['admin','manager'].includes(u.role)&&can(u,'finance.write')))out.editorFinance={agreed:p.editorAmount||0,currency:p.editorCurrency||'INR',paid:sumPayments(s,p.id,'editor')};
   if(u.role!=='editor'&&u.role!=='qc'&&(can(u,'finance.client')||['admin','manager'].includes(u.role)&&can(u,'finance.write')))out.clientFinance={agreed:p.clientAmount||0,currency:p.clientCurrency||'USD',paid:sumPayments(s,p.id,'client')};
-  if(u.role==='admin')out.sheetStatus=p.sheetStatus||'';
+  if(u.role==='admin')Object.assign(out,{sheetStatus:p.sheetStatus||'',sourceKey:p.sourceKey||''});
   return out;
 }
 export const sumPayments=(s,id,kind)=>s.all('payment').filter(r=>r.projectId===id&&r.kind===kind&&(kind!=='editor'||r.payeeId===s.get(id,'project')?.editorId)).reduce((a,r)=>a+r.amount,0);
@@ -58,11 +77,16 @@ export async function createUser(s,actor,data) {
   if(!ROLES.includes(data.role))fail(400,'Choose a valid role.');
   if(data.role==='client'&&(!s.get(data.clientId,'client')||s.get(data.clientId,'client').trashedAt))fail(400,'Select an active client studio.');
   const u=s.put('user',{username,name:text(data.name,'name',150,true),role:data.role,clientId:data.role==='client'?data.clientId:'',active:true,mustChange:true,grants:[],denied:[],passwordHash:await hashPassword(data.password),createdAt:new Date().toISOString()});
-  audit(s,actor,'Account created','',`${u.name} (${u.role})`);return publicUser(u);
+  audit(s,actor,'Account created','',`${u.name} (${u.role})`);return adminUser(u);
 }
 export async function updateUser(s,actor,id,data) {
   if(actor.role!=='admin')fail(403,'Admin access required.');const u=s.get(id,'user');if(!u)fail(404,'Account not found.');
   if(data.role!==undefined||data.clientId!==undefined)fail(400,'Account roles and studio membership are fixed. Lock this account and create the appropriate new account.');
+  if(data.displayName!==undefined&&Object.keys(data).length===1){
+    u.displayName=text(data.displayName,'display name',150,true);
+    audit(s,actor,'Display name updated','',u.name);
+    return adminUser(u);
+  }
   if(data.active!==undefined) {
     if(data.active&&u.directoryOnly&&!data.password)fail(400,'Set a temporary password when enabling login for an imported editor.');
     if(typeof data.active!=='boolean')fail(400,'Check account status.');
@@ -74,15 +98,20 @@ export async function updateUser(s,actor,id,data) {
   }
   if(data.password){u.passwordHash=await hashPassword(data.password);u.mustChange=true;}
   if(u.directoryOnly&&u.active&&data.password)u.directoryOnly=false;
-  if(data.name!==undefined)u.name=text(data.name,'name',150,true);
+  if(u.role==='editor'&&(data.displayName!==undefined||data.name!==undefined))u.displayName=text(data.displayName??data.name,'display name',150,true);
+  else if(data.name!==undefined)u.name=text(data.name,'name',150,true);
   for(const session of s.all('session'))if(session.userId===id)s.remove(session.id);
-  audit(s,actor,'Account updated','',u.name);return publicUser(u);
+  audit(s,actor,'Account updated','',u.name);return adminUser(u);
 }
 function date(value,label) {const v=text(value??'',label,10);if(v&&(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v))fail(400,`Check ${label}.`);return v;}
 function assignment(s,id,role) {if(!id)return '';const u=s.get(id,'user');if(!u||(!u.active&&!(role==='editor'&&u.directoryOnly&&u.directoryStatus==='available'))||u.role!==role)fail(400,`Select an active ${role}.`);return id;}
 function projectFields(s,u,data,previous) {
   const p={...previous};
   for(const key of ['name','deliverables','clientBrief','internalNotes','software'])if(data[key]!==undefined)p[key]=text(data[key],key,key.includes('Notes')||key.includes('Brief')?6000:1000,key==='name');
+  if(u.role!=='admin'&&data.internalNotes!==undefined){
+    const {attribution}=splitProjectNotes(previous.internalNotes);
+    p.internalNotes=text([...attribution,p.internalNotes].filter(Boolean).join('\n'),'internal notes',6000);
+  }
   for(const key of ['footageLink','referenceLink','deliveryLink'])if(data[key]!==undefined)p[key]=link(data[key],key);
   for(const key of ['clientDeadline','internalDeadline'])if(data[key]!==undefined)p[key]=date(data[key],key);
   if(data.priority!==undefined){if(!['Low','Normal','High','Ultra High'].includes(data.priority))fail(400,'Check priority.');p.priority=data.priority;}
@@ -129,7 +158,7 @@ export function updateProject(s,u,id,data) {
 export function addMessage(s,u,id,data) {
   const p=access(s,u,id),audience=data.audience;
   if(!['internal','client'].includes(audience)||!can(u,'message.'+audience)||u.role==='client'&&audience!=='client'||['editor','qc'].includes(u.role)&&audience!=='internal')fail(403,'You cannot post to this conversation.');
-  const msg=s.put('message',{projectId:id,authorId:u.id,authorName:u.name,audience,body:text(data.body,'message',6000,true),link:link(data.link),createdAt:new Date().toISOString()});
+  const msg=s.put('message',{projectId:id,authorId:u.id,authorName:displayName(u),audience,body:text(data.body,'message',6000,true),link:link(data.link),createdAt:new Date().toISOString()});
   notify(s,p,`${p.name}: new ${audience==='internal'?'team':'client'} message`,u.id,audience);if(audience==='client')for(const admin of s.all('user').filter(a=>a.role==='admin'||a.id===p.managerId))s.put('notification',{userId:admin.id,projectId:id,title:`${p.name}: client conversation updated`,read:false,createdAt:msg.createdAt});
   audit(s,u,'Message added',id,audience);return msg;
 }
@@ -144,7 +173,7 @@ export function review(s,u,id,data) {
   const body=text(data.body??'','review notes',6000,action==='changes');
   if(action==='approve'&&!p.deliveryLink&&!client)fail(400,'A delivery link is required before approving the edit.');
   const timecode=text(data.timecode??'','timecode',30);if(timecode&&!/^\d{1,3}:\d{2}(?::\d{2})?$/.test(timecode))fail(400,'Use mm:ss or hh:mm:ss for a timestamp.');
-  s.put('review',{projectId:id,authorId:u.id,authorName:u.name,audience:client?'client':'internal',action,body,timecode,link:link(data.link),round:p.qcRound,createdAt:new Date().toISOString()});
+  s.put('review',{projectId:id,authorId:u.id,authorName:displayName(u),audience:client?'client':'internal',action,body,timecode,link:link(data.link),round:p.qcRound,createdAt:new Date().toISOString()});
   if(client&&action==='changes')s.put('review',{projectId:id,authorId:u.id,authorName:'Client feedback',audience:'internal',action:'client changes',body,timecode,link:link(data.link),round:p.qcRound,createdAt:new Date().toISOString()});
   p.stage=client?(action==='approve'?'Delivered':'Client Revisions'):(action==='start'?'QC in Progress':action==='approve'?'Client Review':'Changes Required');
   if(p.stage==='Client Review')p.clientDeliveryLink=p.deliveryLink;
@@ -175,7 +204,8 @@ export function detail(s,u,id) {
   const p=access(s,u,id),audience=r=>r.projectId===id&&(u.role==='client'?r.audience==='client':['editor','qc'].includes(u.role)?r.audience==='internal':true);
   const managesFinance=['admin','manager'].includes(u.role)&&can(u,'finance.write');
   const financeKinds=[u.role!=='editor'&&u.role!=='qc'&&(can(u,'finance.client')||managesFinance)?'client':'',u.role!=='client'&&(can(u,'finance.editor')||managesFinance)?'editor':''];
-  return {project:viewProject(s,u,p),messages:s.all('message').filter(audience),reviews:s.all('review').filter(audience),payments:s.all('payment').filter(r=>r.projectId===id&&financeKinds.includes(r.kind)&&(u.role!=='editor'||r.payeeId===u.id)),activity:u.role==='admin'?s.all('audit').filter(r=>r.projectId===id).slice(-100):[]};
+  const named=r=>r.action==='client changes'?r:{...r,authorName:displayName(s.get(r.authorId,'user'))||r.authorName};
+  return {project:viewProject(s,u,p),messages:s.all('message').filter(audience).map(named),reviews:s.all('review').filter(audience).map(named),payments:s.all('payment').filter(r=>r.projectId===id&&financeKinds.includes(r.kind)&&(u.role!=='editor'||r.payeeId===u.id)),activity:u.role==='admin'?s.all('audit').filter(r=>r.projectId===id).slice(-100):[]};
 }
 
 

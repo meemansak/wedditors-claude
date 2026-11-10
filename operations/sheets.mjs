@@ -1,4 +1,4 @@
-import {createProject,viewProject,audit} from './domain.mjs';
+import {createProject,viewProject,audit,displayName} from './domain.mjs';
 import {fail,text} from './security.mjs';
 
 export const SOURCE_IDS={client:'1--u5wiNF6QpnbUmxBBLz3sp_qNchIeAMW0wlxjk1K4g',manager:'1SPKt-_GNsrgASlLds7ndSiFxcic-kynDt0y4s8auCpU',qc:'1mhlq-XjMzIDMY6R68Ov0kz3azeeexM70etaD5KW7lJc'};
@@ -37,5 +37,5 @@ export function approveImport(s,u,id,data) {
 }
 export function exportUpdates(s) {
   // No revenue, payouts, links, notes or credentials in this reporting export.
-  return {ok:true,updatedAt:new Date().toISOString(),projects:s.all('project').filter(p=>!s.get(p.clientId,'client')?.trashedAt).map(p=>({id:p.id,sourceKey:p.sourceKey||'',name:p.name,client:s.get(p.clientId,'client')?.name||'',editor:s.get(p.editorId,'user')?.sourceLabel||s.get(p.editorId,'user')?.name||'',stage:p.stage,progress:p.progress,internalDeadline:p.internalDeadline,clientDeadline:p.clientDeadline,version:p.version,updatedAt:p.updatedAt}))};
+  return {ok:true,updatedAt:new Date().toISOString(),projects:s.all('project').filter(p=>!s.get(p.clientId,'client')?.trashedAt).map(p=>({id:p.id,sourceKey:p.sourceKey||'',name:p.name,client:s.get(p.clientId,'client')?.name||'',editor:displayName(s.get(p.editorId,'user')),stage:p.stage,progress:p.progress,internalDeadline:p.internalDeadline,clientDeadline:p.clientDeadline,version:p.version,updatedAt:p.updatedAt}))};
 }
