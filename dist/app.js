@@ -189,6 +189,7 @@ measureExperience();
  let active=panels[0],visible=false,wantsPlay=!reduce.matches,userChoice=false,generation=0,frameId=null,frameVideo=null,pendingPosition=null,transitionId=0,animations=[];
  const videos=panel=>[panel.querySelector('[data-grade-before]'),panel.querySelector('[data-grade-after]')];
  let audioSide=null;
+ let lastCorrection=-Infinity;
  let modalOpen=document.body.classList.contains('media-viewer-open');
  panels.forEach(panel=>{
   videos(panel).forEach(video=>{video.muted=true;video.addEventListener('error',()=>{if(panel!==active)return;wantsPlay=false;pause();feedback.hidden=false;feedback.textContent='The comparison could not load. Please try playing it again.';});});
@@ -196,12 +197,14 @@ measureExperience();
  function selectAudio(side){
   audioSide=side;
   // Mute the outgoing track before enabling another, including across formats.
-  panels.forEach(panel=>videos(panel).forEach(video=>{video.muted=true;}));
+  panels.forEach(panel=>videos(panel).forEach(video=>{
+   video.muted=true;
+   video.playbackRate=1;
+  }));
   if(side)active.querySelector(`[data-grade-${side}]`).muted=false;
   audioButtons.forEach(control=>{
    const audible=active.contains(control)&&control.dataset.gradeAudio===side;
    control.setAttribute('aria-pressed',String(audible));
-   control.querySelector('span').textContent=audible?'Sound on':'Sound off';
   });
  }
  audioButtons.forEach(control=>control.addEventListener('click',()=>{
@@ -218,7 +221,18 @@ measureExperience();
  function sync(){
   const [before,after]=videos(active);
   const [leader,follower]=audioSide==='before'?[before,after]:[after,before];
-  if(leader.readyState>=2&&follower.readyState>=2&&!leader.seeking&&!follower.seeking&&Math.abs(leader.currentTime-follower.currentTime)>.075)follower.currentTime=leader.currentTime;
+  if(leader.paused||follower.paused||leader.readyState<3||follower.readyState<3||leader.seeking||follower.seeking)return;
+  const drift=leader.currentTime-follower.currentTime;
+  const now=performance.now();
+  if(Math.abs(drift)>.4&&now-lastCorrection>1000){
+   // Let matching loops wrap naturally. A seek here would replay the final frames.
+   const duration=Math.min(leader.duration,follower.duration);
+   if(Number.isFinite(duration)&&Math.abs(drift)>duration-.35)return;
+   follower.currentTime=leader.currentTime;
+   lastCorrection=now;
+  }
+  const rate=Math.abs(drift)<.065?1:drift>0?1.04:.96;
+  if(follower.playbackRate!==rate)follower.playbackRate=rate;
  }
  function ready(video){
   if(video.readyState>=3)return Promise.resolve();
@@ -234,8 +248,15 @@ measureExperience();
   const after=videos(active)[1];if(!after.requestVideoFrameCallback)return;
   frameVideo=after;frameId=after.requestVideoFrameCallback(()=>{frameId=null;sync();if(!after.paused&&visible)clock();});
  }
- function label(){const playing=videos(active).every(v=>!v.paused),running=playing||root.classList.contains('is-loading');button.textContent=running?'Pause':'Play comparison';button.setAttribute('aria-label',running?'Pause comparison':'Play comparison');root.classList.toggle('is-playing',playing);}
- function pause(){generation++;stopClock();root.classList.remove('is-loading');feedback.hidden=true;panels.forEach(panel=>videos(panel).forEach(v=>v.pause()));label();}
+ function label(){
+  const playing=videos(active).every(video=>!video.paused);
+  const running=playing||root.classList.contains('is-loading');
+  button.classList.toggle('is-running',running);
+  button.setAttribute('aria-label',running?'Pause comparison':'Play comparison');
+  root.classList.toggle('is-playing',playing);
+ }
+ function pause(){generation++;stopClock();root.classList.remove('is-loading');feedback.hidden=true;panels.forEach(panel=>videos(panel).forEach(v=>{v.pause();v.playbackRate=1;}));label();}
+ function pauseAutomatically(){pause();if(audioSide)selectAudio(null);}
  async function play(prepareOnly=false,fromGesture=false){
   if(!visible||document.hidden||modalOpen||(!wantsPlay&&!prepareOnly))return;
   const token=++generation,[before,after]=videos(active);feedback.hidden=true;[before,after].forEach(video=>{if(video.error)video.load();});
@@ -256,12 +277,8 @@ measureExperience();
  }
  button.addEventListener('click',()=>{userChoice=true;wantsPlay=!(root.classList.contains('is-loading')||videos(active).every(v=>!v.paused));if(wantsPlay){visible=true;play(false,true);}else pause();});
  panels.forEach(panel=>{
-  const [before,after]=videos(panel);
+  const [,after]=videos(panel);
   after.addEventListener('timeupdate',()=>{if(panel===active)sync();});
-  after.addEventListener('waiting',()=>{if(panel===active&&root.classList.contains('is-playing')){before.pause();label();}});
-  before.addEventListener('waiting',()=>{if(panel===active&&root.classList.contains('is-playing')){after.pause();label();}});
-  before.addEventListener('playing',()=>{if(panel===active&&visible&&wantsPlay&&!document.hidden&&!modalOpen)after.play().catch(()=>{});});
-  after.addEventListener('playing',()=>{if(panel===active&&visible&&wantsPlay&&!document.hidden&&!modalOpen){before.play().then(()=>{sync();label();if(frameId===null)clock();}).catch(()=>{});}});
  });
  function updateModes(){modes.forEach((mode,i)=>{const selected=mode.dataset.gradeMode===active.dataset.gradePanel;mode.setAttribute('aria-pressed',String(selected));if(selected)root.querySelector('.grade-modes')?.style.setProperty('--mode-index',i);});}
  function cancelTransition(){animations.forEach(animation=>animation.cancel());animations=[];}
@@ -296,11 +313,16 @@ measureExperience();
  if(matchMedia('(max-width:700px)').matches){const vertical=panels.find(panel=>panel.dataset.gradePanel==='vertical');if(vertical){active.hidden=true;active=vertical;active.hidden=false;}}
  updateModes();
  addEventListener('resize',()=>{transitionId++;cancelTransition();canvas.style.height='';});
- if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)play(pendingPosition!==null);else pause();},{threshold:.2}).observe(root);
+ if('IntersectionObserver'in window)new IntersectionObserver(entries=>{
+  const inView=entries[0].intersectionRatio>=.2;
+  if(inView===visible)return;
+  visible=inView;
+  if(visible)play(pendingPosition!==null);else pauseAutomatically();
+ },{threshold:.2}).observe(root);
  // Without IntersectionObserver keep this as an explicit click-to-play comparison.
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else play();});
- new MutationObserver(()=>{const open=document.body.classList.contains('media-viewer-open');if(open===modalOpen)return;modalOpen=open;if(open)pause();else play();}).observe(document.body,{attributes:true,attributeFilter:['class']});
- reduce.addEventListener('change',()=>{if(!userChoice){wantsPlay=!reduce.matches;if(wantsPlay)play();else pause();}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAutomatically();else play();});
+ new MutationObserver(()=>{const open=document.body.classList.contains('media-viewer-open');if(open===modalOpen)return;modalOpen=open;if(open)pauseAutomatically();else play();}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ reduce.addEventListener('change',()=>{if(!userChoice){wantsPlay=!reduce.matches;if(wantsPlay)play();else pauseAutomatically();}});
  label();
 })();
 
@@ -328,27 +350,28 @@ measureExperience();
   vec4 neighbours=unpack(texture2D(uField,source-vec2(uTexel.x,0.)))+unpack(texture2D(uField,source+vec2(uTexel.x,0.)))+unpack(texture2D(uField,source-vec2(0.,uTexel.y)))+unpack(texture2D(uField,source+vec2(0.,uTexel.y)));
   vec4 paint=mix(centre,neighbours*.25,1.-exp(-uDt/150.));
   vec2 velocity=paint.xy*uDecay;
-  float quick=max(0.,paint.z)*exp(-uDt/125.),soft=max(0.,paint.w)*exp(-uDt/240.);
+  float quick=max(0.,paint.z)*exp(-uDt/105.),soft=max(0.,paint.w)*exp(-uDt/315.);
   vec2 p=vUv*uSize,start=uPrevious*uSize,end=uMouse*uSize,segment=end-start;
   float t=clamp(dot(p-start,segment)/(dot(segment,segment)+.01),0.,1.);
   float d=length(p-(start+segment*t)),radius=mix(20.,39.,clamp(length(uVelocity),0.,1.));
   float falloff=d*d/(radius*radius);
   float brush=exp(-falloff)*uInject;
-  float spread=exp(-falloff*.42)*uInject;
+  float spread=exp(-falloff*.72)*uInject;
   velocity=mix(velocity,uVelocity,brush*.35);
   quick=max(quick,brush*.9);soft=max(soft,spread*.65);
   gl_FragColor=pack(vec4(velocity,quick,soft));
  }`;
  const display=`precision highp float;
- varying vec2 vUv;uniform sampler2D uField,uLetters,uHalo;uniform vec2 uSize;uniform float uRest;
+ varying vec2 vUv;uniform sampler2D uField,uLetters,uHalo;uniform vec2 uSize,uFlowPixel;uniform float uRest;
  vec4 unpack(vec4 p){return(p*255.-128.)/127.;}
  void main(){
   float mask=texture2D(uLetters,vUv).a;
   vec4 flow=unpack(texture2D(uField,vUv));
-  float glow=smoothstep(.02,.94,max(0.,flow.z)*.74+max(0.,flow.w)*.79)*(1.-uRest);
+  float glow=smoothstep(.025,.8,max(0.,flow.z))*(1.-uRest);
+  float trace=smoothstep(.025,.54,max(0.,flow.w))*(1.-uRest);
   vec3 lightGreen=vec3(.66,.85,.71);
   // Add a soft fringe without blurring the sharp glyph mask.
-  float halo=glow*.34*texture2D(uHalo,vUv).a*(1.-mask);
+  float halo=(glow+trace*.3)*.13*texture2D(uHalo,vUv).a*(1.-mask);
   // Transparent pixels must also carry zero RGB when the canvas is composited.
   if(mask==0.){gl_FragColor=vec4(lightGreen*halo,halo);return;}
   vec2 pixel=1.1/uSize;
@@ -356,8 +379,14 @@ measureExperience();
   float edge=smoothstep(0.,1.,mask-min(min(sides.x,sides.y),min(sides.z,sides.w)));
   vec3 silver=vec3(.71,.75,.73);
   vec3 base=mix(vec3(.49,.54,.52),silver,smoothstep(.05,.96,vUv.y));
-  vec3 colour=mix(mix(base,silver,edge*.82),lightGreen,glow*(.72+edge*.22));
-  float alpha=mask*(.37+edge*.22+glow*(.22+edge*.04));
+  // A darker centre and a lighter leading edge give the fading trail depth.
+  vec2 lightStep=uFlowPixel*vec2(.7,-.7);
+  float slope=unpack(texture2D(uField,vUv-lightStep)).w-unpack(texture2D(uField,vUv+lightStep)).w;
+  float ridge=smoothstep(-.07,.1,slope);
+  vec3 liquid=mix(vec3(.29,.51,.39),lightGreen,ridge);
+  vec3 colour=mix(mix(base,silver,edge*.82),liquid,trace*.88);
+  colour=mix(colour,lightGreen,glow*.43);
+  float alpha=mask*(.37+edge*.22+trace*(.12+ridge*.18)+glow*.1);
   halo*=1.-alpha;
   gl_FragColor=vec4(colour*alpha+lightGreen*halo,alpha+halo);
  }`;
@@ -372,7 +401,7 @@ measureExperience();
  function bind(program){gl.useProgram(program.p);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(program.attribute);gl.vertexAttribPointer(program.attribute,2,gl.FLOAT,false,0,0);}
  function field(unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);}
  function allowed(){return!lost&&visible&&!document.hidden&&fine.matches&&!reduce.matches&&!forced.matches&&!document.body.classList.contains('media-viewer-open');}
- function draw(rest=1){if(lost)return;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);bind(displayProgram);const u=displayProgram.uniforms;field(0,targets[front].texture);field(1,letterTexture);field(2,haloTexture);gl.uniform1i(u.uField,0);gl.uniform1i(u.uLetters,1);gl.uniform1i(u.uHalo,2);gl.uniform2f(u.uSize,width,height);gl.uniform1f(u.uRest,rest);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+ function draw(rest=1){if(lost)return;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);bind(displayProgram);const u=displayProgram.uniforms;field(0,targets[front].texture);field(1,letterTexture);field(2,haloTexture);gl.uniform1i(u.uField,0);gl.uniform1i(u.uLetters,1);gl.uniform1i(u.uHalo,2);gl.uniform2f(u.uSize,width,height);gl.uniform2f(u.uFlowPixel,1/fw,1/fh);gl.uniform1f(u.uRest,rest);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
  function clearField(){
   if(lost)return;
   gl.clearColor(128/255,128/255,128/255,128/255);
@@ -390,7 +419,7 @@ measureExperience();
  function tick(time){
   frame=0;
   const age=time-lastInput;
-  if(!allowed()||age>=700){stop();return;}
+  if(!allowed()||age>=880){stop();return;}
   const dt=Math.min(32,last?time-last:16.67);
   last=time;
   const u=fieldProgram.uniforms,next=1-front;
@@ -415,7 +444,7 @@ measureExperience();
   front=next;
   pending=false;
   painted=mouse;
-  draw(Math.max(0,(age-360)/340));
+  draw(Math.max(0,(age-530)/350));
   canvas.dataset.flowmapState='active';
   frame=requestAnimationFrame(tick);
  }
@@ -455,7 +484,7 @@ measureExperience();
   canvas.dataset.flowmapPrecision=fieldType===gl.UNSIGNED_BYTE?'rgba8':'half-float';
   clearField();draw();masthead.classList.add('flowmap-ready');canvas.dataset.flowmapState='idle';canvas.dataset.flowmapResolution=`${fw}x${fh}`;
  }
- try{fieldProgram=program(update,['uField','uTexel','uSize','uMouse','uPrevious','uVelocity','uInject','uDecay','uDt']);displayProgram=program(display,['uField','uLetters','uHalo','uSize','uRest']);quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);letterTexture=texture();haloTexture=texture();resize();}
+ try{fieldProgram=program(update,['uField','uTexel','uSize','uMouse','uPrevious','uVelocity','uInject','uDecay','uDt']);displayProgram=program(display,['uField','uLetters','uHalo','uSize','uFlowPixel','uRest']);quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);letterTexture=texture();haloTexture=texture();resize();}
  catch(error){console.warn('Flowmap preview uses static lettering:',error.message);masthead.classList.remove('flowmap-ready');canvas.remove();baseline.remove();return;}
  addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse'||!allowed())return;

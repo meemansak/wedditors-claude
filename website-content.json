@@ -18,7 +18,7 @@
   },
   "beforeAfter": {
     "heading": ["Raw footage in.", "Your film out."],
-    "description": "Watch the original footage and finished grade side by side. Turn on sound for either version to hear its soundtrack.",
+    "description": "Watch the original footage and finished film side by side. Turn on sound for either version to hear its soundtrack.",
     "view": "paired",
     "status": "Before & after film coming soon.",
     "beforeLabel": "Raw footage",
@@ -50,7 +50,7 @@
     ["Teasers & trailers", "A one-minute cut that makes the couple’s first share count."],
     ["Highlight films", "Three to six minutes of the day’s emotion, paced to music."],
     ["Short films", "Twelve to fifteen minutes, with ceremony and speeches woven into one story."],
-    ["Post-production", "Colour grading, sound design and multi-cam sync are part of every film."],
+
     ["Documentary films", "Forty-five to ninety minutes of full-day or multi-day storytelling, with every important moment in place."],
     ["Reels & social cuts", "Platform-ready edits, finished in your branding for the small screen."],
     ["Vows & speeches", "Clear dialogue, balanced audio and considered pacing that keep the words at the heart of the film."],

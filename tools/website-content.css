@@ -16,9 +16,34 @@
 .regional-story{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center;background:#f4f1e8;color:#132319}
 .regional-story p:not(.eyebrow){font-size:clamp(16px,1.4vw,20px);line-height:1.75;margin-bottom:24px}
 .regional-story .underlined{font-size:16px;line-height:1.6}
-.first-film-description{max-width:58ch;font-size:clamp(16px,1.4vw,20px);line-height:1.75;margin:28px auto 32px}
-.first-film-actions{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:center}
-.first-film-actions .underlined{font-size:16px}
+.closing.first-film-close{padding-block:clamp(62px,7vw,100px);text-align:center}
+.first-film-close h2{margin:0 auto 24px}
+.first-film-description{max-width:58ch;font-size:clamp(16px,1.4vw,20px);line-height:1.7;margin:0 auto 28px;text-align:center}
+.first-film-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center}
+.first-film-actions .button{margin:0;min-height:48px;padding:13px 21px;justify-content:center;gap:9px;font-size:12px}
+.first-film-actions .whatsapp-button{border:1px solid #13231955;background:transparent;color:var(--green)}
+.first-film-actions .whatsapp-button:hover{background:var(--green);color:var(--cream)}
+.whatsapp-button svg{width:20px;height:20px;flex:none}
+.cinema-journey~.section{padding-block:clamp(52px,6.2vw,88px)}
+.cinema-journey~.partner-story{min-height:0}
+.reel-heading>div:last-child p.reel-note{display:block;font-family:var(--serif);font-size:clamp(19px,2.2vw,33px);line-height:1.18;letter-spacing:0;margin:0 0 10px}
+.reel-track .film-thumb img{width:100%;height:100%;object-fit:cover}
+.reel-heading{margin-bottom:22px}
+.refinement-motion .service-caption{justify-content:flex-end}
+.testimonial-orbit{height:320svh}
+.orbit-heading{width:100%;max-width:1440px;margin-inline:auto;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;text-align:left;padding-inline:6.5%}
+.orbit-heading h2{margin:0}
+.orbit-heading>p.orbit-invitation:last-child{display:block;max-width:29ch;margin:0;font-size:clamp(15px,1.65vw,22px);line-height:1.45;opacity:.85}
+@media(min-width:1001px) and (min-height:650px) and (prefers-reduced-motion:no-preference){
+ .cinema-motion .cinema-journey{height:590svh}
+ .cinema-motion .anchor-about{top:135svh}
+ .cinema-motion .anchor-process{top:350svh}
+ .scene-motion .reel-scene{height:225svh}
+ .scene-motion .reel-sticky{justify-content:flex-start;gap:16px;padding-block:100px 24px}
+ .scene-motion .reel-sticky .reel-heading{margin-bottom:0}
+ .scene-motion .reel-track .film-thumb{height:48svh}
+ .refinement-motion .service-lightstage{height:475svh}
+}
 .studio-proof{display:grid;gap:18px;max-width:26ch;font-size:17px;line-height:1.6}
 .studio-proof strong{display:block;font-family:WedditorsFashion,Georgia,serif;font-size:clamp(40px,4vw,60px);font-weight:400;line-height:1.15;margin-bottom:12px}
 .achievements.achievements-with-proof{grid-template-columns:1fr .8fr 1.1fr;gap:5%}
@@ -30,8 +55,18 @@
  .grade-empty{aspect-ratio:4/5}
  .grade-description{margin:20px 0 28px}
  .regional-story{grid-template-columns:1fr;gap:28px}
- .first-film-actions{gap:22px;flex-direction:column}
- .first-film-description{text-align:left}
+ .first-film-actions{flex-direction:column}
+ .first-film-actions .button{width:min(100%,260px)}
+ .orbit-heading{grid-template-columns:1fr;gap:10px}
+ .testimonial-orbit{height:290svh}
  .season-problems{gap:12px;margin:20px 0}
  .achievements.achievements-with-proof{grid-template-columns:1fr;gap:40px}
+}
+@media(max-width:1000px) and (prefers-reduced-motion:no-preference){
+ .cinema-motion .cinema-journey{height:400svh}
+ .cinema-motion .anchor-about{top:82svh}
+ .cinema-motion .anchor-process{top:220svh}
+ .scene-motion .reel-scene{height:195svh}
+ .scene-motion .reel-track .film-thumb{height:36svh}
+ .refinement-motion .service-lightstage{height:calc(100svh + var(--service-count,7)*48svh)}
 }

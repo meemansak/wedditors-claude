@@ -39,8 +39,8 @@ export async function applyWebsiteContent(root){
  },'backstage partnership');
  const b=c.beforeAfter;
  home=home.replace(/<span class="eyebrow">YOUR POST-PRODUCTION PARTNER<\/span>/g,'');
- home=home.replace('Edits that win hearts.<br>Stories that sell.','Filmed by our partners.<br>Edited by Wedditors.')
-  .replace('<span>Your story. Every way it deserves.</span>','<span>Colour. Sound. Story.</span>');
+ home=home.replace('<p>Edits that win hearts.<br>Stories that sell.</p>','<p class="reel-note">Filmed by our partners.<br>Edited by Wedditors.</p>')
+  .replace('<span>Your story. Every way it deserves.</span>','');
  const comparison=`<section class="section grade-comparison" id="before-after" data-theme="dark" aria-labelledby="grade-heading"><p class="eyebrow">BEFORE & AFTER</p>${heading(b.heading).replace('<h2>','<h2 id="grade-heading">')}<p class="grade-description">${esc(b.description)}</p>${gradeComparison(b)}</section>`;
  home=replaceRequired(home,/<section class="section workflow-experience"/,comparison+'<section class="section workflow-experience"','before/after placement');
  let step=0;
@@ -70,7 +70,8 @@ export async function applyWebsiteContent(root){
   home=home.replace('<section class="section achievements"','<section class="section achievements achievements-with-proof"').replace('<div class="global-reach">',proof+'<div class="global-reach">');
  }
  const f=c.firstFilm;
- home=replaceRequired(home,/<section class="closing[^>]*>[\s\S]*?<\/section>/,`<section class="closing light-switch-close first-film-close" data-theme="light"><p class="eyebrow">START WITH ONE FILM</p>${heading(f.heading)}<p class="first-film-description">${esc(f.description)}</p><div class="first-film-actions"><a class="button dark" href="${firstFilmUrl}">${esc(f.cta)}</a><a class="underlined" href="https://wa.me/918700709969" target="_blank" rel="noopener">Message on WhatsApp</a></div></section>`,'single first-film invitation');
+ const whatsappIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 11.8a8.8 8.8 0 0 1-13 7.7l-4.6 1.2 1.2-4.5a8.8 8.8 0 1 1 16.4-4.4Z"/><path fill="currentColor" stroke="none" d="M9.1 7.6c.3 0 .5.1.6.4l.9 2c.1.3-.2.7-.7 1.2a6.9 6.9 0 0 0 2.9 2.8c.5-.6.9-1.1 1.2-1l2 .9c.3.1.4.3.4.6 0 1-1 1.8-2 1.8-2.6 0-6.6-3.2-7-6.2-.2-1.4.6-2.5 1.7-2.5Z"/></svg>';
+ home=replaceRequired(home,/<section class="closing[^>]*>[\s\S]*?<\/section>/,`<section class="closing light-switch-close first-film-close" data-theme="light">${heading(f.heading)}<p class="first-film-description">${esc(f.description)}</p><div class="first-film-actions"><a class="button dark" href="${firstFilmUrl}">${esc(f.cta)}</a><a class="button whatsapp-button" href="https://wa.me/918700709969" target="_blank" rel="noopener">${whatsappIcon}Message on WhatsApp</a></div></section>`,'single first-film invitation');
  await fs.writeFile(path.join(dist,'index.html'),home);
  for(const file of ['index.html','portfolio/index.html','packages/index.html','contact/index.html','404.html']){
   const dest=path.join(dist,file);let html=await fs.readFile(dest,'utf8');

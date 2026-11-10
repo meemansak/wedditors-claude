@@ -21,27 +21,28 @@
   vec4 neighbours=unpack(texture2D(uField,source-vec2(uTexel.x,0.)))+unpack(texture2D(uField,source+vec2(uTexel.x,0.)))+unpack(texture2D(uField,source-vec2(0.,uTexel.y)))+unpack(texture2D(uField,source+vec2(0.,uTexel.y)));
   vec4 paint=mix(centre,neighbours*.25,1.-exp(-uDt/150.));
   vec2 velocity=paint.xy*uDecay;
-  float quick=max(0.,paint.z)*exp(-uDt/125.),soft=max(0.,paint.w)*exp(-uDt/240.);
+  float quick=max(0.,paint.z)*exp(-uDt/105.),soft=max(0.,paint.w)*exp(-uDt/315.);
   vec2 p=vUv*uSize,start=uPrevious*uSize,end=uMouse*uSize,segment=end-start;
   float t=clamp(dot(p-start,segment)/(dot(segment,segment)+.01),0.,1.);
   float d=length(p-(start+segment*t)),radius=mix(20.,39.,clamp(length(uVelocity),0.,1.));
   float falloff=d*d/(radius*radius);
   float brush=exp(-falloff)*uInject;
-  float spread=exp(-falloff*.42)*uInject;
+  float spread=exp(-falloff*.72)*uInject;
   velocity=mix(velocity,uVelocity,brush*.35);
   quick=max(quick,brush*.9);soft=max(soft,spread*.65);
   gl_FragColor=pack(vec4(velocity,quick,soft));
  }`;
  const display=`precision highp float;
- varying vec2 vUv;uniform sampler2D uField,uLetters,uHalo;uniform vec2 uSize;uniform float uRest;
+ varying vec2 vUv;uniform sampler2D uField,uLetters,uHalo;uniform vec2 uSize,uFlowPixel;uniform float uRest;
  vec4 unpack(vec4 p){return(p*255.-128.)/127.;}
  void main(){
   float mask=texture2D(uLetters,vUv).a;
   vec4 flow=unpack(texture2D(uField,vUv));
-  float glow=smoothstep(.02,.94,max(0.,flow.z)*.74+max(0.,flow.w)*.79)*(1.-uRest);
+  float glow=smoothstep(.025,.8,max(0.,flow.z))*(1.-uRest);
+  float trace=smoothstep(.025,.54,max(0.,flow.w))*(1.-uRest);
   vec3 lightGreen=vec3(.66,.85,.71);
   // Add a soft fringe without blurring the sharp glyph mask.
-  float halo=glow*.34*texture2D(uHalo,vUv).a*(1.-mask);
+  float halo=(glow+trace*.3)*.13*texture2D(uHalo,vUv).a*(1.-mask);
   // Transparent pixels must also carry zero RGB when the canvas is composited.
   if(mask==0.){gl_FragColor=vec4(lightGreen*halo,halo);return;}
   vec2 pixel=1.1/uSize;
@@ -49,8 +50,14 @@
   float edge=smoothstep(0.,1.,mask-min(min(sides.x,sides.y),min(sides.z,sides.w)));
   vec3 silver=vec3(.71,.75,.73);
   vec3 base=mix(vec3(.49,.54,.52),silver,smoothstep(.05,.96,vUv.y));
-  vec3 colour=mix(mix(base,silver,edge*.82),lightGreen,glow*(.72+edge*.22));
-  float alpha=mask*(.37+edge*.22+glow*(.22+edge*.04));
+  // A darker centre and a lighter leading edge give the fading trail depth.
+  vec2 lightStep=uFlowPixel*vec2(.7,-.7);
+  float slope=unpack(texture2D(uField,vUv-lightStep)).w-unpack(texture2D(uField,vUv+lightStep)).w;
+  float ridge=smoothstep(-.07,.1,slope);
+  vec3 liquid=mix(vec3(.29,.51,.39),lightGreen,ridge);
+  vec3 colour=mix(mix(base,silver,edge*.82),liquid,trace*.88);
+  colour=mix(colour,lightGreen,glow*.43);
+  float alpha=mask*(.37+edge*.22+trace*(.12+ridge*.18)+glow*.1);
   halo*=1.-alpha;
   gl_FragColor=vec4(colour*alpha+lightGreen*halo,alpha+halo);
  }`;
@@ -65,7 +72,7 @@
  function bind(program){gl.useProgram(program.p);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(program.attribute);gl.vertexAttribPointer(program.attribute,2,gl.FLOAT,false,0,0);}
  function field(unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);}
  function allowed(){return!lost&&visible&&!document.hidden&&fine.matches&&!reduce.matches&&!forced.matches&&!document.body.classList.contains('media-viewer-open');}
- function draw(rest=1){if(lost)return;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);bind(displayProgram);const u=displayProgram.uniforms;field(0,targets[front].texture);field(1,letterTexture);field(2,haloTexture);gl.uniform1i(u.uField,0);gl.uniform1i(u.uLetters,1);gl.uniform1i(u.uHalo,2);gl.uniform2f(u.uSize,width,height);gl.uniform1f(u.uRest,rest);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+ function draw(rest=1){if(lost)return;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);bind(displayProgram);const u=displayProgram.uniforms;field(0,targets[front].texture);field(1,letterTexture);field(2,haloTexture);gl.uniform1i(u.uField,0);gl.uniform1i(u.uLetters,1);gl.uniform1i(u.uHalo,2);gl.uniform2f(u.uSize,width,height);gl.uniform2f(u.uFlowPixel,1/fw,1/fh);gl.uniform1f(u.uRest,rest);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
  function clearField(){
   if(lost)return;
   gl.clearColor(128/255,128/255,128/255,128/255);
@@ -83,7 +90,7 @@
  function tick(time){
   frame=0;
   const age=time-lastInput;
-  if(!allowed()||age>=700){stop();return;}
+  if(!allowed()||age>=880){stop();return;}
   const dt=Math.min(32,last?time-last:16.67);
   last=time;
   const u=fieldProgram.uniforms,next=1-front;
@@ -108,7 +115,7 @@
   front=next;
   pending=false;
   painted=mouse;
-  draw(Math.max(0,(age-360)/340));
+  draw(Math.max(0,(age-530)/350));
   canvas.dataset.flowmapState='active';
   frame=requestAnimationFrame(tick);
  }
@@ -148,7 +155,7 @@
   canvas.dataset.flowmapPrecision=fieldType===gl.UNSIGNED_BYTE?'rgba8':'half-float';
   clearField();draw();masthead.classList.add('flowmap-ready');canvas.dataset.flowmapState='idle';canvas.dataset.flowmapResolution=`${fw}x${fh}`;
  }
- try{fieldProgram=program(update,['uField','uTexel','uSize','uMouse','uPrevious','uVelocity','uInject','uDecay','uDt']);displayProgram=program(display,['uField','uLetters','uHalo','uSize','uRest']);quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);letterTexture=texture();haloTexture=texture();resize();}
+ try{fieldProgram=program(update,['uField','uTexel','uSize','uMouse','uPrevious','uVelocity','uInject','uDecay','uDt']);displayProgram=program(display,['uField','uLetters','uHalo','uSize','uFlowPixel','uRest']);quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);letterTexture=texture();haloTexture=texture();resize();}
  catch(error){console.warn('Flowmap preview uses static lettering:',error.message);masthead.classList.remove('flowmap-ready');canvas.remove();baseline.remove();return;}
  addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse'||!allowed())return;

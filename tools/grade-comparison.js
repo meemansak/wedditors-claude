@@ -6,6 +6,7 @@
  let active=panels[0],visible=false,wantsPlay=!reduce.matches,userChoice=false,generation=0,frameId=null,frameVideo=null,pendingPosition=null,transitionId=0,animations=[];
  const videos=panel=>[panel.querySelector('[data-grade-before]'),panel.querySelector('[data-grade-after]')];
  let audioSide=null;
+ let lastCorrection=-Infinity;
  let modalOpen=document.body.classList.contains('media-viewer-open');
  panels.forEach(panel=>{
   videos(panel).forEach(video=>{video.muted=true;video.addEventListener('error',()=>{if(panel!==active)return;wantsPlay=false;pause();feedback.hidden=false;feedback.textContent='The comparison could not load. Please try playing it again.';});});
@@ -13,12 +14,14 @@
  function selectAudio(side){
   audioSide=side;
   // Mute the outgoing track before enabling another, including across formats.
-  panels.forEach(panel=>videos(panel).forEach(video=>{video.muted=true;}));
+  panels.forEach(panel=>videos(panel).forEach(video=>{
+   video.muted=true;
+   video.playbackRate=1;
+  }));
   if(side)active.querySelector(`[data-grade-${side}]`).muted=false;
   audioButtons.forEach(control=>{
    const audible=active.contains(control)&&control.dataset.gradeAudio===side;
    control.setAttribute('aria-pressed',String(audible));
-   control.querySelector('span').textContent=audible?'Sound on':'Sound off';
   });
  }
  audioButtons.forEach(control=>control.addEventListener('click',()=>{
@@ -35,7 +38,18 @@
  function sync(){
   const [before,after]=videos(active);
   const [leader,follower]=audioSide==='before'?[before,after]:[after,before];
-  if(leader.readyState>=2&&follower.readyState>=2&&!leader.seeking&&!follower.seeking&&Math.abs(leader.currentTime-follower.currentTime)>.075)follower.currentTime=leader.currentTime;
+  if(leader.paused||follower.paused||leader.readyState<3||follower.readyState<3||leader.seeking||follower.seeking)return;
+  const drift=leader.currentTime-follower.currentTime;
+  const now=performance.now();
+  if(Math.abs(drift)>.4&&now-lastCorrection>1000){
+   // Let matching loops wrap naturally. A seek here would replay the final frames.
+   const duration=Math.min(leader.duration,follower.duration);
+   if(Number.isFinite(duration)&&Math.abs(drift)>duration-.35)return;
+   follower.currentTime=leader.currentTime;
+   lastCorrection=now;
+  }
+  const rate=Math.abs(drift)<.065?1:drift>0?1.04:.96;
+  if(follower.playbackRate!==rate)follower.playbackRate=rate;
  }
  function ready(video){
   if(video.readyState>=3)return Promise.resolve();
@@ -51,8 +65,15 @@
   const after=videos(active)[1];if(!after.requestVideoFrameCallback)return;
   frameVideo=after;frameId=after.requestVideoFrameCallback(()=>{frameId=null;sync();if(!after.paused&&visible)clock();});
  }
- function label(){const playing=videos(active).every(v=>!v.paused),running=playing||root.classList.contains('is-loading');button.textContent=running?'Pause':'Play comparison';button.setAttribute('aria-label',running?'Pause comparison':'Play comparison');root.classList.toggle('is-playing',playing);}
- function pause(){generation++;stopClock();root.classList.remove('is-loading');feedback.hidden=true;panels.forEach(panel=>videos(panel).forEach(v=>v.pause()));label();}
+ function label(){
+  const playing=videos(active).every(video=>!video.paused);
+  const running=playing||root.classList.contains('is-loading');
+  button.classList.toggle('is-running',running);
+  button.setAttribute('aria-label',running?'Pause comparison':'Play comparison');
+  root.classList.toggle('is-playing',playing);
+ }
+ function pause(){generation++;stopClock();root.classList.remove('is-loading');feedback.hidden=true;panels.forEach(panel=>videos(panel).forEach(v=>{v.pause();v.playbackRate=1;}));label();}
+ function pauseAutomatically(){pause();if(audioSide)selectAudio(null);}
  async function play(prepareOnly=false,fromGesture=false){
   if(!visible||document.hidden||modalOpen||(!wantsPlay&&!prepareOnly))return;
   const token=++generation,[before,after]=videos(active);feedback.hidden=true;[before,after].forEach(video=>{if(video.error)video.load();});
@@ -73,12 +94,8 @@
  }
  button.addEventListener('click',()=>{userChoice=true;wantsPlay=!(root.classList.contains('is-loading')||videos(active).every(v=>!v.paused));if(wantsPlay){visible=true;play(false,true);}else pause();});
  panels.forEach(panel=>{
-  const [before,after]=videos(panel);
+  const [,after]=videos(panel);
   after.addEventListener('timeupdate',()=>{if(panel===active)sync();});
-  after.addEventListener('waiting',()=>{if(panel===active&&root.classList.contains('is-playing')){before.pause();label();}});
-  before.addEventListener('waiting',()=>{if(panel===active&&root.classList.contains('is-playing')){after.pause();label();}});
-  before.addEventListener('playing',()=>{if(panel===active&&visible&&wantsPlay&&!document.hidden&&!modalOpen)after.play().catch(()=>{});});
-  after.addEventListener('playing',()=>{if(panel===active&&visible&&wantsPlay&&!document.hidden&&!modalOpen){before.play().then(()=>{sync();label();if(frameId===null)clock();}).catch(()=>{});}});
  });
  function updateModes(){modes.forEach((mode,i)=>{const selected=mode.dataset.gradeMode===active.dataset.gradePanel;mode.setAttribute('aria-pressed',String(selected));if(selected)root.querySelector('.grade-modes')?.style.setProperty('--mode-index',i);});}
  function cancelTransition(){animations.forEach(animation=>animation.cancel());animations=[];}
@@ -113,10 +130,15 @@
  if(matchMedia('(max-width:700px)').matches){const vertical=panels.find(panel=>panel.dataset.gradePanel==='vertical');if(vertical){active.hidden=true;active=vertical;active.hidden=false;}}
  updateModes();
  addEventListener('resize',()=>{transitionId++;cancelTransition();canvas.style.height='';});
- if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)play(pendingPosition!==null);else pause();},{threshold:.2}).observe(root);
+ if('IntersectionObserver'in window)new IntersectionObserver(entries=>{
+  const inView=entries[0].intersectionRatio>=.2;
+  if(inView===visible)return;
+  visible=inView;
+  if(visible)play(pendingPosition!==null);else pauseAutomatically();
+ },{threshold:.2}).observe(root);
  // Without IntersectionObserver keep this as an explicit click-to-play comparison.
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else play();});
- new MutationObserver(()=>{const open=document.body.classList.contains('media-viewer-open');if(open===modalOpen)return;modalOpen=open;if(open)pause();else play();}).observe(document.body,{attributes:true,attributeFilter:['class']});
- reduce.addEventListener('change',()=>{if(!userChoice){wantsPlay=!reduce.matches;if(wantsPlay)play();else pause();}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAutomatically();else play();});
+ new MutationObserver(()=>{const open=document.body.classList.contains('media-viewer-open');if(open===modalOpen)return;modalOpen=open;if(open)pauseAutomatically();else play();}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ reduce.addEventListener('change',()=>{if(!userChoice){wantsPlay=!reduce.matches;if(wantsPlay)play();else pauseAutomatically();}});
  label();
 })();
