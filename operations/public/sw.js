@@ -1,7 +1,7 @@
 // Only static UI files are cached. No API response, credentials, project data or
 // authenticated HTML is persisted for offline access.
-const CACHE='wedditors-ui-v5';
-const FILES=['/','/style.css','/app.js','/icon.svg','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
+const CACHE='wedditors-ui-v6';
+const FILES=['/','/style.css','/app.js','/w-logo.png','/icon-64.png','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('wedditors-ui-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

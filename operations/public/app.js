@@ -104,8 +104,9 @@ function suggestedUsername(u){
 }
 function showModal(title,content){modal.innerHTML=`<header class="modal-head"><h2 id="modal-title">${esc(title)}</h2><button data-act="close" aria-label="Close dialog">×</button></header>${content}`;modal.showModal();}
 function formModal(title,kind,body,id=''){showModal(title,`<form data-form="${kind}" data-id="${esc(id)}">${body}${err}<div class="modal-footer"><button class="btn secondary" type="button" data-act="close">Cancel</button><button class="btn" type="submit">Save</button></div></form>`);}
-function login(){root.innerHTML=`<main class="login"><section class="login-story"><a class="wordmark" href="/">wedditors</a><div><span class="eyebrow">Studio workspace</span><h1>More time<br>for the story.</h1><p>One place for your projects, your team, and every detail in between.</p></div><footer class="small">Made for the people behind the films.</footer></section><div class="login-form"><section><span class="eyebrow muted">Welcome back</span><h2>Your work starts here.</h2><p class="muted">Sign in with the account provided by Wedditors.</p><form data-form="login">${input('username','Username','','text',true,'autocomplete="username" maxlength="100"')}${input('password','Password','','password',true,'autocomplete="current-password" maxlength="128"')}${err}<button class="btn full" type="submit">Sign in</button></form><p class="install-hint">Need access or a password reset? Contact your Wedditors admin.</p></section></div></main>`;}
-function passwordScreen(){root.innerHTML=`<main class="login-form initial"><section><a href="/" class="wordmark">wedditors</a><h2>Choose your password.</h2><p class="muted small">Replace your temporary password before entering the workspace.</p><form data-form="password">${passwordFields()}${err}<button class="btn full">Save password</button></form></section></main>`;}
+const brand=(className='')=>`<a class="wordmark ${className}" href="/"><img src="/w-logo.png" width="765" height="603" alt="">wedditors</a>`;
+function login(){root.innerHTML=`<main class="login"><section class="login-story">${brand()}<div><span class="eyebrow">Studio workspace</span><h1>More time<br> for the story.</h1><p>One place for your projects, your team, and every detail in between.</p></div><footer class="small">Made for the people behind the films.</footer></section><div class="login-form"><section><span class="eyebrow muted">Welcome back</span><h2>Your work starts here.</h2><p class="muted">Sign in with the account provided by Wedditors.</p><form data-form="login">${input('username','Username','','text',true,'autocomplete="username" maxlength="100"')}${input('password','Password','','password',true,'autocomplete="current-password" maxlength="128"')}${err}<button class="btn full" type="submit">Sign in</button></form><p class="install-hint">Need access or a password reset? Contact your Wedditors admin.</p></section></div></main>`;}
+function passwordScreen(){root.innerHTML=`<main class="login-form initial"><section>${brand()}<h2>Choose your password.</h2><p class="muted small">Replace your temporary password before entering the workspace.</p><form data-form="password">${passwordFields()}${err}<button class="btn full">Save password</button></form></section></main>`;}
 function passwordFields(){return `${input('currentPassword','Current password','','password',true,'autocomplete="current-password"')}${input('newPassword','New password (12–128 characters)','','password',true,'autocomplete="new-password" minlength="12" maxlength="128"')}${input('confirmPassword','Confirm new password','','password',true,'autocomplete="new-password" minlength="12" maxlength="128"')}`;}
 async function load(){S.data=await api('/api/bootstrap');S.user=S.data.user;render();}
 const navItems=()=>[['overview','Overview'],['projects','Projects'],...(S.user.role!=='client'?[['reviews','Review queue']]:[]),...((has('finance.client')&& !['editor','qc'].includes(S.user.role))||(has('finance.editor')&&S.user.role!=='client')?[['payments',S.user.role==='editor'?'My payouts':'Payments']]:[]),...(admin()?[['people','People & access'],['studios','Client studios'],['editors','Editors'],['sheets','Google Sheets'],['activity','Activity log']]:[])];
@@ -120,7 +121,7 @@ function render(){
   const profile=avatar();
   root.innerHTML=`<div class="shell">
     <aside class="sidebar ${S.moreOpen?'open':''}" id="workspace-menu">
-      <div class="sidebar-head"><a href="/" class="wordmark">wedditors</a><button class="icon-btn mobile-menu" data-act="menu" aria-label="Close navigation">${icon('close')}</button></div>
+      <div class="sidebar-head">${brand()}<button class="icon-btn mobile-menu" data-act="menu" aria-label="Close navigation">${icon('close')}</button></div>
       <div class="workspace-label">Studio workspace</div>
       <nav class="nav" aria-label="Main navigation">${nav.map(item=>navButton(item)).join('')}</nav>
       <div class="sidebar-bottom">
@@ -130,7 +131,7 @@ function render(){
     </aside>
     ${S.moreOpen?'<button class="mobile-scrim" data-act="menu" aria-label="Close navigation"></button>':''}
     <main class="main">
-      <header class="topbar"><a href="/" class="wordmark mobile-brand">wedditors</a><span class="breadcrumbs">Workspace / ${esc(nav.find(x=>x[0]===S.page)?.[1])}</span>
+      <header class="topbar">${brand('mobile-brand')}<span class="breadcrumbs">Workspace / ${esc(nav.find(x=>x[0]===S.page)?.[1])}</span>
         <div class="top-actions"><span class="small muted">${fmtDate(today())}</span>
           <button class="icon-btn" data-act="refresh" aria-label="Refresh workspace">${icon('refresh')}</button>
           <button class="icon-btn" data-act="notifications" aria-label="Notifications">${icon('bell')}${S.data.notifications.some(n=>!n.read)?'<span class="dot"></span>':''}</button>

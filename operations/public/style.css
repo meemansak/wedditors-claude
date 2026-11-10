@@ -85,3 +85,39 @@ progress.progress{display:block;border:0;appearance:none}progress::-webkit-progr
   #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
   dialog{width:calc(100% - 24px);max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:17px}
 }
+
+.wordmark{display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:100%;line-height:1}
+.wordmark img{display:block;width:40px;height:auto;flex:none}
+.login-story .wordmark,.sidebar .wordmark{position:relative;z-index:1}
+.sidebar .wordmark{margin-inline:9px}
+.sidebar .wordmark img{width:32px}
+.initial .wordmark img,.login-form .wordmark img,.mobile-brand img{
+  padding:6px;background:var(--green);border-radius:9px
+}
+.wordmark.mobile-brand{display:none}
+
+@media(max-width:760px){
+  .wordmark.mobile-brand{display:inline-flex;gap:7px;font-size:29px;letter-spacing:-1px}
+  .mobile-brand img{width:35px}
+  .topbar{gap:6px}
+  .login-story{
+    min-height:0;gap:20px;
+    padding:calc(21px + env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 22px max(22px,env(safe-area-inset-left))
+  }
+  .login-story .wordmark img{width:34px}
+  .login-story h1{font-size:clamp(32px,9vw,42px);margin:9px 0 0}
+  .login-story h1 br{display:none}
+  .login-form{padding:27px max(22px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+  .login-form h2{font-size:clamp(30px,8vw,36px);margin-top:12px}
+  .login-form form{margin-top:20px}
+  .login-form .field input{min-height:48px}
+  .login-form .btn.full{min-height:48px}
+  .sidebar .sidebar-head{gap:8px}
+}
+
+@media(max-width:360px){
+  .wordmark.mobile-brand{gap:5px;font-size:23px}
+  .mobile-brand img{width:29px;padding:5px}
+  .topbar{gap:4px}
+  .top-actions{gap:2px}
+}
