@@ -45,6 +45,21 @@ test('editor is scoped to assignments and cannot fetch client revenue or grant i
  assert.equal((await e.req('/api/users/e','PATCH',{grants:['finance.client']})).status,403);
  assert.equal((await e.req('/api/projects/'+f.p1+'/finance','PATCH',{version:2,clientAmount:0})).status,403);
 });
+test('only admins can trash and restore a project without losing its messages',async t=>{
+ const f=await setup(t),a=await f.agent('a'),e=await f.agent('e');
+ await e.req('/api/projects/'+f.p1+'/messages','POST',{audience:'internal',body:'Keep this discussion'});
+ assert.equal((await e.req('/api/projects/'+f.p1+'/trash','PATCH',{trashed:true,confirmName:'First Wedding'})).status,403);
+ assert.equal((await a.req('/api/projects/'+f.p1+'/trash','PATCH',{trashed:true,confirmName:'Wrong'})).status,400);
+ await f.store.transaction(s=>s.put('sheetOutbox',{id:'sheet-outbox-'+f.p1,projectId:f.p1,state:'pending'}));
+ assert.equal((await a.req('/api/projects/'+f.p1+'/trash','PATCH',{trashed:true,confirmName:'First Wedding'})).status,409);
+ await f.store.transaction(s=>s.remove('sheet-outbox-'+f.p1));
+ assert.equal((await a.req('/api/projects/'+f.p1+'/trash','PATCH',{trashed:true,confirmName:'First Wedding'})).status,200);
+ assert.equal((await e.req('/api/projects/'+f.p1)).status,404);
+ assert.equal((await e.req('/api/bootstrap')).data.trashedProjects.length,0);
+ assert.equal((await a.req('/api/bootstrap')).data.trashedProjects[0].name,'First Wedding');
+ assert.equal((await a.req('/api/projects/'+f.p1+'/trash','PATCH',{trashed:false})).status,200);
+ assert.equal((await e.req('/api/projects/'+f.p1)).data.messages[0].body,'Keep this discussion');
+});
 test('payout details and QR belong only to the editor and admin',async t=>{
  const f=await setup(t),e=await f.agent('e'),other=await f.agent('e2'),client=await f.agent('c'),admin=await f.agent('a');
  const qr=Buffer.from('89504e470d0a1a0a','hex').toString('base64');

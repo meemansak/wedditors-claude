@@ -33,6 +33,13 @@ export async function demoApi(url,{method='GET',body={}}={}){
    state.put('payoutDetails',{id:'demo-payout-'+u.id,upi:String(body.upi||''),accountName:String(body.accountName||''),bank:String(body.bank||''),accountNumber:String(body.accountNumber||''),ifsc:String(body.ifsc||'')});result={ok:true};
   }
   else if(url==='/api/bootstrap')result={demo:true,user:publicUser(u),stages:STAGES,roles:ROLES,permissions:PERMISSIONS,currencies:CURRENCIES,clients:['admin','manager'].includes(u.role)?state.all('client').filter(c=>!c.trashedAt):state.all('client').filter(c=>c.id===u.clientId&&!c.trashedAt).map(c=>({id:c.id,name:c.name})),trashedClients:u.role==='admin'?state.all('client').filter(c=>c.trashedAt):[],users:u.role==='admin'?state.all('user').map(adminUser):u.role==='client'?[]:state.all('user').filter(a=>a.role!=='client').map(a=>({id:a.id,name:displayName(a),role:a.role})),projects:state.all('project').filter(p=>visible(u,p,state)).map(p=>viewProject(state,u,p)),notifications:state.all('notification').filter(n=>n.userId===u.id).slice(-100).reverse(),imports:[],sync:{configured:false,lastBatches:[]}};
+  else if(/^\/api\/projects\/[^/]+\/trash$/.test(url)&&method==='PATCH'){
+   if(u.role!=='admin')throw Error('Admin view only.');
+   const p=state.get(url.split('/')[3],'project');if(!p)throw Error('Project not found.');
+   if(body.trashed&&body.confirmName!==p.name)throw Error('Confirm the project name.');
+   if(!body.trashed&&state.get(p.clientId,'client')?.trashedAt)throw Error('Restore the studio first.');
+   p.trashedAt=body.trashed?new Date().toISOString():'';p.version++;result={ok:true};
+  }
   else if(url==='/api/logout')result={ok:true};
   else if(url==='/api/notifications/read'){for(const n of state.all('notification'))if(n.userId===u.id)n.read=true;result={ok:true};}
   else if(url==='/api/audit'){if(u.role!=='admin')throw Error('Admin view only.');result={entries:state.all('audit').slice(-100).reverse()};}
@@ -63,6 +70,7 @@ export async function demoApi(url,{method='GET',body={}}={}){
    else if(action==='payments'&&method==='POST')result=addPayment(state,u,id,body);
    else throw Error('Unavailable in this preview.');
   }
+  if(url==='/api/bootstrap')result.trashedProjects=u.role==='admin'?state.all('project').filter(p=>p.trashedAt).map(p=>({id:p.id,name:p.name,clientName:state.get(p.clientId,'client')?.name||'',trashedAt:p.trashedAt,studioTrashed:!!state.get(p.clientId,'client')?.trashedAt})):[];
   persist();return structuredClone(result);
  }catch(error){state=new State(snapshot);throw error;}
 }

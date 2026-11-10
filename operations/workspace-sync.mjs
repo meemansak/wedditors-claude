@@ -48,7 +48,7 @@ export function setSyncEnabled(s, actor, enabled, configured) {
 export function connectorControl(s) {
   const c = getControl(s);
   c.connectorSeenAt = new Date().toISOString();
-  return {ok:true, enabled:c.enabled, generation:c.generation, fingerprint:c.fingerprint||'',writes:c.enabled?s.all('sheetOutbox').filter(x=>x.state==='pending').slice(0,50).map(({id,revision,key,tabId,expected,fields})=>({id,revision,key,tabId,expected,fields})):[]};
+  return {ok:true, enabled:c.enabled, generation:c.generation, fingerprint:c.fingerprint||'',writes:c.enabled?s.all('sheetOutbox').filter(x=>x.state==='pending'&&!s.get(x.projectId,'project')?.trashedAt).slice(0,50).map(({id,revision,key,tabId,expected,fields})=>({id,revision,key,tabId,expected,fields})):[]};
 }
 
 export function acknowledgeSheetWrite(s,data) {
@@ -234,8 +234,10 @@ export function receiveWorkspace(s, data) {
     if(studio.trashedAt)return;
     const source=editor||client;
     const field=client?'sheetClientKey':'sheetEditorKey';
-    let p=matchProject(projects,studio,client||editor,field);
+    const matchable=projects.filter(p=>!p.trashedAt||p.sourceKey||p.sheetClientKey||p.sheetEditorKey);
+    let p=matchProject(matchable,studio,client||editor,field);
     if(p===false||p&&assignments.has(p.id)){summary.conflicts++;return;}
+    if(p?.trashedAt){assignments.add(p.id);return;}
     let user=editor ? tabs.get(editor.tabId) : undefined;
     if(!user&&client?.editorLabel) user=s.all('user').find(u=>u.role==='editor'&&normalized(u.sourceLabel||u.name)===normalized(client.editorLabel));
     if(user&&!user.active&&!(user.directoryOnly&&user.directoryStatus==='available')) user=undefined;

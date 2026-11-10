@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {memoryStore} from '../store.mjs';
 import {createProject, importEditorNames, ownUser, updateProfile, updateProject, viewProject, visible} from '../domain.mjs';
-import {provisionEditorLogins, setStudioTrash} from '../administration.mjs';
+import {provisionEditorLogins, setStudioTrash, setProjectTrash} from '../administration.mjs';
 import {verifyPassword} from '../security.mjs';
 import {acknowledgeSheetWrite, connectorControl, EDITOR_BOOK, receiveWorkspace, setSyncEnabled} from '../workspace-sync.mjs';
 
@@ -97,5 +97,19 @@ test('Sheet updates are queued against source values, preserve conflicts and reo
   const write=connectorControl(s).writes[0];assert.equal(write.expected.status,'Re-Editing');
   assert.equal(acknowledgeSheetWrite(s,{generation,id:write.id,revision:write.revision,result:'applied'}).ok,true);
   assert.equal(connectorControl(s).writes.length,0);assert.equal(s.get(p.id).sheetApplied.progress,70);
+ });
+});
+
+test('an app-only trashed project does not block Sheet import, while a linked trashed project stays hidden',async()=>{
+ const store=memoryStore();
+ await store.transaction(s=>{
+  s.put('client',{id:'studio',name:'Studio'});const created=createProject(s,admin,{name:'Couple',clientId:'studio'});
+  setProjectTrash(s,admin,created.id,{trashed:true,confirmName:'Couple'});
+  setSyncEnabled(s,admin,true,true);const generation=connectorControl(s).generation;
+  const snapshot={generation,fingerprint:'one',studios:[{name:'Studio',bookId:'book'}],editors:[],clientProjects:[{key:'stable',bookId:'book',name:'Couple',closed:false,status:'Editing'}],editorProjects:[]};
+  receiveWorkspace(s,snapshot);assert.equal(s.all('project').length,2);
+  const linked=s.all('project').find(p=>p.id!==created.id);assert.equal(linked.sheetClientKey,'stable');
+  setProjectTrash(s,admin,linked.id,{trashed:true,confirmName:'Couple'});
+  receiveWorkspace(s,{...snapshot,fingerprint:'two'});assert.equal(s.all('project').length,2);assert.equal(visible(admin,linked,s),false);
  });
 });

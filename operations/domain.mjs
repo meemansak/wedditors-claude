@@ -8,7 +8,7 @@ export const CURRENCIES=['INR','USD','EUR','GBP','CAD','AUD','NZD','NPR'];
 export const PERMISSIONS=['project.create','project.edit','project.assign','project.progress','project.submit','project.qc','project.review','message.internal','message.client','finance.client','finance.editor','finance.write'];
 const defaults={admin:PERMISSIONS,manager:['project.create','project.edit','project.assign','project.progress','project.submit','message.internal','message.client'],qc:['project.qc','message.internal'],editor:['project.progress','project.submit','message.internal','finance.editor'],client:['project.review','message.client','finance.client']};
 export const can=(u,p)=>u.role==='admin'||((u.grants||[]).includes(p)||defaults[u.role]?.includes(p))&&!(u.denied||[]).includes(p);
-export function visible(u,p,s) {return !s?.get(p.clientId,'client')?.trashedAt&&(u.role==='admin'||u.role==='manager'&&p.managerId===u.id||u.role==='qc'&&p.qcId===u.id||u.role==='editor'&&p.editorId===u.id||u.role==='client'&&!!u.clientId&&p.clientId===u.clientId);}
+export function visible(u,p,s) {return !p.trashedAt&&!s?.get(p.clientId,'client')?.trashedAt&&(u.role==='admin'||u.role==='manager'&&p.managerId===u.id||u.role==='qc'&&p.qcId===u.id||u.role==='editor'&&p.editorId===u.id||u.role==='client'&&!!u.clientId&&p.clientId===u.clientId);}
 export function access(s,u,id) {const p=s.get(id,'project');if(!p||!visible(u,p,s))fail(404,'Project not found.');return p;}
 export function displayName(u) {
   if(!u)return '';

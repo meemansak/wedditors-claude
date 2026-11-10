@@ -21,6 +21,20 @@ export function setStudioTrash(s, actor, id, {trashed, confirmName}={}) {
   return {ok:true};
 }
 
+export function setProjectTrash(s,actor,id,{trashed,confirmName}={}) {
+  requireAdmin(actor);
+  const p=s.get(id,'project');if(!p)fail(404,'Project not found.');
+  if(typeof trashed!=='boolean')fail(400,'Choose move to Trash or restore.');
+  if(trashed===Boolean(p.trashedAt))return {ok:true};
+  if(trashed&&confirmName!==p.name)fail(400,'Confirm the project name to move it to Trash.');
+  if(trashed&&s.get('sheet-outbox-'+id,'sheetOutbox')?.state==='pending')fail(409,'Wait for the pending Sheet update to finish before moving this project to Trash.');
+  if(!trashed&&s.get(p.clientId,'client')?.trashedAt)fail(409,'Restore this project’s studio first.');
+  p.trashedAt=trashed?new Date().toISOString():'';
+  p.version++;p.updatedAt=new Date().toISOString();
+  audit(s,actor,trashed?'Project moved to Trash':'Project restored',id,p.name);
+  return {ok:true};
+}
+
 export const firstNameKey = name => String(name).trim().split(/\s+/)[0].normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 export async function provisionEditorLogins(s, actor, data) {

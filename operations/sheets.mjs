@@ -37,5 +37,5 @@ export function approveImport(s,u,id,data) {
 }
 export function exportUpdates(s) {
   // No revenue, payouts, links, notes or credentials in this reporting export.
-  return {ok:true,updatedAt:new Date().toISOString(),projects:s.all('project').filter(p=>!s.get(p.clientId,'client')?.trashedAt).map(p=>({id:p.id,sourceKey:p.sourceKey||'',name:p.name,client:s.get(p.clientId,'client')?.name||'',editor:displayName(s.get(p.editorId,'user')),stage:p.stage,progress:p.progress,internalDeadline:p.internalDeadline,clientDeadline:p.clientDeadline,version:p.version,updatedAt:p.updatedAt}))};
+  return {ok:true,updatedAt:new Date().toISOString(),projects:s.all('project').filter(p=>!p.trashedAt&&!s.get(p.clientId,'client')?.trashedAt).map(p=>({id:p.id,sourceKey:p.sourceKey||'',name:p.name,client:s.get(p.clientId,'client')?.name||'',editor:displayName(s.get(p.editorId,'user')),stage:p.stage,progress:p.progress,internalDeadline:p.internalDeadline,clientDeadline:p.clientDeadline,version:p.version,updatedAt:p.updatedAt}))};
 }

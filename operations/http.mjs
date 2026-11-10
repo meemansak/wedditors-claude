@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {HttpError,fail,token,digest,hashPassword,verifyPassword,text,verifySignature} from './security.mjs';
 import {STAGES,ROLES,PERMISSIONS,CURRENCIES,adminUser,displayName,ownUser,updateProfile,payoutDetails,updatePayoutDetails,visible,viewProject,createUser,updateUser,createProject,updateProject,addMessage,review,setFinance,addPayment,detail,audit,importEditorNames} from './domain.mjs';
 import {receiveSnapshot,approveImport,exportUpdates} from './sheets.mjs';
-import {provisionEditorLogins, setStudioTrash} from './administration.mjs';
+import {provisionEditorLogins, setStudioTrash, setProjectTrash} from './administration.mjs';
 import {syncStatus, setSyncEnabled, connectorControl, receiveWorkspace, acknowledgeSheetWrite} from './workspace-sync.mjs';
 
 const publicRoot=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');
@@ -92,6 +92,7 @@ export function createApp({store,origin,secure=true,sheetsSecret='',clock=()=>Da
     trashedClients:u.role==='admin'?s.all('client').filter(c=>c.trashedAt):[],
     users:u.role==='admin'?s.all('user').map(adminUser):['manager','qc','editor'].includes(u.role)?s.all('user').filter(v=>(v.active||v.directoryOnly&&v.directoryStatus==='available')&&v.role!=='client').map(v=>({id:v.id,name:displayName(v),role:v.role,active:v.active,directoryOnly:!!v.directoryOnly,directoryStatus:v.directoryStatus||''})):[],
     projects:s.all('project').filter(p=>visible(u,p,s)).map(p=>viewProject(s,u,p)),
+    trashedProjects:u.role==='admin'?s.all('project').filter(p=>p.trashedAt).map(p=>({id:p.id,name:p.name,clientName:s.get(p.clientId,'client')?.name||'',trashedAt:p.trashedAt,studioTrashed:!!s.get(p.clientId,'client')?.trashedAt})):[],
     notifications:s.all('notification').filter(n=>n.userId===u.id&&(!n.projectId||s.get(n.projectId,'project')&&visible(u,s.get(n.projectId,'project'),s))).slice(-100).reverse(),
     imports:u.role==='admin'?s.all('import'):[],sync:u.role==='admin'?{configured:!!sheetsSecret,...syncStatus(s),lastBatches:s.all('syncBatch').slice(-10)}:undefined}));
   api('post','/api/clients',(s,u,req)=>{if(u.role!=='admin')fail(403,'Admin access required.');const name=text(req.body.name,'studio name',200,true);if(s.all('client').some(c=>c.name.toLowerCase()===name.toLowerCase()))fail(409,'Studio already exists.');const c=s.put('client',{name,sop:text(req.body.sop??'','client SOP',6000),createdAt:new Date().toISOString()});audit(s,u,'Studio created','',name);return c;});
@@ -103,6 +104,7 @@ export function createApp({store,origin,secure=true,sheetsSecret='',clock=()=>Da
   api('post','/api/users',(s,u,req)=>createUser(s,u,req.body));
   api('patch','/api/users/:id',(s,u,req)=>updateUser(s,u,req.params.id,req.body));
   api('post','/api/projects',(s,u,req)=>createProject(s,u,req.body));
+  api('patch','/api/projects/:id/trash',(s,u,req)=>setProjectTrash(s,u,req.params.id,req.body));
   api('get','/api/projects/:id',(s,u,req)=>detail(s,u,req.params.id));
   api('patch','/api/projects/:id',(s,u,req)=>updateProject(s,u,req.params.id,req.body));
   api('post','/api/projects/:id/messages',(s,u,req)=>addMessage(s,u,req.params.id,req.body));
