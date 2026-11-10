@@ -15,7 +15,10 @@ const overdue=p=>!closed(p)&&(p.internalDeadline||p.clientDeadline)&&((p.interna
 const badge=stage=>`<span class="pill ${stage.includes('QC')||stage.includes('Review')?'qc':stage.includes('Client')?'client':stage.includes('Changes')||stage==='On Hold'?'warn':stage==='Delivered'||stage==='Closed'?'done':''}">${esc(stage)}</span>`;
 function toast(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),5500);}
 async function api(url,options={}){return demoApi(url,options);}
-function input(key,label,value='',type='text',required=false,extra=''){return `<label class="field"><span>${esc(label)}</span><input name="${key}" type="${type}" value="${esc(value)}" ${required?'required':''} ${extra}></label>`;}
+function input(key,label,value='',type='text',required=false,extra=''){
+  const address=type==='url';
+  return `<label class="field"><span>${esc(label)}</span><input name="${key}" type="${address?'text':type}" value="${esc(value)}" ${required?'required':''} ${address?'inputmode="url" spellcheck="false" placeholder="wedditors.com"':''} ${extra}></label>`;
+}
 function area(key,label,value='',required=false){return `<label class="field"><span>${esc(label)}</span><textarea name="${key}" ${required?'required':''} maxlength="6000">${esc(value)}</textarea></label>`;}
 function select(key,label,options,value='',required=false){return `<label class="field"><span>${esc(label)}</span><select name="${key}" ${required?'required':''}>${options.map(o=>{const v=typeof o==='string'?o:o.id,l=typeof o==='string'?o:o.name;return `<option value="${esc(v)}" ${v===value?'selected':''}>${esc(l)}</option>`;}).join('')}</select></label>`;}
 const err='<p class="error" role="alert"></p>';

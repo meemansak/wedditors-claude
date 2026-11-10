@@ -7,7 +7,15 @@ export function text(value,label,max=500,required=false) {
 }
 export function link(value,label='link') {
   const result=text(value??'',label,2000);if(!result)return '';
-  try {const u=new URL(result);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error();}catch{fail(400,`Enter a complete http or https ${label}.`);}return result;
+  const explicit=/^https?:\/\//i.test(result);
+  const url=explicit?result:`https://${result}`;
+  try {
+    if(/[\\\t\r\n]/.test(result))throw Error();
+    if(!explicit&&!/^[^\s/:?#@]+\.[^\s/:?#@]+(?::\d+)?(?:[/?#]|$)/u.test(result))throw Error();
+    const parsed=new URL(url);
+    if(!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password)throw Error();
+  }catch{fail(400,`Enter a valid web address for ${label}, such as wedditors.com.`);}
+  return url;
 }
 export function money(value,label) {
   if(value===''||value===null||typeof value==='boolean')fail(400,`Check ${label}.`);

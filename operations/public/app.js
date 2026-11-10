@@ -18,7 +18,10 @@ async function api(url,{method='GET',body}={}){
  let result;try{result=await res.json();}catch{throw Error('Could not reach the app. Check your connection and try again.');}
  if(!res.ok){if(res.status===401&&url!=='/api/login'){S.user=null;S.csrf='';S.data=null;S.project=null;modal.close();login();}throw Error(result.error||'Please try again.');}return result;
 }
-function input(key,label,value='',type='text',required=false,extra=''){return `<label class="field"><span>${esc(label)}</span><input name="${key}" type="${type}" value="${esc(value)}" ${required?'required':''} ${extra}></label>`;}
+function input(key,label,value='',type='text',required=false,extra=''){
+  const address=type==='url';
+  return `<label class="field"><span>${esc(label)}</span><input name="${key}" type="${address?'text':type}" value="${esc(value)}" ${required?'required':''} ${address?'inputmode="url" spellcheck="false" placeholder="wedditors.com"':''} ${extra}></label>`;
+}
 function area(key,label,value='',required=false){return `<label class="field"><span>${esc(label)}</span><textarea name="${key}" ${required?'required':''} maxlength="6000">${esc(value)}</textarea></label>`;}
 function select(key,label,options,value='',required=false){return `<label class="field"><span>${esc(label)}</span><select name="${key}" ${required?'required':''}>${options.map(o=>{const v=typeof o==='string'?o:o.id,l=typeof o==='string'?o:o.name;return `<option value="${esc(v)}" ${v===value?'selected':''}>${esc(l)}</option>`;}).join('')}</select></label>`;}
 const err='<p class="error" role="alert"></p>';

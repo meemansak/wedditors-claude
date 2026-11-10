@@ -144,6 +144,22 @@ test('temporary passwords must change, and changed passwords invalidate old pass
 test('denied feature permissions block mutations even for assigned editors',async t=>{
  const f=await setup(t);await f.store.transaction(s=>{s.get('e').denied=['project.progress','message.internal'];});const e=await f.agent('e');assert.equal((await e.req('/api/projects/'+f.p1,'PATCH',{version:1,progress:25})).status,403);assert.equal((await e.req('/api/projects/'+f.p1+'/messages','POST',{audience:'internal',body:'blocked'})).status,403);
 });
+test('project and attachment links accept bare domains and store complete web addresses',async t=>{
+ const f=await setup(t),a=await f.agent('a');
+ const {status,data:p}=await a.req('/api/projects','POST',{
+   name:'Link test',clientId:'c1',footageLink:'wedditors.com',referenceLink:'www.wedditors.com/guide?ref=studio'
+ });
+ assert.equal(status,200);
+ assert.equal(p.footageLink,'https://wedditors.com');
+ assert.equal(p.referenceLink,'https://www.wedditors.com/guide?ref=studio');
+ const update=await a.req('/api/projects/'+p.id,'PATCH',{version:p.version,deliveryLink:'wedditors.com/review'});
+ assert.equal(update.data.deliveryLink,'https://wedditors.com/review');
+ const message=await a.req('/api/projects/'+p.id+'/messages','POST',{audience:'internal',body:'Reference',link:'wedditors.com/files'});
+ assert.equal(message.data.link,'https://wedditors.com/files');
+ for(const value of ['QC Notes','/folder','ftp://wedditors.com','javascript:alert(1)','https://a:b@wedditors.com']){
+   assert.equal((await a.req('/api/projects/'+p.id,'PATCH',{version:update.data.version,footageLink:value})).status,400);
+ }
+});
 test('invalid links, malformed money, invalid dates and unknown fields are rejected',async t=>{
  const f=await setup(t),a=await f.agent('a');for(const body of [{footageLink:'javascript:alert(1)'},{internalDeadline:'2026-02-30'},{clientDeadline:'not-a-date'},{clientAmount:99}])assert.equal((await a.req('/api/projects/'+f.p1,'PATCH',{version:1,...body})).status,400);
  for(const value of [-1,'abc',1.001,true,null])assert.equal((await a.req('/api/projects/'+f.p1+'/finance','PATCH',{version:1,clientAmount:value})).status,400);
