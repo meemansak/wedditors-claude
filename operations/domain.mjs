@@ -82,6 +82,14 @@ export async function createUser(s,actor,data) {
 export async function updateUser(s,actor,id,data) {
   if(actor.role!=='admin')fail(403,'Admin access required.');const u=s.get(id,'user');if(!u)fail(404,'Account not found.');
   if(data.role!==undefined||data.clientId!==undefined)fail(400,'Account roles and studio membership are fixed. Lock this account and create the appropriate new account.');
+  if(data.username!==undefined){
+    if(u.role!=='editor')fail(400,'Only editor usernames can be changed here.');
+    const username=text(data.username,'username',100,true).toLowerCase();
+    if(!/^[a-z0-9_.@+-]{3,100}$/.test(username)||username.startsWith('imported.editor.'))fail(400,'Choose a username with at least three letters, numbers, dots or underscores.');
+    if(s.all('user').some(other=>other.id!==u.id&&other.username===username))fail(409,'This username already exists.');
+    u.username=username;
+  }
+  if(data.active===true&&u.directoryOnly&&data.password&&u.username.startsWith('imported.editor.'))fail(400,'Choose a username before enabling this editor login.');
   if(data.displayName!==undefined&&Object.keys(data).length===1){
     u.displayName=text(data.displayName,'display name',150,true);
     audit(s,actor,'Display name updated','',u.name);

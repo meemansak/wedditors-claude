@@ -26,7 +26,8 @@ test('import is admin-only, source-bound and validates the full batch before wri
 test('imported profiles require a new password to enable login',async()=>{
  const s=new State();importEditorNames(s,admin,{sourceId,names:['Anju']});const u=s.all('user')[0];
  await assert.rejects(updateUser(s,admin,u.id,{active:true}),/temporary password/);assert.equal(u.active,false);
- await updateUser(s,admin,u.id,{active:true,password:'A-unique-temporary-pass-2026'});assert.equal(u.active,true);assert.equal(u.directoryOnly,false);assert.ok(u.passwordHash);assert.equal(u.mustChange,true);
+ await assert.rejects(updateUser(s,admin,u.id,{active:true,password:'A-unique-temporary-pass-2026'}),/username/i);
+ await updateUser(s,admin,u.id,{username:'anju',active:true,password:'A-unique-temporary-pass-2026'});assert.equal(u.username,'anju');assert.equal(u.active,true);assert.equal(u.directoryOnly,false);assert.ok(u.passwordHash);assert.equal(u.mustChange,true);
 });
 test('HTTP import enforces session, CSRF and non-login status',async t=>{
  const password='A-unique-admin-password-2026',origin='http://localhost:3000';
