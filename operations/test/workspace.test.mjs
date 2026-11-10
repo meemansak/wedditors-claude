@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {memoryStore} from '../store.mjs';
-import {createProject, importEditorNames, ownUser, updateProfile, visible} from '../domain.mjs';
+import {createProject, importEditorNames, ownUser, updateProfile, updateProject, viewProject, visible} from '../domain.mjs';
 import {provisionEditorLogins, setStudioTrash} from '../administration.mjs';
 import {verifyPassword} from '../security.mjs';
-import {connectorControl, EDITOR_BOOK, receiveWorkspace, setSyncEnabled} from '../workspace-sync.mjs';
+import {acknowledgeSheetWrite, connectorControl, EDITOR_BOOK, receiveWorkspace, setSyncEnabled} from '../workspace-sync.mjs';
 
 const admin={id:'admin',name:'Admin',role:'admin'};
 
@@ -75,4 +75,27 @@ test('provisioning preserves assignment identity and separates Tanmay’s roles'
     assert.equal(editor.name,'Tanmay QC & Editing fullfilm');
     assert.equal(editor.sourceLabel,'Tanmay QC & Editing fullfilm');
   });
+});
+
+test('Sheet updates are queued against source values, preserve conflicts and reopen the same project',async()=>{
+ const store=memoryStore();
+ await store.transaction(s=>{
+  setSyncEnabled(s,admin,true,true);const generation=connectorControl(s).generation;
+  const snapshot={generation,fingerprint:'a',studios:[{name:'Studio',bookId:'book'}],editors:[{label:'Editor',tabId:'23'}],clientProjects:[{key:'one',bookId:'book',name:'Couple',closed:false,status:'Editing'}],editorProjects:[{key:'one',tabId:'23',studio:'Studio',name:'Couple',closed:false,status:'Editing',progress:10,syncVersion:1,paid:false,price:{amount:3000,currency:'INR'}}]};
+  receiveWorkspace(s,snapshot);const p=s.all('project')[0],editor=s.get(p.editorId,'user');editor.active=true;editor.directoryOnly=false;
+  updateProject(s,editor,p.id,{version:p.version,stage:'Re-Editing',progress:40});
+  const job=connectorControl(s).writes[0];assert.equal(job.key,'one');assert.equal(job.expected.progress,10);assert.equal(job.fields.progress,40);assert.equal(job.fields.status,'Re-Editing');
+  acknowledgeSheetWrite(s,{generation,id:job.id,revision:job.revision,result:'conflict',reason:'Changed in Sheet'});
+  receiveWorkspace(s,{...snapshot,fingerprint:'b',editorProjects:[{...snapshot.editorProjects[0],status:'Editing Complete',progress:30}]});
+  assert.equal(s.get(p.id).stage,'Re-Editing');assert.equal(s.get(p.id).progress,40);
+  s.remove(job.id);
+  receiveWorkspace(s,{...snapshot,fingerprint:'c',editorProjects:[{...snapshot.editorProjects[0],closed:true,paid:true}]});
+  assert.equal(s.get(p.id).stage,'Closed');assert.equal(viewProject(s,editor,s.get(p.id)).editorFinance.paid,300000);
+  receiveWorkspace(s,{...snapshot,fingerprint:'d',editorProjects:[{...snapshot.editorProjects[0],status:'Re-Editing',closed:false,paid:true}]});
+  assert.equal(s.all('project').length,1);assert.equal(s.get(p.id).stage,'Re-Editing');
+  const reopened=s.get(p.id);updateProject(s,editor,p.id,{version:reopened.version,stage:'Editing',progress:70});
+  const write=connectorControl(s).writes[0];assert.equal(write.expected.status,'Re-Editing');
+  assert.equal(acknowledgeSheetWrite(s,{generation,id:write.id,revision:write.revision,result:'applied'}).ok,true);
+  assert.equal(connectorControl(s).writes.length,0);assert.equal(s.get(p.id).sheetApplied.progress,70);
+ });
 });

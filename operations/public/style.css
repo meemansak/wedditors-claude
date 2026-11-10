@@ -124,3 +124,5 @@ progress.progress{display:block;border:0;appearance:none}progress::-webkit-progr
 
 /* Keep financial figures easy to read. */
 .money{font-family:var(--sans);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:0}
+
+.payout-qr{display:block;max-width:min(240px,100%);height:auto;margin:12px 0 20px;border:1px solid var(--line);border-radius:8px}.conversation-divider{border:0;border-top:1px solid var(--line);margin:24px 0}

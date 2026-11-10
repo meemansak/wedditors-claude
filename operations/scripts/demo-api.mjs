@@ -22,6 +22,16 @@ export async function demoApi(url,{method='GET',body={}}={}){
  try{
   let result;
   if(url==='/api/me')result={user:publicUser(u),csrf:'demo-no-auth'};
+  else if(url.startsWith('/api/payout-details/')&&method==='GET'){
+   const id=url.split('/').at(-1),editor=state.get(id,'user');
+   if(!editor||editor.role!=='editor'||!(u.role==='admin'||u.role==='editor'&&u.id===id))throw Error('Payment details not found.');
+   const saved=state.get('demo-payout-'+id,'payoutDetails');result={editorId:id,editorName:displayName(editor),upi:saved?.upi||'',accountName:saved?.accountName||'',bank:saved?.bank||'',accountNumber:saved?.accountNumber||'',ifsc:saved?.ifsc||'',qrVersion:''};
+  }
+  else if(url==='/api/payout-details'&&method==='PATCH'){
+   if(u.role!=='editor')throw Error('Editor access required.');
+   if(body.qr)throw Error('QR upload is available in the real workspace, not the sample preview.');
+   state.put('payoutDetails',{id:'demo-payout-'+u.id,upi:String(body.upi||''),accountName:String(body.accountName||''),bank:String(body.bank||''),accountNumber:String(body.accountNumber||''),ifsc:String(body.ifsc||'')});result={ok:true};
+  }
   else if(url==='/api/bootstrap')result={demo:true,user:publicUser(u),stages:STAGES,roles:ROLES,permissions:PERMISSIONS,currencies:CURRENCIES,clients:['admin','manager'].includes(u.role)?state.all('client').filter(c=>!c.trashedAt):state.all('client').filter(c=>c.id===u.clientId&&!c.trashedAt).map(c=>({id:c.id,name:c.name})),trashedClients:u.role==='admin'?state.all('client').filter(c=>c.trashedAt):[],users:u.role==='admin'?state.all('user').map(adminUser):u.role==='client'?[]:state.all('user').filter(a=>a.role!=='client').map(a=>({id:a.id,name:displayName(a),role:a.role})),projects:state.all('project').filter(p=>visible(u,p,state)).map(p=>viewProject(state,u,p)),notifications:state.all('notification').filter(n=>n.userId===u.id).slice(-100).reverse(),imports:[],sync:{configured:false,lastBatches:[]}};
   else if(url==='/api/logout')result={ok:true};
   else if(url==='/api/notifications/read'){for(const n of state.all('notification'))if(n.userId===u.id)n.read=true;result={ok:true};}

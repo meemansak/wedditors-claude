@@ -28,7 +28,7 @@ const price = value => {
 
 export function syncStatus(s) {
   const c = s.get(CONTROL, 'syncControl') || empty;
-  return {enabled:c.enabled, connectorSeenAt:c.connectorSeenAt, requestedAt:c.requestedAt, completedAt:c.completedAt, summary:c.summary};
+  return {enabled:c.enabled, connectorSeenAt:c.connectorSeenAt, requestedAt:c.requestedAt, completedAt:c.completedAt, summary:c.summary,pendingWrites:s.all('sheetOutbox').filter(x=>x.state==='pending').length,writeConflicts:s.all('sheetOutbox').filter(x=>x.state==='conflict').length};
 }
 
 export function setSyncEnabled(s, actor, enabled, configured) {
@@ -48,7 +48,19 @@ export function setSyncEnabled(s, actor, enabled, configured) {
 export function connectorControl(s) {
   const c = getControl(s);
   c.connectorSeenAt = new Date().toISOString();
-  return {ok:true, enabled:c.enabled, generation:c.generation, fingerprint:c.fingerprint||''};
+  return {ok:true, enabled:c.enabled, generation:c.generation, fingerprint:c.fingerprint||'',writes:c.enabled?s.all('sheetOutbox').filter(x=>x.state==='pending').slice(0,50).map(({id,revision,key,tabId,expected,fields})=>({id,revision,key,tabId,expected,fields})):[]};
+}
+
+export function acknowledgeSheetWrite(s,data) {
+  const c=getControl(s);
+  if(!c.enabled||data.generation!==c.generation)fail(409,'Sync is paused or a newer sync was requested.');
+  const item=s.get(data.id,'sheetOutbox');
+  if(!item||item.revision!==data.revision)return {ok:true,stale:true};
+  if(data.result==='conflict'){item.state='conflict';item.error=optional(data.reason,'sync conflict',350);return {ok:true};}
+  if(data.result!=='applied')fail(400,'Unknown write result.');
+  const p=s.get(item.projectId,'project');
+  if(p?.sheetEditorSnapshot){Object.assign(p.sheetEditorSnapshot,item.fields);p.sheetApplied||={};if(item.fields.progress!==undefined)p.sheetApplied.progress=item.fields.progress;if(item.fields.status!==undefined)p.sheetApplied.stage=p.stage;}
+  s.remove(item.id);c.fingerprint='';return {ok:true};
 }
 
 function readRow(row, editor) {
@@ -59,7 +71,7 @@ function readRow(row, editor) {
     name:nonempty(row.name,'project name',500), key:nonempty(row.key,'source row key',500), closed:row.closed,
     status:optional(row.status,'source status',200), progress:row.progress??null, price:price(row.price),
     deliverables:optional(row.deliverables,'deliverables',1000),
-    ...(editor ? {tabId:nonempty(row.tabId,'editor tab ID',100),studio:optional(row.studio,'studio',200)}
+    ...(editor ? {tabId:nonempty(row.tabId,'editor tab ID',100),studio:optional(row.studio,'studio',200),syncVersion:row.syncVersion===1?1:0,paid:typeof row.paid==='boolean'?row.paid:null}
       : {bookId:nonempty(row.bookId,'client spreadsheet ID',150),editorLabel:optional(row.editorLabel,'editor name',150)})
   };
 }
@@ -118,12 +130,8 @@ function matchProject(projects, studio, row, field) {
 
 function workflowStage(status) {
   const key=normalized(status);
-  if (['editing complete','re editing complete','under review'].includes(key)) return 'Manager Review';
-  if (['editing','re editing'].includes(key)) return 'Editing';
-  if (['downloaded','downloading'].includes(key)) return 'Downloading';
-  if (['on hold','hold'].includes(key)) return 'On Hold';
-  if (/client.*(?:revisions|notes)/.test(key)) return 'Client Revisions';
-  return 'Assigned';
+  const stages={'uploaded on dropbox':'Uploaded on Dropbox','downloading':'Downloading','downloaded':'Downloaded','waiting on song':'Waiting on song','on hold':'On Hold','hold':'On Hold','editing':'Editing','editing complete':'Editing Complete','re editing':'Re-Editing','re editing complete':'Re-Editing Complete','under review':'Under Review','under qc changes':'Under QC Changes',"client s notes recieved":"Client's Notes Recieved","editing on client s notes":"Editing on Client's Notes",'delivered to client':'Delivered','client closed can be deleted':'Closed'};
+  return stages[key]||'Assigned';
 }
 
 function applyPrice(s,p,kind,incoming,summary) {
@@ -152,20 +160,26 @@ function applySources(s,p,client,editor,editorUser,summary,isNew) {
     if (p.editorId && (p.editorAmount || sumPayments(s,p.id,'editor') || p.editorId!==p.sheetApplied.editorId)) summary.conflicts++;
     else {p.editorId=editorId;p.sheetApplied.editorId=editorId;}
   } else if (editorId && editorId===p.editorId) p.sheetApplied.editorId=editorId;
+  if(editor && editor.syncVersion===1 && editorId && editorId===p.editorId){
+    p.sheetEditorSnapshot={key:editor.key,tabId:editor.tabId,status:editor.status,progress:editor.progress,closed:editor.closed};
+    if(editor.paid!==null)p.sheetEditorPaid=editor.paid;
+  }
   const priorClosed=p.sheetClosed;
   p.sheetClosed=source.closed;
   p.sheetStatus=source.status;
-  if (source.closed && p.stage!=='Closed') {
+  const unsent=s.get('sheet-outbox-'+p.id,'sheetOutbox');
+  if (!unsent && source.closed && p.stage!=='Closed') {
     p.sheetStageBeforeClose=p.stage;
     p.stage='Closed';
-  } else if (!source.closed && priorClosed===true && p.stage==='Closed' && p.sheetStageBeforeClose) {
-    p.stage=p.sheetStageBeforeClose;
+  } else if (!unsent && !source.closed && priorClosed===true && p.stage==='Closed') {
+    p.stage=workflowStage(source.status);
+    p.sheetApplied.stage=p.stage;
     delete p.sheetStageBeforeClose;
-  } else if (!source.closed && (isNew || p.stage===workflowStage(source.status) || ['Assigned','Downloading','Editing','On Hold','Manager Review','Client Revisions'].includes(p.stage) && p.stage===p.sheetApplied.stage)) {
+  } else if (!unsent && !source.closed && (isNew || p.stage===workflowStage(source.status) || p.stage===p.sheetApplied.stage)) {
     p.stage=workflowStage(source.status);
     p.sheetApplied.stage=p.stage;
   }
-  if (source.progress!==null && (isNew||p.progress===p.sheetApplied.progress||p.progress===source.progress||!p.progress&&p.sheetApplied.progress===undefined)) {
+  if (!unsent && source.progress!==null && (isNew||p.progress===p.sheetApplied.progress||p.progress===source.progress||!p.progress&&p.sheetApplied.progress===undefined)) {
     p.progress=source.progress;
     p.sheetApplied.progress=source.progress;
   }

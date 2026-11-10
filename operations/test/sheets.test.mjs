@@ -52,3 +52,14 @@ test('sheet parsing preserves stable IDs, currency, and explicit open flags',()=
  assert.equal(rows[0].price.amount,250);
  assert.equal(rows[0].price.currency,'CAD');
 });
+test('editor write resolves a unique row, preserves formulas and rejects changed cells',()=>{
+ const {ctx}=context();const grid=[['Project Name','_Wedditors Project ID','Final Editing Progress %','Project Status','Client Closed'],['Sample (Studio)','stable',10,'Editing',false]];
+ const sheet={getLastRow:()=>2,getLastColumn:()=>5,getSheetId:()=>23,getName:()=>'Editor',isSheetHidden:()=>false,getRange:(row,col,n,m)=>{
+  if(row===1&&col===1)return {getValues:()=>grid};
+  if(n===1&&m===1&&row===2&&col===3)return {getNumberFormats:()=>[['0']],getFormula:()=>'',getNumberFormat:()=>'0',setValue:v=>grid[row-1][col-1]=v};
+  return {getNumberFormats:()=>[['0']],getFormula:()=>'',getNumberFormat:()=>'0',setValue:v=>grid[row-1][col-1]=v};
+ }};
+ const book={getSheets:()=>[sheet]},job={tabId:'23',key:'stable',expected:{status:'Editing',progress:10,closed:false},fields:{status:'Re-Editing',progress:40,closed:false}};
+ ctx.writeEditorUpdate_(book,job);assert.equal(grid[1][2],40);assert.equal(grid[1][3],'Re-Editing');
+ grid[1][3]='Under Review';assert.throws(()=>ctx.writeEditorUpdate_(book,job),/changed/);assert.equal(grid[1][3],'Under Review');
+});

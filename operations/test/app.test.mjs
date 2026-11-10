@@ -45,6 +45,15 @@ test('editor is scoped to assignments and cannot fetch client revenue or grant i
  assert.equal((await e.req('/api/users/e','PATCH',{grants:['finance.client']})).status,403);
  assert.equal((await e.req('/api/projects/'+f.p1+'/finance','PATCH',{version:2,clientAmount:0})).status,403);
 });
+test('payout details and QR belong only to the editor and admin',async t=>{
+ const f=await setup(t),e=await f.agent('e'),other=await f.agent('e2'),client=await f.agent('c'),admin=await f.agent('a');
+ const qr=Buffer.from('89504e470d0a1a0a','hex').toString('base64');
+ const saved=await e.req('/api/payout-details','PATCH',{upi:'editor@example',accountName:'Editor',bank:'Example bank',accountNumber:'12345',ifsc:'TEST0000000',qr:{data:qr}});
+ assert.equal(saved.status,200);assert.equal((await admin.req('/api/payout-details/e')).data.upi,'editor@example');
+ assert.equal((await other.req('/api/payout-details/e')).status,404);assert.equal((await client.req('/api/payout-details/e')).status,404);
+ assert.equal((await admin.req('/api/bootstrap')).data.users.find(u=>u.id==='e').upi,undefined);
+ assert.equal((await other.req('/api/payout-qr/e')).status,404);
+});
 test('Sheet names are admin-only and a display-name edit preserves the editor session and sync identity',async t=>{
  const f=await setup(t),label='Editor Name (Premiere & QC)';
  await f.store.transaction(s=>{

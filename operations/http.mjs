@@ -2,10 +2,10 @@ import express from 'express';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {HttpError,fail,token,digest,hashPassword,verifyPassword,text,verifySignature} from './security.mjs';
-import {STAGES,ROLES,PERMISSIONS,CURRENCIES,adminUser,displayName,ownUser,updateProfile,visible,viewProject,createUser,updateUser,createProject,updateProject,addMessage,review,setFinance,addPayment,detail,audit,importEditorNames} from './domain.mjs';
+import {STAGES,ROLES,PERMISSIONS,CURRENCIES,adminUser,displayName,ownUser,updateProfile,payoutDetails,updatePayoutDetails,visible,viewProject,createUser,updateUser,createProject,updateProject,addMessage,review,setFinance,addPayment,detail,audit,importEditorNames} from './domain.mjs';
 import {receiveSnapshot,approveImport,exportUpdates} from './sheets.mjs';
 import {provisionEditorLogins, setStudioTrash} from './administration.mjs';
-import {syncStatus, setSyncEnabled, connectorControl, receiveWorkspace} from './workspace-sync.mjs';
+import {syncStatus, setSyncEnabled, connectorControl, receiveWorkspace, acknowledgeSheetWrite} from './workspace-sync.mjs';
 
 const publicRoot=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');
 const cookieName='wedditors_ops';
@@ -31,8 +31,10 @@ export function createApp({store,origin,secure=true,sheetsSecret='',clock=()=>Da
     return exportUpdates(s);
   }));});
   route('post','/integrations/sheets/control',async(req,res)=>{signed(req);res.json(await store.transaction(connectorControl));});
+  route('post','/integrations/sheets/write-result',async(req,res)=>{const body=signed(req);res.json(await store.transaction(s=>acknowledgeSheetWrite(s,body)));});
   route('post','/integrations/sheets/workspace',async(req,res)=>{const body=signed(req);res.json(await store.transaction(s=>receiveWorkspace(s,body)));});
   app.use('/api/profile',express.json({limit:'2100kb'}));
+  app.use('/api/payout-details',express.json({limit:'2100kb'}));
   app.use('/api',express.json({limit:'32kb'}));
   const rate=new Map();
   app.use('/api',(req,res,next)=>{
@@ -68,6 +70,12 @@ export function createApp({store,origin,secure=true,sheetsSecret='',clock=()=>Da
   const api=(method,url,fn)=>route(method,url,async(req,res)=>{const result=await store.transaction(async s=>{const {u,session}=sessionFor(s,req);return fn(s,u,req,session);});res.json(result??{ok:true});});
   api('get','/api/me',(s,u,req,session)=>({user:ownUser(u),csrf:session.csrf}));
   api('patch','/api/profile',(s,u,req)=>({user:updateProfile(s,u,req.body)}));
+  api('get','/api/payout-details/:id',(s,u,req)=>payoutDetails(s,u,req.params.id));
+  api('patch','/api/payout-details',(s,u,req)=>updatePayoutDetails(s,u,req.body));
+  route('get','/api/payout-qr/:id',async(req,res)=>{
+    const image=await store.transaction(s=>{const {u}=sessionFor(s,req);payoutDetails(s,u,req.params.id);return s.get('payout-qr-'+req.params.id,'payoutQr');});
+    if(!image)fail(404,'QR image not found.');res.set('Cache-Control','private, no-store');res.type(image.mime).send(Buffer.from(image.data,'base64'));
+  });
   route('get','/api/profile/avatar',async(req,res)=>{
     const avatar=await store.transaction(s=>s.get('avatar-'+sessionFor(s,req).u.id,'avatar'));
     if(!avatar)fail(404,'Profile photo not found.');

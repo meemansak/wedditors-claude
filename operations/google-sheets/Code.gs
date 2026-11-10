@@ -58,6 +58,7 @@ function projectRows_(sheet, bookId, editor) {
     progress:column(['final editing progress','editing progress','progress']),
     status:column(['project status','editing status','status']),
     closed:column(['client closed','project close','project closed','project closed flag']),
+    paid:editor?column(['editor s payment','editors payment','editor payment']):-1,
     editor:column(['editor name','assigned editor']), username:column(['login username','username']),
     studio:column(['client studio','studio','client studio name'])
   };
@@ -99,7 +100,7 @@ function projectRows_(sheet, bookId, editor) {
       closed:/^(?:true|false)$/i.test(String(r[idx.closed]))||r[idx.closed]===1||r[idx.closed]===0
         ? isTrue(r[idx.closed]) : /^(?:client closed|closed)\b/i.test(status),
       price:cost?{amount:Math.round(r[cost.i]*100)/100,currency:cost.currency}:null,
-      ...(editor?{tabId,studio:studio.slice(0,200)}:{bookId,editorLabel:stringCell(r[idx.editor]).slice(0,150)})
+      ...(editor?{tabId,studio:studio.slice(0,200),syncVersion:1,paid:typeof r[idx.paid]==='boolean'?r[idx.paid]:null}:{bookId,editorLabel:stringCell(r[idx.editor]).slice(0,150)})
     });
   }
   return {rows, tabId, label:sheet.getName(), username:isKfp?'':usernames.size===1?[...usernames][0]:''};
@@ -126,6 +127,38 @@ function collectWorkspace_(catalog) {
   return payload;
 }
 
+// Resolve the original tab and stable key every time; never use a remembered row
+// number. Refuse ambiguous matches, formulas and cells changed since the read.
+function writeEditorUpdate_(book,job) {
+  const sheet=book.getSheets().find(t=>String(t.getSheetId())===job.tabId);
+  if(!sheet||sheet.isSheetHidden()||closedLabel(sheet.getName()))throw new Error('Editor tab is missing or unavailable.');
+  const parsed=projectRows_(sheet,EDITOR_WORKBOOK,true);
+  if(!parsed||parsed.rows.filter(r=>r.key===job.key).length!==1)throw new Error('The editor row is missing or ambiguous.');
+  const height=sheet.getLastRow(),width=Math.min(sheet.getLastColumn(),75),grid=sheet.getRange(1,1,height,width).getValues();
+  const headerRow=grid.slice(0,5).findIndex(row=>row.some(v=>['project name','project couple'].includes(normalizedHeader(v))));
+  const headers=grid[headerRow].map(normalizedHeader),col=names=>headers.findIndex(h=>names.includes(h));
+  const nameCol=col(['project name','project couple']),idCol=col(['wedditors project id','canonical key','project id']);
+  const matches=[];
+  for(let i=headerRow+1;i<grid.length;i++){
+    const raw=stringCell(grid[i][nameCol]),suffix=/\s*\(([^()]+)\)\s*$/.exec(raw),name=(suffix?raw.slice(0,suffix.index):raw).trim();
+    const key=stringCell(grid[i][idCol])||[EDITOR_WORKBOOK,job.tabId,normalizedHeader(name)].join('|');
+    if(name&&key===job.key)matches.push(i+1);
+  }
+  if(matches.length!==1)throw new Error('The editor row is missing or ambiguous.');
+  const indexes={status:col(['project status','editing status','status']),progress:col(['final editing progress','editing progress','progress']),closed:col(['client closed','project close','project closed','project closed flag'])};
+  const incoming=parsed.rows.find(r=>r.key===job.key),updates=[];
+  for(const field of Object.keys(job.fields)){
+    const index=indexes[field];if(index===undefined||index<0)throw new Error('A required Sheet column is missing.');
+    const cell=sheet.getRange(matches[0],index+1),formula=cell.getFormula(),current=incoming[field],desired=job.fields[field],expected=job.expected[field];
+    if(formula)throw new Error('A target cell contains a formula.');
+    if(current!==expected&&current!==desired)throw new Error('A Sheet cell changed after the app last read it.');
+    let value=desired;
+    if(field==='progress'&&cell.getNumberFormat().includes('%'))value=desired/100;
+    updates.push({cell,value});
+  }
+  for(const update of updates)update.cell.setValue(update.value);
+}
+
 function syncNow() {
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(1000))return;
@@ -133,8 +166,16 @@ function syncNow() {
   try{
     control=signedAppRequest_('/integrations/sheets/control',{});
     if(!control.enabled)return;
+    if(control.writes?.length){
+      const book=SpreadsheetApp.openById(EDITOR_WORKBOOK);
+      for(const job of control.writes){
+        let result='applied',reason='';
+        try{writeEditorUpdate_(book,job);}catch(error){result='conflict';reason=String(error.message||error).slice(0,350);}
+        signedAppRequest_('/integrations/sheets/write-result',{generation:control.generation,id:job.id,revision:job.revision,result,reason});
+      }
+    }
     const catalog=sourceCatalog_();
-    const fingerprint=hex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(catalog),Utilities.Charset.UTF_8));
+    const fingerprint=hex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify({connectorVersion:1,catalog}),Utilities.Charset.UTF_8));
     if(fingerprint===control.fingerprint)return;
     const snapshot=collectWorkspace_(catalog);
     signedAppRequest_('/integrations/sheets/workspace',{...snapshot,generation:control.generation,fingerprint});

@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {fail,text,link,money,hashPassword} from './security.mjs';
+import {queueProjectSheetUpdate} from './sheet-outbox.mjs';
 export const EDITOR_STAGES=['Uploaded on Dropbox','Downloading','Downloaded','Waiting on song','On Hold','Editing','Editing Complete','Re-Editing','Re-Editing Complete','Under Review','Under QC Changes',"Client's Notes Recieved","Editing on Client's Notes",'Manager Review','QC Recheck','Client Revisions','Delivered','Closed'];
 export const STAGES=[...new Set(['Assigned',...EDITOR_STAGES,'Ready for QC','QC in Progress','Changes Required','Client Review'])];
 export const ROLES=['admin','manager','qc','editor','client'];
@@ -45,6 +46,28 @@ export function updateProfile(s,u,data) {
   audit(s,u,'Profile updated');
   return ownUser(u);
 }
+export function payoutDetails(s,actor,id) {
+  const editor=s.get(id,'user');
+  if(!editor||editor.role!=='editor'||!(actor.role==='admin'||actor.id===id&&actor.role==='editor'))fail(404,'Payment details not found.');
+  const entry=s.get('payout-'+id,'payoutDetails');
+  return {editorId:id,editorName:displayName(editor),upi:entry?.upi||'',accountName:entry?.accountName||'',bank:entry?.bank||'',accountNumber:entry?.accountNumber||'',ifsc:entry?.ifsc||'',qrVersion:entry?.qrVersion||''};
+}
+export function updatePayoutDetails(s,u,data) {
+  if(u.role!=='editor')fail(403,'Editor access required.');
+  const id='payout-'+u.id,entry=s.get(id,'payoutDetails')||s.put('payoutDetails',{id,editorId:u.id});
+  for(const [key,label,max] of [['upi','UPI ID',150],['accountName','account holder',150],['bank','bank name',150],['accountNumber','account number',80],['ifsc','IFSC / bank code',40]])entry[key]=text(data[key]??'',label,max);
+  if(data.qr!==undefined){
+    if(data.qr===null){s.remove('payout-qr-'+u.id);entry.qrVersion='';}
+    else{
+      const a=data.qr;if(!a||typeof a.data!=='string'||a.data.length>2000000||!/^[A-Za-z0-9+/]+={0,2}$/.test(a.data))fail(400,'Choose a QR image up to 1.5 MB.');
+      const bytes=Buffer.from(a.data,'base64');
+      const mime=bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))?'image/png':bytes.subarray(0,3).equals(Buffer.from('ffd8ff','hex'))?'image/jpeg':bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'image/webp':'';
+      if(!mime||bytes.length>1500000)fail(400,'Choose a JPG, PNG or WebP image up to 1.5 MB.');
+      s.put('payoutQr',{id:'payout-qr-'+u.id,mime,data:bytes.toString('base64')});entry.qrVersion=randomUUID();
+    }
+  }
+  audit(s,u,'Payment details updated');return payoutDetails(s,u,u.id);
+}
 export function audit(s,u,action,projectId='',detail='') {s.put('audit',{actorId:u.id,actorName:u.name,action,projectId,detail,createdAt:new Date().toISOString()});}
 export function notify(s,p,title,exclude='',audience='internal') {
   const ids=audience==='client'?s.all('user').filter(u=>u.role==='client'&&u.clientId===p.clientId).map(u=>u.id):[p.editorId,p.qcId,p.managerId,...s.all('user').filter(u=>u.role==='admin').map(u=>u.id)];
@@ -65,7 +88,8 @@ function splitProjectNotes(notes) {
 export function viewProject(s,u,p) {
   const out={id:p.id,name:p.name,clientId:p.clientId,clientName:s.get(p.clientId,'client')?.name||'',deliverables:p.deliverables,stage:p.stage,progress:p.progress,clientDeadline:p.clientDeadline,deliveryLink:u.role==='client'?(p.clientDeliveryLink||''):(p.deliveryLink||''),version:p.version,createdAt:p.createdAt||s.all('audit').find(a=>a.projectId===p.id&&a.action==='Project created')?.createdAt||p.updatedAt,updatedAt:p.updatedAt,clientBrief:p.clientBrief||''};
   if(u.role!=='client')Object.assign(out,{editorId:p.editorId,qcId:p.qcId,managerId:p.managerId,editorName:displayName(s.get(p.editorId,'user'))||'Unassigned',qcName:displayName(s.get(p.qcId,'user'))||'Unassigned',managerName:displayName(s.get(p.managerId,'user'))||'Unassigned',priority:p.priority,internalDeadline:p.internalDeadline,footageLink:p.footageLink,referenceLink:p.referenceLink,internalNotes:u.role==='admin'?p.internalNotes:splitProjectNotes(p.internalNotes).shared,software:p.software,isTrial:p.isTrial,qcRound:p.qcRound||0});
-  if(u.role!=='client'&&(can(u,'finance.editor')||['admin','manager'].includes(u.role)&&can(u,'finance.write')))out.editorFinance={agreed:p.editorAmount||0,currency:p.editorCurrency||'INR',paid:sumPayments(s,p.id,'editor')};
+  if(u.role!=='client'){const pending=s.get('sheet-outbox-'+p.id,'sheetOutbox');out.sheetSync=pending?.state||(p.sheetEditorSnapshot?'linked':'unlinked');}
+  if(u.role!=='client'&&(can(u,'finance.editor')||['admin','manager'].includes(u.role)&&can(u,'finance.write')))out.editorFinance={agreed:p.editorAmount||0,currency:p.editorCurrency||'INR',paid:Math.max(sumPayments(s,p.id,'editor'),p.sheetEditorPaid?p.editorAmount||0:0),sheetPaid:!!p.sheetEditorPaid};
   if(u.role!=='editor'&&u.role!=='qc'&&(can(u,'finance.client')||['admin','manager'].includes(u.role)&&can(u,'finance.write')))out.clientFinance={agreed:p.clientAmount||0,currency:p.clientCurrency||'USD',paid:sumPayments(s,p.id,'client')};
   if(u.role==='admin')Object.assign(out,{sheetStatus:p.sheetStatus||'',sourceKey:p.sourceKey||''});
   return out;
@@ -144,7 +168,7 @@ export function updateProject(s,u,id,data) {
   if(metadata.some(k=>data[k]!==undefined)&&(!can(u,'project.edit')||!['admin','manager'].includes(u.role)))fail(403,'Project management access required.');
   let p=projectFields(s,u,data,old);
   if(p.clientId!==old.clientId)fail(400,'Studio membership is fixed after creation. Create a separate project for a different studio.');
-  if(p.editorId!==old.editorId){p.editorAmount=0;p.editorCurrency='INR';}
+  if(p.editorId!==old.editorId){p.editorAmount=0;p.editorCurrency='INR';delete p.sheetEditorPaid;delete p.sheetEditorSnapshot;}
   if(data.progress!==undefined){if(!can(u,'project.progress')||u.role==='client'||u.role==='qc')fail(403,'Progress access required.');if(typeof data.progress!=='number'||!Number.isInteger(data.progress)||data.progress<0||data.progress>100)fail(400,'Progress must be between 0 and 100.');p.progress=data.progress;}
   if(data.deliveryLink!==undefined&&(!can(u,'project.submit')||u.role==='client'||u.role==='qc'))fail(403,'Submission access required.');
   if(data.stage!==undefined&&data.stage!==old.stage) {
@@ -163,6 +187,7 @@ export function updateProject(s,u,id,data) {
   }
   const updateNote=text(data.updateNote??'','update notes',6000);
   if(updateNote){if(!can(u,'message.internal')||u.role==='client')fail(403,'Team messaging access required.');s.put('message',{projectId:id,authorId:u.id,authorName:displayName(u),audience:'internal',body:updateNote,link:'',createdAt:new Date().toISOString()});}
+  queueProjectSheetUpdate(s,old,p);
   p.version++;p.updatedAt=new Date().toISOString();s.put('project',p);audit(s,u,'Project updated',id,p.stage);notify(s,p,`${p.name}: ${p.stage}`,u.id);if(p.stage!==old.stage)notify(s,p,`${p.name}: ${p.stage}`,u.id,'client');return viewProject(s,u,p);
 }
 export function addMessage(s,u,id,data) {
