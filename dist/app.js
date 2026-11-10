@@ -250,7 +250,7 @@ measureExperience();
  }
  function label(){
   const playing=videos(active).every(video=>!video.paused);
-  const running=playing||root.classList.contains('is-loading');
+  const running=wantsPlay&&(playing||root.classList.contains('is-loading'));
   button.classList.toggle('is-running',running);
   button.setAttribute('aria-label',running?'Pause comparison':'Play comparison');
   root.classList.toggle('is-playing',playing);
@@ -275,7 +275,12 @@ measureExperience();
   }
   catch(error){if(token!==generation)return;pause();if(error.name!=='AbortError'&&(error.name!=='NotAllowedError'||audioSide)){feedback.hidden=false;feedback.textContent='Playback could not start. Tap play to try again.';}}
  }
- button.addEventListener('click',()=>{userChoice=true;wantsPlay=!(root.classList.contains('is-loading')||videos(active).every(v=>!v.paused));if(wantsPlay){visible=true;play(false,true);}else pause();});
+ button.addEventListener('click',()=>{
+  userChoice=true;
+  const running=wantsPlay&&(root.classList.contains('is-loading')||videos(active).every(video=>!video.paused));
+  wantsPlay=!running;
+  if(wantsPlay){visible=true;play(false,true);}else pause();
+ });
  panels.forEach(panel=>{
   const [,after]=videos(panel);
   after.addEventListener('timeupdate',()=>{if(panel===active)sync();});
