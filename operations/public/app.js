@@ -5,6 +5,18 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const icons={overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',projects:'M3 7h18v14H3z M3 7V4h7l2 3',reviews:'M9 11l3 3 8-8 M20 12v8H4V4h11',payments:'M3 5h18v14H3z M3 9h18 M7 14h3',people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',studios:'M3 21h18 M5 21V7l7-4 7 4v14 M9 11h1 M14 11h1 M9 15h1 M14 15h1',sheets:'M5 3h14v18H5z M5 9h14 M5 15h14 M11 9v12',activity:'M3 12h4l3-8 4 16 3-8h4',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',refresh:'M20 7v5h-5 M4 17v-5h5 M6 7a7 7 0 0 1 12-1l2 2 M18 17a7 7 0 0 1-12 1l-2-2',menu:'M3 6h18 M3 12h18 M3 18h18'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="${icons[k]||icons.projects}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const has=p=>S.user?.permissions.includes(p),staff=()=>['admin','manager'].includes(S.user.role),admin=()=>S.user.role==='admin';
+const canAssign=()=>staff()&&has('project.assign')&&has('project.edit');
+const unassignedProjects=()=>canAssign()?(S.data?.projects||[]).filter(p=>!p.editorId&&!['Closed','Delivered'].includes(p.stage)):[];
+function refreshUnassignedBadge(){
+  const n=unassignedProjects().length;
+  for(const [selector,label,mobile] of [['.nav [data-page="unassigned"]','Unassigned',false],['.mobile-dock [data-act="menu"]','More pages',true]]){
+    const button=document.querySelector(selector);if(!button)continue;
+    button.setAttribute('aria-label',label+(n?' · '+n+(mobile?' unassigned':' pending'):''));
+    let count=button.querySelector('.unassigned-count');
+    if(n){if(!count){count=document.createElement('b');count.className='unassigned-count'+(mobile?' mobile-count':'');button.append(count);}count.textContent=n;}
+    else count?.remove();
+  }
+}
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
 const fmtDate=v=>v?new Date(v.length===10?v+'T12:00:00':v).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'Not set';
 const fmtDateTime=v=>v?new Date(v).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true,timeZoneName:'short'}):'Not set';
@@ -27,6 +39,7 @@ function area(key,label,value='',required=false){return `<label class="field"><s
 function select(key,label,options,value='',required=false){return `<label class="field"><span>${esc(label)}</span><select name="${key}" ${required?'required':''}>${options.map(o=>{const v=typeof o==='string'?o:o.id,l=typeof o==='string'?o:o.name;return `<option value="${esc(v)}" ${v===value?'selected':''}>${esc(l)}</option>`;}).join('')}</select></label>`;}
 const err='<p class="error" role="alert"></p>';
 Object.assign(icons,{
+  unassigned:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a6 6 0 0 1 6-6h1 M17 14v6 M14 17h6',
   editors:'M12 20H4V4h16v8 M13 16l6-6 3 3-6 6-4 1z',
   more:'M5 12h1 M11.5 12h1 M18 12h1',
   close:'M6 6l12 12M18 6L6 18'
@@ -125,7 +138,7 @@ function login(){root.innerHTML=`<main class="login"><section class="login-story
 function passwordScreen(){root.innerHTML=`<main class="login-form initial"><section>${brand()}<h2>Choose your password.</h2><p class="muted small">Replace your temporary password before entering the workspace.</p><form data-form="password">${passwordFields()}${err}<button class="btn full">Save password</button></form></section></main>`;}
 function passwordFields(){return `${input('currentPassword','Current password','','password',true,'autocomplete="current-password"')}${input('newPassword','New password (12–128 characters)','','password',true,'autocomplete="new-password" minlength="12" maxlength="128"')}${input('confirmPassword','Confirm new password','','password',true,'autocomplete="new-password" minlength="12" maxlength="128"')}`;}
 async function load(){S.data=await api('/api/bootstrap');S.user=S.data.user;render();}
-const navItems=()=>[['overview','Overview'],['projects','Projects'],...(S.user.role!=='client'?[['reviews','Review queue']]:[]),...((has('finance.client')&& !['editor','qc'].includes(S.user.role))||(has('finance.editor')&&S.user.role!=='client')?[['payments',S.user.role==='editor'?'My payouts':'Payments']]:[]),...(admin()?[['people','People & access'],['studios','Client studios'],['editors','Editors'],['sheets','Google Sheets'],['activity','Activity log']]:[])];
+const navItems=()=>[['overview','Overview'],['projects','Projects'],...(canAssign()?[['unassigned','Unassigned']]:[]),...(S.user.role!=='client'?[['reviews','Review queue']]:[]),...((has('finance.client')&& !['editor','qc'].includes(S.user.role))||(has('finance.editor')&&S.user.role!=='client')?[['payments',S.user.role==='editor'?'My payouts':'Payments']]:[]),...(admin()?[['people','People & access'],['studios','Client studios'],['editors','Editors'],['sheets','Google Sheets'],['activity','Activity log']]:[])];
 function render(){
   if(!S.user)return login();
   if(S.user.mustChange)return passwordScreen();
@@ -133,7 +146,8 @@ function render(){
   const nav=navItems();
   if(!nav.some(([key])=>key===S.page))S.page='overview';
   const mobileKeys=['overview','projects','reviews','payments'].filter(key=>nav.some(([k])=>k===key));
-  const navButton=([key,label],short=label)=>`<button data-act="nav" data-page="${key}" aria-label="${esc(label)}" class="${S.page===key?'active':''}" ${S.page===key?'aria-current="page"':''}>${icon(key)}<span>${esc(short)}</span></button>`;
+  const pending=unassignedProjects().length;
+  const navButton=([key,label],short=label)=>`<button data-act="nav" data-page="${key}" aria-label="${esc(label)}${key==='unassigned'&&pending?' · '+pending+' pending':''}" class="${S.page===key?'active':''}" ${S.page===key?'aria-current="page"':''}>${icon(key)}<span>${esc(short)}</span>${key==='unassigned'&&pending?`<b class="unassigned-count">${pending}</b>`:''}</button>`;
   const profile=avatar();
   root.innerHTML=`<div class="shell">
     <aside class="sidebar ${S.moreOpen?'open':''}" id="workspace-menu">
@@ -158,15 +172,20 @@ function render(){
     </main>
     <nav class="mobile-dock" aria-label="Quick navigation">
       ${mobileKeys.map(key=>navButton(nav.find(([k])=>k===key),{overview:'Home',projects:'Work',reviews:'Review',payments:'Pay'}[key])).join('')}
-      <button data-act="menu" aria-label="More pages" aria-controls="workspace-menu" aria-expanded="${S.moreOpen}" class="${S.moreOpen||!mobileKeys.includes(S.page)?'active':''}">${icon('more')}<span>More</span></button>
+      <button data-act="menu" aria-label="More pages${pending?' · '+pending+' unassigned':''}" aria-controls="workspace-menu" aria-expanded="${S.moreOpen}" class="${S.moreOpen||!mobileKeys.includes(S.page)?'active':''}">${icon('more')}<span>More</span>${pending?`<b class="unassigned-count mobile-count">${pending}</b>`:''}</button>
     </nav>
   </div>`;
   renderPage();
 }
 function head(title,subtitle,button=''){return `<header class="page-head"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${button}</header>`;}
 const addProjectButton=()=>staff()&&has('project.create')?'<button class="btn" data-act="new-project">+ New project</button>':'';
-function renderPage(){const el=document.querySelector('#page');if(S.project)return projectPage(el);switch(S.page){case 'overview':return overview(el);case 'projects':case 'reviews':return projectsPage(el);case 'payments':return paymentsPage(el);case 'people':case 'editors':return peoplePage(el);case 'studios':return studiosPage(el);case 'sheets':return sheetsPage(el);case 'activity':return activityPage(el);}}
-function overview(el){const all=S.data.projects,active=all.filter(p=>!closed(p)),qc=active.filter(p=>['Ready for QC','QC in Progress','QC Recheck','Changes Required'].includes(p.stage)),waiting=active.filter(p=>['Client Review','Client Revisions'].includes(p.stage));el.innerHTML=head(`Hello, ${S.user.name.split(' ')[0]}.`,'A little clarity for everything in progress.',addProjectButton())+`<section class="stats" aria-label="Project summary">${[['Active projects',active.length,'Currently in progress'],['In review',qc.length,'QC and corrections'],['Overdue projects',active.filter(overdue).length,'Past their deadline'],['Client review',waiting.length,'Feedback and approval']].map(([label,value,desc])=>`<div class="stat"><span class="eyebrow">${label}</span><span class="value">${value}</span><span class="small muted">${desc}</span></div>`).join('')}</section><div class="section-head"><h2>Your projects in motion</h2><button class="small" data-act="nav" data-page="projects">View all projects</button></div>${listControls(sortPicker('Priority'))}${projectTable(sortRows(active,'priority').slice(0,8))}<p class="bottom-note">Only projects available to your account appear here. Updates refresh every minute while this app is open.</p>`;}
+function renderPage(){const el=document.querySelector('#page');if(S.project)return projectPage(el);switch(S.page){case 'overview':return overview(el);case 'unassigned':return unassignedPage(el);case 'projects':case 'reviews':return projectsPage(el);case 'payments':return paymentsPage(el);case 'people':case 'editors':return peoplePage(el);case 'studios':return studiosPage(el);case 'sheets':return sheetsPage(el);case 'activity':return activityPage(el);}}
+function overview(el){const all=S.data.projects,active=all.filter(p=>!closed(p)),qc=active.filter(p=>['Ready for QC','QC in Progress','QC Recheck','Changes Required'].includes(p.stage)),waiting=active.filter(p=>['Client Review','Client Revisions'].includes(p.stage));el.innerHTML=head(`Hello, ${S.user.name.split(' ')[0]}.`,'A little clarity for everything in progress.',addProjectButton())+(canAssign()&&unassignedProjects().length?`<button class="unassigned-banner" data-act="nav" data-page="unassigned"><span><strong>${unassignedProjects().length} ${unassignedProjects().length===1?'project needs':'projects need'} an editor</strong><small>Review and assign these projects</small></span><span aria-hidden="true">→</span></button>`:'')+`<section class="stats" aria-label="Project summary">${[['Active projects',active.length,'Currently in progress'],['In review',qc.length,'QC and corrections'],['Overdue projects',active.filter(overdue).length,'Past their deadline'],['Client review',waiting.length,'Feedback and approval']].map(([label,value,desc])=>`<div class="stat"><span class="eyebrow">${label}</span><span class="value">${value}</span><span class="small muted">${desc}</span></div>`).join('')}</section><div class="section-head"><h2>Your projects in motion</h2><button class="small" data-act="nav" data-page="projects">View all projects</button></div>${listControls(sortPicker('Priority'))}${projectTable(sortRows(active,'priority').slice(0,8))}<p class="bottom-note">Only projects available to your account appear here. Updates refresh every minute while this app is open.</p>`;}
+function unassignedPage(el){
+  const rows=sortRows(unassignedProjects(),'priority');
+  el.innerHTML=head('Projects needing an editor.', 'Ongoing projects without an assigned editor, ready to review.')+listControls(sortPicker('Priority'))+
+    (rows.length?`<div class="cards unassigned-list">${rows.map(p=>`<article class="card"><span class="eyebrow muted">${esc(p.clientName)}</span><h3><button class="row-link" data-act="project" data-id="${esc(p.id)}">${esc(p.name)}</button></h3><p class="small muted">${esc(p.stage)} · ${p.progress}% complete</p>${p.deliverables?`<p class="pre">${esc(p.deliverables)}</p>`:''}<div class="actions"><button class="btn" data-act="assign-editor" data-id="${esc(p.id)}">Assign editor</button><button class="btn secondary" data-act="project" data-id="${esc(p.id)}">View project</button></div></article>`).join('')}</div>`:'<div class="empty"><h2>All assigned.</h2><p>No ongoing projects need an editor right now.</p></div>');
+}
 function projectTable(projects){if(!projects.length)return `<div class="empty"><h2>A clear workspace.</h2><p>No projects match this view.</p>${addProjectButton()}</div>`;return `<div class="table-wrap project-list"><table><thead><tr><th>Project / studio</th><th>Stage</th>${S.user.role!=='client'?'<th>Editor</th>':''}<th>Progress</th><th>Deadline</th>${S.user.role==='editor'?'<th>Payment</th>':''}</tr></thead><tbody>${projects.map(p=>`<tr><td data-label="Project"><button class="row-link" data-act="project" data-id="${p.id}"><strong>${esc(p.name)}</strong><span class="muted">${esc(p.clientName)}${p.isTrial?' · Trial':''}</span></button></td><td data-label="Stage">${badge(p.stage)}</td>${S.user.role!=='client'?`<td data-label="Editor">${esc(p.editorName)}</td>`:''}<td data-label="Progress" class="progress-cell">${p.progress}%<progress class="progress" max="100" value="${p.progress}" aria-label="${esc(p.name)} progress"></progress></td><td data-label="Deadline" class="${overdue(p)?'danger-text':''}">${fmtDate(p.internalDeadline||p.clientDeadline)}${overdue(p)?'<span class="muted">Overdue</span>':''}</td>${S.user.role==='editor'?`<td data-label="Payment">${p.editorFinance?`${esc(cash(p.editorFinance.agreed,p.editorFinance.currency))}<span class="muted">Paid ${esc(cash(p.editorFinance.paid,p.editorFinance.currency))}</span>`:'—'}</td>`:''}</tr>`).join('')}</tbody></table></div>`;}
 function filteredProjects(){return sortRows(S.data.projects.filter(p=>(S.page!=='reviews'||['Manager Review','Ready for QC','QC in Progress','QC Recheck','Changes Required','Client Review','Client Revisions'].includes(p.stage))&&(!S.stage||S.stage==='ongoing'&&!closed(p)||S.stage==='history'&&closed(p)||p.stage===S.stage)&&(!S.client||p.clientId===S.client)&&`${p.name} ${p.clientName} ${p.editorName||''}`.toLowerCase().includes(S.search.toLowerCase())));}
 function projectsPage(el){el.innerHTML=(S.page==='projects'&&admin()&&S.client?'<button class="back" data-act="nav" data-page="studios">← Client studios</button>':'')+head(S.page==='reviews'?'Every review, in view.':'The work, all together.',S.page==='reviews'?'Manager review, QC, corrections, and client feedback.':'Open a project for instructions, links, updates, and conversations.',toolbar(addProjectButton()))+`<div class="filters"><input class="search" data-filter="search" placeholder="Search project, studio or editor" aria-label="Search projects" value="${esc(S.search)}"><select data-filter="stage" aria-label="Filter by stage"><option value="">All stages</option><option value="ongoing" ${S.stage==='ongoing'?'selected':''}>Ongoing</option><option value="history" ${S.stage==='history'?'selected':''}>Closed / history</option>${S.data.stages.map(s=>`<option ${s===S.stage?'selected':''}>${esc(s)}</option>`).join('')}</select>${staff()?`<select data-filter="client" aria-label="Filter by studio"><option value="">All studios</option>${S.data.clients.map(c=>`<option value="${c.id}" ${c.id===S.client?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}${sortPicker()}</div><div id="project-table">${projectTable(filteredProjects())}</div>${S.page==='projects'&&admin()?projectTrash():''}`;}
@@ -247,6 +266,11 @@ function navigate(page,client=''){
   render();
 }
 document.addEventListener('click',async event=>{const button=event.target.closest('[data-act]');if(!button)return;const action=button.dataset.act,id=button.dataset.id;try{switch(action){case 'close':modal.close();break;case 'menu':toggleMobileMenu(!S.moreOpen);break;case 'nav':navigate(button.dataset.page);break;case 'studio-projects':if(admin()&&S.data.clients.some(c=>c.id===id))navigate('projects',id);break;case 'refresh':await load();if(S.project)await openProject(S.project.project.id);toast('Workspace refreshed.');break;case 'project':await openProject(id);break;case 'reload-project':await openProject(S.project.project.id);break;case 'back':S.project=null;await load();break;case 'new-project':projectForm();break;case 'edit-project':projectForm(S.project.project);break;case 'import-editors':formModal('Import editor names','editor-import',area('names','Editor names (one per line)')+'<p class="small muted">Import names from Wedding Editors. Repeated names are skipped. Closed and on-hold labels are retained. No passwords or login access are created.</p>');break;case 'new-user':userForm();break;case 'edit-user':userForm(S.data.users.find(u=>u.id===id));break;case 'new-studio':formModal('Add client studio','studio',input('name','Studio name','','text',true)+area('sop','Internal studio SOP'));break;case 'studio-sop':{const c=S.data.clients.find(x=>x.id===id);formModal('SOP: '+c.name,'studio-sop',area('sop','Internal studio SOP',c.sop),id);break;}case 'profile':if(S.moreOpen)toggleMobileMenu(false);profileForm();break;case 'payout-details':await payoutDetailsForm(id);break;case 'copy-payout':await navigator.clipboard.writeText(button.dataset.value);toast('Copied.');break;
+ case 'assign-editor':{
+   const p=S.data.projects.find(x=>x.id===id);if(!canAssign()||!p||p.editorId)throw Error('This project changed. Refresh and try again.');
+   const choices=assignments('editor');if(choices.length===1)throw Error('Add an available editor before assigning this project.');
+   formModal('Assign editor · '+p.name,'assign-editor',select('editorId','Choose an editor',choices,'',true)+'<p class="small muted">The editor will see this project in the app. This assignment does not update the editor name in Google Sheets.</p>',p.id);break;
+ }
  case 'editor-logins':editorLoginsForm();break;
  case 'editor-display-name':editorDisplayNameForm(S.data.users.find(u=>u.id===id));break;
  case 'sync-now':case 'sync-pause':{
@@ -343,6 +367,10 @@ document.addEventListener('submit',async event=>{
     }});
     modal.close();await load();toast(`${result.users.length} temporary logins created.`);return;
   }
+  if(kind==='assign-editor'){
+    const project=S.data.projects.find(x=>x.id===form.dataset.id);if(!project||project.editorId)throw Error('This project changed. Refresh and try again.');
+    await api('/api/projects/'+project.id,{method:'PATCH',body:{version:project.version,editorId:data.editorId}});modal.close();await load();toast('Editor assigned.');return;
+  }
   if(kind==='project-trash'){await api('/api/projects/'+form.dataset.id+'/trash',{method:'PATCH',body:{trashed:true,confirmName:data.confirmName}});modal.close();S.project=null;S.page='projects';await load();toast('Project moved to Trash.');return;}
   if(kind==='studio-trash')await api('/api/clients/'+form.dataset.id+'/trash',{method:'PATCH',body:{trashed:true,confirmName:data.confirmName}});
   const p=S.project?.project,id=p?.id;
@@ -364,7 +392,7 @@ document.addEventListener('submit',async event=>{
  }catch(e){error.textContent=e.message;}finally{if(submit)submit.disabled=false;}
 });
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();}});
-setInterval(async()=>{if(!S.user||S.user.mustChange||document.hidden)return;try{if(modal.open||S.project){await api('/api/me');const updated=await api('/api/bootstrap');S.data=updated;const bell=document.querySelector('[data-act="notifications"]');if(bell)bell.innerHTML=icon('bell')+(updated.notifications.some(n=>!n.read)?'<span class="dot"></span>':'');}else await load();}catch{}},60000);
+setInterval(async()=>{if(!S.user||S.user.mustChange||document.hidden)return;try{if(modal.open||S.project){await api('/api/me');const updated=await api('/api/bootstrap');S.data=updated;refreshUnassignedBadge();const bell=document.querySelector('[data-act="notifications"]');if(bell)bell.innerHTML=icon('bell')+(updated.notifications.some(n=>!n.read)?'<span class="dot"></span>':'');}else await load();}catch{}},60000);
 async function start(){try{const result=await api('/api/me');S.user=result.user;S.csrf=result.csrf;if(S.user.mustChange)passwordScreen();else await load();}catch{if(!S.user)login();else root.innerHTML='<div class="empty"><h2>Could not open the workspace.</h2><p>Refresh the page to try again.</p></div>';}if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});}
 start();
 
