@@ -1,6 +1,15 @@
 {
   "filmsEdited": 2300,
   "heroImage": "/assets/hero-topimage.jpg",
+  "heroImageVariants": {
+    "source": "/assets/hero-topimage.jpg",
+    "widths": {
+      "768": "/assets/hero-topimage-768.webp",
+      "1280": "/assets/hero-topimage-1280.webp",
+      "1920": "/assets/hero-topimage-1920.webp",
+      "2240": "/assets/hero-topimage-2240.webp"
+    }
+  },
   "markets": [
     "USA",
     "UK",

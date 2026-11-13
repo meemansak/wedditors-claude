@@ -29,13 +29,14 @@ export async function applyWebsiteContent(root){
   article=article.replace(/<h[12]>[\s\S]*?<\/h[12]>/,heading(lines,i===0?'h1':'h2'))
    .replace(/<p class="world-support">[\s\S]*?<\/p>/,`<p class="world-support">${esc(support)}</p>`);
   if(i===0)article=article.replace(/<p class="eyebrow">[\s\S]*?<\/p>/,`<p class="eyebrow">${esc(c.hero.eyebrow)}</p>`)
-   .replace(/<a class="world-link"[^>]*>[\s\S]*?<\/a>/,`<div class="world-actions"><a class="world-link" href="${firstFilmUrl}">${esc(c.hero.cta)}</a><a class="world-link world-link-secondary" href="/portfolio/">Watch Films</a></div>`);
+   .replace('<p class="world-support">',`<p class="world-support"><strong class="world-brand-line">${esc(c.hero.brandLine)}</strong>`)
+   .replace(/<a class="world-link"[^>]*>[\s\S]*?<\/a>/,`<div class="world-actions"><a class="world-link" href="${firstFilmUrl}" data-seo-cta="home_first_film">${esc(c.hero.cta)}</a><a class="world-link world-link-secondary" href="/portfolio/" data-seo-cta="home_portfolio">Watch films</a></div>`);
   return article;
  });
  // The origin story belongs with the founders; this section explains the studio's problem.
  home=replaceRequired(home,/<div class="partner-copy">[\s\S]*?<\/div><\/section>/,match=>{
   const title=match.match(/<h2[^>]*>[\s\S]*?<\/h2>/)[0];
-  return `<div class="partner-copy"><p class="eyebrow">SOUND FAMILIAR?</p>${title}<p class="season-lead">${esc(c.season.lead)}</p><ul class="season-problems">${c.season.problems.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><p>${esc(c.season.answer)}</p></div></section>`;
+  return `<div class="partner-copy"><p class="eyebrow">SOUND FAMILIAR?</p>${title}<p class="season-lead">${esc(c.season.lead)}</p><ul class="season-problems">${c.season.problems.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><p>${esc(c.season.answer)}</p><a class="underlined" href="/outsource-wedding-video-editing/">How to outsource your wedding edits</a></div></section>`;
  },'backstage partnership');
  const b=c.beforeAfter;
  home=home.replace(/<span class="eyebrow">YOUR POST-PRODUCTION PARTNER<\/span>/g,'');
@@ -80,16 +81,20 @@ export async function applyWebsiteContent(root){
    html=html.replace(/<section class="closing[^>]*>[\s\S]*?<\/section>/,'')
     .replace('<h1>Your next chapter.<br><em>Our next collaboration.</em></h1>','<h1>Your wedding films.<br><em>Our next collaboration.</em></h1>')
     .replace('Let’s turn your vision into a film worth remembering.','Tell us about your studio and the film you want to make.')
-    .replace(/<p class="form-note">[\s\S]*?<\/p>/,'<p class="form-note">Share your brief here. We’ll confirm the scope, quote and delivery date, then arrange footage transfer with you. For your first film, approval comes before payment.</p>')
+    .replace(/<p class="form-note">[\s\S]*?<\/p>/,'<p class="form-note">Tell us what you filmed, the edits you need and when you need them. We’ll confirm the scope, quote and delivery date before arranging footage transfer. You approve your first film before payment. <a class="underlined" href="/packages/">Compare editing packages</a> if you’re still choosing.</p>')
     .replace('Do you have projects available to edit now, or when will you have projects to submit?','When would you like to start? Do you have footage ready?')
     .replace('Where do you normally film weddings?','Where are you based, and where do you film? (Country / city)')
     .replace('Got something to say before we go?','Tell us about the wedding and the edit')
     .replace('<textarea name="message" rows="4" maxlength="6000">','<textarea name="message" rows="5" maxlength="6000" placeholder="Wedding type (Indian, NRI, destination or Western), formats needed, footage per wedding, music preferences and any notes.">');
   }
-  if(file==='packages/index.html')html=html.replace('<h1>Three ways to work together.<br><em>One standard of care.</em></h1>','<h1>Wedding film<br><em>editing packages.</em></h1>');
-  if(file==='portfolio/index.html')html=html.replace('<h1>Wedding movies<br><em>that whisper.</em></h1>','<h1>Films we have edited.<br><em>Stories that stay.</em></h1>').replace('Edits that win hearts. Stories that sell.','Teasers, highlights, short films and documentaries. Different weddings, edited in each filmmaker’s style.')
+  if(file==='packages/index.html')html=html.replace('<h1>Three ways to work together.<br><em>One standard of care.</em></h1>','<h1>Wedding film<br><em>editing packages.</em></h1>')
+   .replace('</section>\n <section class="section package-faq"','<p><a class="underlined" href="/outsource-wedding-video-editing/">See how the first edit works</a> · <a class="underlined" href="/portfolio/">Watch examples before choosing</a></p></section>\n <section class="section package-faq"');
+  if(file==='portfolio/index.html')html=html.replace('<h1>Wedding movies<br><em>that whisper.</em></h1>','<h1>Wedding video<br><em>editing portfolio</em></h1>').replace('Edits that win hearts. Stories that sell.','Filmed by our partners and edited by Wedditors. Compare the pace of a teaser, the use of vows and music in a highlight, and the way a documentary keeps the day in sequence.')
+   .replace('<section class="section portfolio-section"','<section class="section portfolio-section" id="film-examples"')
+   .replace(/(<article class="film-card reveal" data-film-category="[^"]+")(><button class="film-thumb" data-film="([\w-]+)")/g,'$1 id="film-$3"$2')
+   .replace('<p class="film-count"','<p class="portfolio-handoff">Pick two or three references when you brief an editor. Use films from your own studio to show what should stay consistent across projects. <a class="underlined" href="/outsource-wedding-video-editing/#footage-checklist">See the footage handoff checklist</a>.</p><p class="film-count"')
    .replace(/(<section class="closing[^>]*>[\s\S]*?<h2>)[\s\S]*?<\/h2>/,'$1Your next story.<br><em>Our next edit.</em></h2>')
-   .replace('Let’s make something beautiful','Discuss your project');
+   .replace(/<a class="button light" href="\/contact\/">Let’s make something beautiful[\s\S]*?<\/a>/,`<a class="button light" href="${firstFilmUrl}" data-seo-cta="portfolio_first_film">Start with one wedding film</a>`);
   await fs.writeFile(dest,html);
  }
  await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(root,'tools/website-content.css'),'utf8'));

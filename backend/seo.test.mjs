@@ -25,7 +25,7 @@ test('launch switch changes robots while sitemap contains only canonical pages',
  assert.match(seoRobots(production),/Sitemap: https:\/\/www\.wedditors\.com\/sitemap.xml/);
  const preview={...config,indexingEnabled:false};
  assert.doesNotMatch(seoRobots(preview),/Sitemap:/);assert.match(seoRobots(preview),/Allow: \//);
- const sitemap=seoSitemap(config);assert.equal((sitemap.match(/<loc>/g)||[]).length,4);assert.doesNotMatch(sitemap,/404|hostingersite|lastmod|package=/);
+ const sitemap=seoSitemap(config);assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]),Object.keys(config.pages).map(route=>config.siteOrigin+route));assert.doesNotMatch(sitemap,/404|hostingersite|lastmod|package=/);
 });
 
  test('preview responses stay noindex and index aliases redirect with query preserved',async()=>{
@@ -35,7 +35,16 @@ test('launch switch changes robots while sitemap contains only canonical pages',
  const base='http://127.0.0.1:'+server.address().port;
  try{
  for(const route of ['/','/packages/','/api/health','/missing-page','/app-preview/']){const response=await fetch(base+route);assert.match(response.headers.get('x-robots-tag'),/noindex/);await response.arrayBuffer();}
- for(const route of ['/index.html','/packages/index.html','/contact/index.html','/portfolio/index.html']){const response=await fetch(base+route+'?source=test',{redirect:'manual'});assert.equal(response.status,301);assert.equal(response.headers.get('location'),route.replace('/index.html','/')+'?source=test');await response.arrayBuffer();}
+ for (const route of Object.keys(config.pages)) {
+  const aliases = [route+'index.html', ...(route==='/'?[]:[route.slice(0,-1)])];
+  for (const alias of aliases) {
+   const query='?package=The%20First%20Cut&utm_source=test';
+   const response=await fetch(base+alias+query,{redirect:'manual'});
+   assert.equal(response.status,301);
+   assert.equal(response.headers.get('location'),route+query);
+   await response.arrayBuffer();
+  }
+ }
  if(config.indexingEnabled){
   const canonical=new URL(config.siteOrigin);
   const fromAlternate=await fetch(base+'/contact/?source=test',{headers:{'x-forwarded-host':canonical.hostname.replace(/^www\./,'')},redirect:'manual'});
@@ -44,6 +53,13 @@ test('launch switch changes robots while sitemap contains only canonical pages',
   const headers={'x-forwarded-host':canonical.hostname};
   const homepage=await fetch(base+'/',{headers});
   assert.equal(homepage.headers.get('x-robots-tag'),null);
+  const outsourcing=await fetch(base+'/outsource-wedding-video-editing/',{headers});
+  assert.equal(outsourcing.status,200);
+  assert.equal(outsourcing.headers.get('x-robots-tag'),null);
+  assert.match(await outsourcing.text(),/Wedding footage handoff checklist/);
+  const missing=await fetch(base+'/no-such-public-page',{headers});
+  assert.equal(missing.status,404);
+  assert.match(missing.headers.get('x-robots-tag'),/noindex/);
   const post=await fetch(base+'/api/enquiries',{method:'POST',headers:{...headers,origin:config.siteOrigin,'content-type':'application/json'},body:'{}'});
   assert.equal(post.status,403);
   assert.match((await post.json()).message,/session expired/);

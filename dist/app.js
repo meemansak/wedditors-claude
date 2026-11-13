@@ -176,6 +176,7 @@ measureExperience();
    if(response.status===403){session=getSession();token=await session;response=await fetch('/api/enquiries',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Form-Token':token},body:JSON.stringify({...data,requestId}),signal:AbortSignal.timeout(20000)});}
    const result=await response.json().catch(()=>null);if(!response.ok||result?.ok!==true)throw Error(result?.message||'We couldn’t save your enquiry. Please try again.');
    status.dataset.state='success';status.textContent='Thank you. Your enquiry has been received. We’ll be in touch soon.';form.reset();requestId=null;lastPayload=null;
+   form.dispatchEvent(new Event('wedditors:enquiry-saved'));
   }catch(error){status.dataset.state='error';status.setAttribute('aria-live','assertive');status.textContent=['TimeoutError','AbortError'].includes(error.name)?'The connection timed out. Please try again; your details are still here.':error.message&&error.message!=='Failed to fetch'?error.message:'We couldn’t connect. Please try again or email contact@wedditors.com.';}
   finally{busy=false;controls.forEach(({element,disabled})=>element.disabled=disabled);form.setAttribute('aria-busy','false');button.textContent='Send enquiry';}
  });
@@ -719,4 +720,21 @@ measureExperience();
   reduced.addEventListener('change', clear);
   new MutationObserver(() => { if (!allowed()) clear(); })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+
+;
+(() => {
+  // The site's consent-managed analytics container can consume these events when installed.
+  function track(event, placement) {
+    if (!Array.isArray(window.dataLayer)) return;
+    window.dataLayer.push({event, ...(placement ? {placement} : {})});
+  }
+
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[data-seo-cta]');
+    if (link) track('wedditors_cta_click', link.dataset.seoCta);
+  });
+
+  const enquiry = document.querySelector('#enquiry-form');
+  enquiry?.addEventListener('wedditors:enquiry-saved', () => track('wedditors_enquiry_saved'));
 })();

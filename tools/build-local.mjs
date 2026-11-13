@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {enhanceExperience} from './experience.mjs';
 import {upgradeCinematic} from './cinematic.mjs';
 import {refineExperience,refineShell} from './refinements.mjs';
+import {buildOutsourcingPage,outsourcingRoute} from './outsourcing-page.mjs';
 const root=process.argv[2]||process.cwd();
 const dist=path.join(root,'dist');
 const toolDir=path.dirname(fileURLToPath(import.meta.url));
@@ -20,7 +21,7 @@ const header=`<a class="skip" href="#main">Skip to content</a><div class="announ
 const footer=`<section class="closing"><p class="eyebrow">YOUR VISION. OUR CRAFT.</p><h2>More time behind the camera.<br><em>We’ll take it from here.</em></h2><a class="button light" href="/contact/">Let’s make something beautiful <span>↗</span></a></section><footer><div class="footer-top"><a class="wordmark" href="/">WEDDITORS</a><p>A post-production partner.<br>Built by filmmakers, for filmmakers.</p><div><a href="mailto:contact@wedditors.com">contact@wedditors.com</a><a href="tel:+917247215501">+91 7247215501</a><a href="tel:+918700709969">+91 8700709969</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Wedditors</span><div><a href="https://www.instagram.com/wedditors" target="_blank" rel="noopener">Instagram ↗</a><a href="https://www.linkedin.com/company/wedditors" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://www.facebook.com/wedditors" target="_blank" rel="noopener">Facebook ↗</a></div><a href="#top">Back to top ↑</a></div></footer>`;
 function page(title,description,body,canonical){const accessibleFooter=footer.replace('<a href="#top">Back to top ↑</a>','<button class="motion-toggle" type="button" aria-pressed="false">Reduce motion</button><a href="#top">Back to top ↑</a>');return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${title}</title><meta name="description" content="${description}"><link rel="canonical" href="https://www.wedditors.com${canonical}"><meta name="theme-color" content="#132319"><link rel="preload" href="/assets/libre-bodoni.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body id="top">${header}<main id="main">${body}</main>${accessibleFooter}<dialog id="film-dialog" aria-labelledby="film-title"><div class="dialog-bar"><h2 id="film-title">Wedding film</h2><button class="close-film" aria-label="Close film">Close ×</button></div><div id="film-player"></div><p><a id="youtube-link" target="_blank" rel="noopener">Watch on YouTube ↗</a></p></dialog></body></html>`;}
 const services=[['Teaser','Short, powerful previews that spark emotion and excitement.','bride-2566244.jpg'],['Creative Highlight Cuts','Artistic storytelling that captures the soul of the wedding day.','Image by Ben Atkins'],['Short Film','Cinematic edits that bring the full celebration to life in minutes.','bride-4239982.jpg'],['Feature Film','Long-form, timeless edits that preserve the entire day’s magic.','love-6600903.jpg'],['Reels','Fast-paced, share-worthy cuts optimised for Instagram & beyond.','bride-6825609.jpg'],['Vows & Speeches','From syncing and sorting to audio balancing and final exports.','Image by Sebastian Romero'],['Ceremony','Every “I do”, crafted frame by frame.','Wedding ceremony under canopy']];
-function filmCard(f,index,thumbnail=`https://i.ytimg.com/vi/${f.id}/hqdefault.jpg`){return `<article class="film-card reveal"><button class="film-thumb" data-film="${f.id}" data-title="${esc(f.title)}" aria-label="Play ${esc(f.title)}"><img src="${thumbnail}" alt="${esc(f.title)} wedding film" loading="lazy"><span class="play">▶</span><span class="film-number">${String(index+1).padStart(2,'0')}</span></button><noscript><a href="https://www.youtube.com/watch?v=${f.id}" target="_blank" rel="noopener"><img src="${thumbnail}" alt="Watch ${esc(f.title)} on YouTube" loading="lazy">Watch ${esc(f.title)} ↗</a></noscript><div class="film-meta"><h3>${esc(f.title)}</h3><span>${esc(f.category)}</span></div></article>`;}
+function filmCard(f,index,thumbnail=`https://i.ytimg.com/vi/${f.id}/hqdefault.jpg`){return `<article class="film-card reveal"><button class="film-thumb" data-film="${f.id}" data-title="${esc(f.title)}" aria-label="Play ${esc(f.title)}"><img src="${thumbnail}" alt="" loading="lazy" decoding="async"><span class="play">▶</span><span class="film-number">${String(index+1).padStart(2,'0')}</span></button><noscript><a href="https://www.youtube.com/watch?v=${f.id}" target="_blank" rel="noopener"><img src="${thumbnail}" alt="" loading="lazy">Watch ${esc(f.title)} ↗</a></noscript><div class="film-meta"><h3>${esc(f.title)}</h3><span>${esc(f.category)}</span></div></article>`;}
 const homeBody=`<section class="hero"><video id="hero-video" muted loop playsinline preload="metadata" poster="${poster}" aria-label="Wedditors wedding film showreel"><source src="/assets/hero.mp4" type="video/mp4"></video><div class="hero-shade"></div><div class="hero-content"><p class="eyebrow">FOR FILMMAKERS. FOR THE FEELING.</p><img class="hero-logo" src="${logo}" alt="Wedditors logo"><h1>Wedding films,<br><em>edited like you shot them.</em></h1><p class="hero-sub">Fast. Consistent. In your style.</p><div class="hero-actions"><a class="button light" href="/portfolio/">Explore our films <span>↗</span></a><a class="text-link" href="/contact/">Let’s connect ↗</a></div></div><div class="hero-bottom"><a href="#about">SCROLL TO DISCOVER ↓</a><span>POST-PRODUCTION, WITH FEELING.</span><button id="video-toggle" aria-pressed="false">Play background film</button></div></section>
 <section class="intro section" id="about"><div class="section-label reveal"><span>01 / THE PARTNERSHIP</span><span>BUILT BY FILMMAKERS</span></div><div class="intro-grid"><h2 class="reveal">A partner,<br><em>not just an editor.</em></h2><div class="intro-copy reveal"><p>Wedditors began with two filmmakers and one shared frustration: the endless editing cycle that takes time away from creativity, clients, and growth.</p><p>Co-founded by Swapnil and Meemansak, we’re your backstage partner. For over 5 years, we’ve helped wedding filmmakers deliver films that feel personal, polished, and true to their vision.</p><a class="underlined" href="/contact/">Meet your post-production partner ↗</a></div></div><div class="principles"><div><span>01</span><h3>Your style, perfected.</h3><p>We study your work and follow your creative direction.</p></div><div><span>02</span><h3>Space to create.</h3><p>Spend more time filming. Leave the editing to us.</p></div><div><span>03</span><h3>Every frame, considered.</h3><p>Personal, polished films, ready for your clients.</p></div></div></section>
 <section class="work section"><div class="section-label"><span>02 / SELECTED FILMS</span><a href="/portfolio/">VIEW ALL FILMS ↗</a></div><div class="section-heading reveal"><h2>Moments become<br><em>something timeless.</em></h2><p>Edits that win hearts.<br>Stories that sell.</p></div><div class="film-grid">${[films.find(f=>f.id==='7y0stmMmj7w'),films.find(f=>f.id==='6zdsm1qSssQ')].map((film,index)=>filmCard(film,index)).join('')}</div></section>
@@ -50,6 +51,10 @@ await fs.writeFile(path.join(dist,'robots.txt'),'User-agent: *\nDisallow: /\n');
 await fs.writeFile(path.join(dist,'404.html'),page('Page not found | Wedditors','Find your way back to Wedditors.','<section class="section page-intro"><p class="eyebrow">404</p><h1>This frame<br><em>is missing.</em></h1><a class="button dark" href="/">Back to home ↗</a></section>','/404'));
 console.log('Built homepage, portfolio (35 films), contact and 404 pages.');
 const content=JSON.parse(await fs.readFile(path.join(root,'site-content.json'),'utf8'));
+const heroImage=content.heroImage||poster;
+const heroSrcset=content.heroImageVariants?.source===heroImage
+ ?Object.entries(content.heroImageVariants.widths).map(([width,url])=>`${url} ${width}w`).join(', ')
+ :'';
 content.collectionVideos=JSON.parse(await fs.readFile(path.join(root,'source/playlist-catalog.json'),'utf8'));
 const originalHome=await fs.readFile(path.join(dist,'index.html'),'utf8');
 await fs.writeFile(path.join(dist,'index.html'),refineExperience(originalHome,{poster,img,services,home,assets,content,faqs}));
@@ -94,6 +99,7 @@ await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(to
 // Approved content is applied after the existing interactive layouts, before asset hashing.
 const {applyWebsiteContent}=await import('./website-content.mjs');
 await applyWebsiteContent(root);
+await buildOutsourcingPage(dist);
 
 // Shared Phase 1 accessibility, reading and responsive corrections.
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'phase-one.css'),'utf8'));
@@ -109,19 +115,23 @@ await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join
 const cursorScripts = ['masthead-glow.js', 'vendor/gsap.min.js', 'vendor/Observer.min.js', 'cursor-flow.js'];
 const cursorBundle = await Promise.all(cursorScripts.map(file => fs.readFile(path.join(toolDir, file), 'utf8')));
 await fs.appendFile(path.join(dist,'app.js'), '\n;\n' + cursorBundle.join('\n;\n'));
+await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'seo-growth.css'),'utf8'));
+await fs.appendFile(path.join(dist,'app.js'),'\n;\n'+await fs.readFile(path.join(toolDir,'seo-events.js'),'utf8'));
 
 // Content-based versions prevent older cached form code surviving a deployment.
 const {createHash}=await import('node:crypto');
-const faviconVersion=createHash('sha256').update(await fs.readFile(path.join(dist,'assets/logo.png'))).digest('hex').slice(0,12);
 const assetVersions={};
 for(const asset of ['app.js','style.css'])assetVersions[asset]=createHash('sha256').update(await fs.readFile(path.join(dist,asset))).digest('hex').slice(0,12);
-for(const route of ['index.html','contact/index.html','portfolio/index.html','packages/index.html','404.html']){
+for(const route of ['index.html','contact/index.html','portfolio/index.html','packages/index.html',outsourcingRoute.slice(1)+'index.html','404.html']){
  const file=path.join(dist,route);let html=await fs.readFile(file,'utf8');
  for(const [asset,version]of Object.entries(assetVersions))html=html.replaceAll(`/${asset}"`,`/${asset}?v=${version}"`);
- html=html.replace('</head>',`<link rel="icon" type="image/png" href="/assets/logo.png?v=${faviconVersion}"></head>`);
+ html=html.replace('</head>',`<link rel="icon" type="image/png" href="${logo}"></head>`);
+ if(route==='index.html'&&heroSrcset){
+  html=html.replaceAll(`src="${esc(heroImage)}"`, `src="${esc(heroImage)}" srcset="${esc(heroSrcset)}" sizes="100vw"`);
+ }
  await fs.writeFile(file,html);
 }
 
 // SEO is applied last, after every page/content refinement.
 const {applySeo}=await import('./seo.mjs');
-await applySeo(root);
+await applySeo(root,{heroImage,heroSrcset});

@@ -14,10 +14,19 @@ export function createApp({store,secret,root=path.join(path.dirname(fileURLToPat
  app.disable('x-powered-by');app.set('trust proxy',1);
  // Keep previews and API responses out of Search even after the production launch switch.
  app.use((req,res,next)=>{if(!seoConfig.indexingEnabled||req.hostname!==canonicalHost||req.path.startsWith('/api/')||req.path.startsWith('/app-preview')||req.path==='/404.html')res.set('X-Robots-Tag','noindex, follow');next();});
- app.get(['/index.html','/portfolio/index.html','/contact/index.html','/packages/index.html'],(req,res)=>res.redirect(301,req.originalUrl.replace('/index.html','/')));
+ const canonicalPaths = new Map(Object.keys(seoConfig.pages).flatMap(route => {
+  const aliases = [[route+'index.html', route]];
+  if (route !== '/') aliases.push([route.slice(0,-1), route]);
+  return aliases;
+ }));
  app.use((req,res,next)=>{
-  if(seoConfig.indexingEnabled&&alternateHost!==canonicalHost&&req.hostname===alternateHost&&['GET','HEAD'].includes(req.method)){
-   return res.redirect(301,seoConfig.siteOrigin+req.originalUrl);
+  if (!['GET','HEAD'].includes(req.method)) return next();
+  const target = canonicalPaths.get(req.path);
+  const alternate = seoConfig.indexingEnabled && alternateHost !== canonicalHost && req.hostname === alternateHost;
+  if (target || alternate) {
+   const queryStart = req.originalUrl.indexOf('?');
+   const query = queryStart === -1 ? '' : req.originalUrl.slice(queryStart);
+   return res.redirect(301, (alternate ? seoConfig.siteOrigin : '') + (target || req.path) + query);
   }
   next();
  });
