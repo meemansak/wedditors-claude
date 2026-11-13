@@ -57,6 +57,10 @@ test('launch switch changes robots while sitemap contains only canonical pages',
   assert.equal(outsourcing.status,200);
   assert.equal(outsourcing.headers.get('x-robots-tag'),null);
   assert.match(await outsourcing.text(),/Wedding footage handoff checklist/);
+  const errorDocument=await fetch(base+'/404.html',{headers});
+  assert.equal(errorDocument.status,404);
+  assert.match(errorDocument.headers.get('x-robots-tag'),/noindex/);
+  assert.match(await errorDocument.text(),/Page not found/);
   const missing=await fetch(base+'/no-such-public-page',{headers});
   assert.equal(missing.status,404);
   assert.match(missing.headers.get('x-robots-tag'),/noindex/);

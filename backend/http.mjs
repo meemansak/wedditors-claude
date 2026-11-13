@@ -57,8 +57,10 @@ export function createApp({store,secret,root=path.join(path.dirname(fileURLToPat
   }catch(error){if(error instanceof InputError)return res.status(error.status).json({ok:false,message:error.message});console.error('Enquiry storage unavailable:',error.code||'storage_error');res.status(503).json({ok:false,message:'We could not save your enquiry. Your details are still here; please try again or email contact@wedditors.com.'});}
  });
  app.use('/api',(req,res)=>res.status(404).json({ok:false}));
+ const sendNotFound = (req,res) => res.set('X-Robots-Tag','noindex, follow').status(404).sendFile(path.join(root,'404.html'));
+ app.get('/404.html',sendNotFound);
  app.use(express.static(root,{dotfiles:'deny',index:'index.html',maxAge:0}));
- app.use((req,res)=>res.set('X-Robots-Tag','noindex, follow').status(404).sendFile(path.join(root,'404.html')));
+ app.use(sendNotFound);
  app.use((error,req,res,next)=>{if(res.headersSent)return next(error);res.status(error.status===413?413:400).json({ok:false,message:'Please check your form and try again.'});});
  return app;
 }
