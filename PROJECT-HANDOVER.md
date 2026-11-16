@@ -1,5 +1,7 @@
 # Wedditors website — continue on another laptop
 
+Mobile homepage update (16 November 2026) refined only the first-screen typography. WEDDITORS is larger, the service heading is smaller, copy uses 80% opacity, and the existing desktop lettering effect responds to passive touch on supported phones. Chrome checks covered 320px and 390px mobile layouts, vertical swipe, reduced motion, and the 1440px desktop effect.
+
 Prepared: 29 October 2026. Owner: **Meemansak Bharti**.
 
 This is the project handover, not a copy of the chat history. Read it with `CONTENT-GUIDE.md` and `ENQUIRY-SETUP.md`, then inspect the actual checkout before making changes. The repository's current state takes priority over this dated summary.

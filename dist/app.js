@@ -366,7 +366,8 @@ measureExperience();
 (async () => {
  const masthead=document.querySelector('.world-masthead');if(!masthead)return;
  const fine=matchMedia('(hover:hover) and (pointer:fine)'),reduce=matchMedia('(prefers-reduced-motion:reduce)'),forced=matchMedia('(forced-colors:active)');
- if(!fine.matches||reduce.matches||forced.matches)return;
+ const touch=matchMedia('(max-width:700px) and (hover:none) and (pointer:coarse)');
+ if((!fine.matches&&!touch.matches)||reduce.matches||forced.matches)return;
  await document.fonts.ready;
  const canvas=document.createElement('canvas');canvas.className='flowmap-canvas';canvas.setAttribute('aria-hidden','true');canvas.dataset.flowmapState='initializing';
  const baseline=document.createElement('span');baseline.className='flowmap-baseline';baseline.setAttribute('aria-hidden','true');masthead.append(baseline,canvas);
@@ -435,7 +436,7 @@ measureExperience();
  function texture(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;}
  function bind(program){gl.useProgram(program.p);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(program.attribute);gl.vertexAttribPointer(program.attribute,2,gl.FLOAT,false,0,0);}
  function field(unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);}
- function allowed(){return!lost&&visible&&!document.hidden&&fine.matches&&!reduce.matches&&!forced.matches&&!document.body.classList.contains('media-viewer-open');}
+ function allowed(){return!lost&&visible&&!document.hidden&&(fine.matches||touch.matches)&&!reduce.matches&&!forced.matches&&!document.body.classList.contains('media-viewer-open');}
  function draw(rest=1){if(lost)return;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);bind(displayProgram);const u=displayProgram.uniforms;field(0,targets[front].texture);field(1,letterTexture);field(2,haloTexture);gl.uniform1i(u.uField,0);gl.uniform1i(u.uLetters,1);gl.uniform1i(u.uHalo,2);gl.uniform2f(u.uSize,width,height);gl.uniform2f(u.uFlowPixel,1/fw,1/fh);gl.uniform1f(u.uRest,rest);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
  function clearField(){
   if(lost)return;
@@ -521,14 +522,14 @@ measureExperience();
  }
  try{fieldProgram=program(update,['uField','uTexel','uSize','uMouse','uPrevious','uVelocity','uInject','uDecay','uDt']);displayProgram=program(display,['uField','uLetters','uHalo','uSize','uFlowPixel','uRest']);quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);letterTexture=texture();haloTexture=texture();resize();}
  catch(error){console.warn('Flowmap preview uses static lettering:',error.message);masthead.classList.remove('flowmap-ready');canvas.remove();baseline.remove();return;}
- addEventListener('pointermove',e=>{
-  if(e.pointerType!=='mouse'||!allowed())return;
+ function paintAt(clientX,clientY){
+  if(!allowed())return;
   const bounds=masthead.getBoundingClientRect(),margin=28;
-  if(e.clientX<bounds.left-margin||e.clientX>bounds.right+margin||e.clientY<bounds.top-margin||e.clientY>bounds.bottom+margin){
+  if(clientX<bounds.left-margin||clientX>bounds.right+margin||clientY<bounds.top-margin||clientY>bounds.bottom+margin){
    lastSample=painted=null;
    return;
   }
-  const now=performance.now(),position={x:(e.clientX-bounds.left)/width,y:1-(e.clientY-bounds.top)/height};
+  const now=performance.now(),position={x:(clientX-bounds.left)/width,y:1-(clientY-bounds.top)/height};
   const elapsed=lastSample?now-lastSample.time:Infinity;
   if(elapsed>130){
    painted=null;
@@ -545,12 +546,20 @@ measureExperience();
   pending=true;
   lastInput=now;
   if(!frame)frame=requestAnimationFrame(tick);
+ }
+ addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'&&fine.matches)paintAt(e.clientX,e.clientY);
+ },{passive:true});
+ addEventListener('touchmove',e=>{
+  if(!touch.matches||e.touches.length!==1)return;
+  const {clientX,clientY}=e.touches[0];
+  paintAt(clientX,clientY);
  },{passive:true});
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible)stop();},{threshold:0}).observe(masthead);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});new MutationObserver(()=>{if(!allowed())stop();}).observe(document.body,{attributes:true,attributeFilter:['class']});
  addEventListener('blur',stop);addEventListener('resize',resize,{passive:true});
  addEventListener('scroll',()=>{if(frame)stop();},{passive:true});
- for(const preference of [fine,reduce,forced])preference.addEventListener('change',stop);
+ for(const preference of [fine,touch,reduce,forced])preference.addEventListener('change',stop);
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();showStaticLetters();});
  canvas.addEventListener('webglcontextrestored',()=>{canvas.dataset.flowmapState='fallback';});
 })();

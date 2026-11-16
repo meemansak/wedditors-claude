@@ -456,7 +456,7 @@ header nav a:hover,header nav a:focus-visible{text-decoration:none}
 .world-masthead.flowmap-ready:after{display:none!important}
 .flowmap-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none!important}
 .flowmap-baseline{display:inline-block;width:0;height:0;padding:0;border:0;vertical-align:baseline;pointer-events:none}
-@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active){.flowmap-canvas{display:none!important}.world-masthead.flowmap-ready{color:#c9d1cb!important;background:linear-gradient(174deg,#f4f7f087,#d2ded84a,#f7faf4a8,#a6b7ad38,#e8eee48c)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-stroke:.45px #eef5ec70!important}}
+@media(hover:none) and (min-width:701px),(pointer:coarse) and (min-width:701px),(prefers-reduced-motion:reduce),(forced-colors:active){.flowmap-canvas{display:none!important}.world-masthead.flowmap-ready{color:#c9d1cb!important;background:linear-gradient(174deg,#f4f7f087,#d2ded84a,#f7faf4a8,#a6b7ad38,#e8eee48c)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-stroke:.45px #eef5ec70!important}}
 .flowmap-canvas[hidden]{display:none!important}
 @media(forced-colors:active){.world-masthead.flowmap-ready{color:CanvasText!important;background:none!important;-webkit-text-stroke:0!important}}
 
@@ -483,7 +483,19 @@ header nav a:hover,header nav a:focus-visible{text-decoration:none}
 .portfolio-handoff { margin-block: 1rem; }
 .portfolio-section .film-thumb img { aspect-ratio: 4 / 3; object-fit: cover; }
 @media (max-width: 700px) {
-  .world-panel[data-world-panel="0"] h1 { font-size: clamp(29px, 7.9vw, 49px); }
+  .world-masthead { font-size: 14.4vw !important; }
+  .world-panel[data-world-panel="0"] h1 {
+    font-size: clamp(25px, 7.1vw, 42px);
+    margin-bottom: 12px;
+  }
+  .world-panel[data-world-panel="0"] :is(h1, h1 em, .eyebrow, .world-support) {
+    color: rgb(244 241 232 / 80%);
+  }
+  .world-panel[data-world-panel="0"] .eyebrow { margin-bottom: 10px; }
+  .world-panel[data-world-panel="0"] .world-support {
+    font-size: 13px;
+    line-height: 1.45;
+  }
 }
 @media (max-width: 900px) and (max-height: 550px) and (orientation: landscape) {
   .cinema-motion .world-masthead { padding-top: 73px; font-size: clamp(42px, 8vw, 70px) !important; }
