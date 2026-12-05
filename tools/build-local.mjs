@@ -138,8 +138,8 @@ for(const route of ['index.html','contact/index.html','portfolio/index.html','pa
   html=html.replace('</head>',`<meta name="wedditors-ga4" content="${measurement}"></head>`);
  }
  if(route!=='404.html'){
-  html=html.replace('</body>','<aside class="site-analytics-choice" data-analytics-choice hidden aria-label="Optional analytics"><p>Allow optional website analytics?</p><button type="button" data-analytics="allow">Allow</button><button type="button" data-analytics="decline">Decline</button></aside></body>');
-  html=html.replace('</footer>','<button type="button" class="analytics-preferences" data-analytics-preferences>Analytics preferences</button></footer>');
+  html=html.replace('</body>','<aside id="analytics-choice" class="site-analytics-choice" data-analytics-choice hidden aria-labelledby="analytics-title"><div><h2 id="analytics-title">Analytics preferences</h2><p>Allow optional analytics to help us understand how visitors use our site.</p></div><div class="analytics-actions"><button type="button" data-analytics="decline">Decline</button><button type="button" data-analytics="allow">Accept</button></div></aside></body>');
+  html=html.replace(/<a href="#top">Back to top[^<]*<\/a>/,'<div class="footer-utilities"><button type="button" class="analytics-preferences" data-analytics-preferences aria-controls="analytics-choice" aria-expanded="false">Analytics preferences</button><a href="#top" class="back-to-top" aria-label="Scroll to top"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></div>');
  }
  for(const [asset,version]of Object.entries(assetVersions))html=html.replaceAll(`/${asset}"`,`/${asset}?v=${version}"`);
  html=html.replace('</head>',`<link rel="icon" type="image/png" href="${logo}"></head>`);

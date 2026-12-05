@@ -5,6 +5,8 @@
   return;
  }
  const notice=document.querySelector('[data-analytics-choice]');
+ const preferences=document.querySelector('[data-analytics-preferences]');
+ if(!notice||!preferences)return;
  const preferenceKey='wedditors-analytics-choice';
  const seen=new Set();
  let enabled=false;
@@ -36,14 +38,25 @@
  let preference;
  try{preference=localStorage.getItem(preferenceKey);}catch{}
  if(preference==='allow')enable();
- if(notice&&!preference)notice.hidden=false;
- document.querySelector('[data-analytics-preferences]')?.addEventListener('click',()=>{notice.hidden=false;notice.querySelector('button').focus();});
- notice?.addEventListener('click',event=>{
+ let openedFromFooter=false;
+ function showNotice(){
+  notice.hidden=false;
+  preferences.setAttribute('aria-expanded','true');
+ }
+ if(!preference)showNotice();
+ preferences.addEventListener('click',()=>{
+  openedFromFooter=true;
+  showNotice();
+  notice.querySelector('button').focus({preventScroll:true});
+ });
+ notice.addEventListener('click',event=>{
   const choice=event.target.closest('button')?.dataset.analytics;
   if(!choice)return;
   try{localStorage.setItem(preferenceKey,choice);}catch{}
   document.dispatchEvent(new Event('wedditors:analytics-choice'));
   notice.hidden=true;
+  preferences.setAttribute('aria-expanded','false');
+  if(openedFromFooter){preferences.focus({preventScroll:true});openedFromFooter=false;}
   if(choice==='allow')enable();
   else{enabled=false;if(id)window['ga-disable-'+id]=true;}
  });

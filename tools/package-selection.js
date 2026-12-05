@@ -7,4 +7,5 @@
  select.value=requested;
  // Keep the chosen partnership when a successful enquiry resets the form.
  [...select.options].forEach(option=>{option.defaultSelected=option.value===requested;});
+ select.dispatchEvent(new Event('change',{bubbles:true}));
 })();
