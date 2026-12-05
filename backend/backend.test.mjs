@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createApp} from './http.mjs';
 import {validateEnquiry,createSigner,createSheetWorker} from './enquiries.mjs';
-const payload=()=>({requestId:randomUUID(),firstName:'Integration test',email:'test@example.invalid',services:[],platform:[],message:'Synthetic test only'});
+const payload=()=>({requestId:randomUUID(),firstName:'Integration test',email:'test@example.invalid',phone:'(202) 555-0123',phoneRegion:'US',instagram:'@example.studio',businessCountry:'IN',businessCity:'मुंबई',services:[],platform:[],message:'Synthetic test only'});
 test('validation rejects scripts as URLs, invalid choices and oversized fields',()=>{
  assert.throws(()=>validateEnquiry({...payload(),website:'javascript:alert(1)'}));
  assert.throws(()=>validateEnquiry({...payload(),services:['invented']}));

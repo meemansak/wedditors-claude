@@ -50,7 +50,7 @@ export function createApp({store,secret,root=path.join(path.dirname(fileURLToPat
    if(req.get('origin')!==expected)throw new InputError('Please submit the form from this website.',403);
    const nonce=(req.get('cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith('wedditors_form='))?.slice('wedditors_form='.length);
    if(!signer.verify(req.get('x-form-token'),nonce))throw new InputError('Your form session expired. Please try again.',403);
-   const enquiry=validateEnquiry(req.body);
+   const enquiry=validateEnquiry(req.body,{allowLegacy:process.env.ENQUIRY_ALLOW_LEGACY==='true'});
    if(!store)throw Error('Database unavailable');
    const id=await store.save(enquiry,signer.hash(req.ip||'unknown'),signer.hash(JSON.stringify(enquiry.data)));
    res.status(201).json({ok:true,id});setImmediate(wakeSync);

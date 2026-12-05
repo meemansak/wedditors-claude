@@ -159,15 +159,17 @@ measureExperience();
 (() => {
  const form=document.querySelector('#enquiry-form');if(!form)return;
  const status=document.querySelector('#form-status'),button=form.querySelector('[type=submit]');
- let session,busy=false,requestId,lastPayload;
+ let session,busy=false,requestId,lastPayload,attributionSnapshot;
  const getSession=()=>fetch('/api/form-session',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000)}).then(async r=>{if(!r.ok)throw Error();return(await r.json()).token;});
  session=getSession().catch(()=>null);
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;if(!form.reportValidity())return;
   const fields=new FormData(form),data={};
-  for(const name of ['firstName','lastName','company','website','email','phone','portfolio','weddings','availability','edits','location','photo','message','package','companyFax'])data[name]=String(fields.get(name)||'').trim();
+  for(const name of ['firstName','lastName','company','website','email','phone','phoneRegion','instagram','businessCountry','businessCity','discovery','referralDetails','portfolio','weddings','availability','edits','location','photo','message','package','companyFax'])data[name]=String(fields.get(name)||'').trim();
   for(const name of ['services','platform'])data[name]=fields.getAll(name).map(String);
-  const serialized=JSON.stringify(data);if(lastPayload!==serialized){requestId=crypto.randomUUID();lastPayload=serialized;}
+  const serialized=JSON.stringify(data);if(lastPayload!==serialized){requestId=crypto.randomUUID();lastPayload=serialized;attributionSnapshot=window.wedditorsAttribution??null;}
+  data.attribution=attributionSnapshot;
+  data.formVersion=2;
   const controls=[...form.elements].map(element=>({element,disabled:element.disabled}));
   busy=true;controls.forEach(({element})=>element.disabled=true);form.setAttribute('aria-busy','true');button.textContent='Sending…';status.textContent='';status.dataset.state='pending';status.setAttribute('aria-live','polite');
   try{
@@ -176,7 +178,7 @@ measureExperience();
    if(response.status===403){session=getSession();token=await session;response=await fetch('/api/enquiries',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Form-Token':token},body:JSON.stringify({...data,requestId}),signal:AbortSignal.timeout(20000)});}
    const result=await response.json().catch(()=>null);if(!response.ok||result?.ok!==true)throw Error(result?.message||'We couldn’t save your enquiry. Please try again.');
    status.dataset.state='success';status.textContent='Thank you. Your enquiry has been received. We’ll be in touch soon.';form.reset();requestId=null;lastPayload=null;
-   form.dispatchEvent(new Event('wedditors:enquiry-saved'));
+   form.dispatchEvent(new CustomEvent('wedditors:enquiry-saved',{detail:{id:result.id}}));
   }catch(error){status.dataset.state='error';status.setAttribute('aria-live','assertive');status.textContent=['TimeoutError','AbortError'].includes(error.name)?'The connection timed out. Please try again; your details are still here.':error.message&&error.message!=='Failed to fetch'?error.message:'We couldn’t connect. Please try again or email contact@wedditors.com.';}
   finally{busy=false;controls.forEach(({element,disabled})=>element.disabled=disabled);form.setAttribute('aria-busy','false');button.textContent='Send enquiry';}
  });
@@ -733,17 +735,70 @@ measureExperience();
 
 ;
 (() => {
-  // The site's consent-managed analytics container can consume these events when installed.
-  function track(event, placement) {
-    if (!Array.isArray(window.dataLayer)) return;
-    window.dataLayer.push({event, ...(placement ? {placement} : {})});
-  }
-
-  document.addEventListener('click', event => {
-    const link = event.target.closest?.('a[data-seo-cta]');
-    if (link) track('wedditors_cta_click', link.dataset.seoCta);
-  });
-
-  const enquiry = document.querySelector('#enquiry-form');
-  enquiry?.addEventListener('wedditors:enquiry-saved', () => track('wedditors_enquiry_saved'));
+ const id=document.querySelector('meta[name="wedditors-ga4"]')?.content;
+ if(navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'){
+  document.querySelector('[data-analytics-preferences]')?.remove();
+  return;
+ }
+ const notice=document.querySelector('[data-analytics-choice]');
+ const preferenceKey='wedditors-analytics-choice';
+ const seen=new Set();
+ let enabled=false;
+ let initialized=false;
+ const page=location.origin+location.pathname;
+ const send=(event,details={})=>{
+  if(enabled)window.gtag('event',event,{page_location:page,page_referrer:'',...details});
+ };
+ function enable(){
+  if(!id)return;
+  enabled=true;
+  window['ga-disable-'+id]=false;
+  if(initialized)return;
+  initialized=true;
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){window.dataLayer.push(arguments);};
+  window.gtag('js',new Date());
+  window.gtag('config',id,{send_page_view:false,page_location:page,page_referrer:'',allow_google_signals:false,allow_ad_personalization_signals:false});
+  const script=document.createElement('script');
+  script.async=true;
+  script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);
+  document.head.append(script);
+  const touch=window.wedditorsAttribution?.recent??window.wedditorsAttribution?.first;
+  const campaign=touch?.confidence==='tagged'?Object.fromEntries(Object.entries({campaign_source:touch.campaign.utm_source,campaign_medium:touch.campaign.utm_medium,campaign_name:touch.campaign.utm_campaign,campaign_id:touch.campaign.utm_id}).filter(([,value])=>/^[a-z\d][a-z\d_-]{0,63}$/i.test(value))):{};
+  send('page_view',campaign);
+  if(location.pathname==='/portfolio/')send('portfolio_view');
+  if(location.pathname==='/wedding-video-editing-india/')send('india_landing_page_view');
+ }
+ let preference;
+ try{preference=localStorage.getItem(preferenceKey);}catch{}
+ if(preference==='allow')enable();
+ if(notice&&!preference)notice.hidden=false;
+ document.querySelector('[data-analytics-preferences]')?.addEventListener('click',()=>{notice.hidden=false;notice.querySelector('button').focus();});
+ notice?.addEventListener('click',event=>{
+  const choice=event.target.closest('button')?.dataset.analytics;
+  if(!choice)return;
+  try{localStorage.setItem(preferenceKey,choice);}catch{}
+  document.dispatchEvent(new Event('wedditors:analytics-choice'));
+  notice.hidden=true;
+  if(choice==='allow')enable();
+  else{enabled=false;if(id)window['ga-disable-'+id]=true;}
+ });
+ document.addEventListener('click',event=>{
+  const link=event.target.closest?.('a[href]');
+  if(!link)return;
+  const destination=new URL(link.href,location.origin);
+  if(['wa.me','api.whatsapp.com'].includes(destination.hostname))send('whatsapp_click');
+  if(['instagram.com','www.instagram.com'].includes(destination.hostname))send('instagram_click');
+  if(destination.origin===location.origin&&destination.pathname==='/contact/')send('enquiry_cta_click');
+ });
+ const form=document.querySelector('#enquiry-form');
+ form?.elements.package.addEventListener('change',()=>{if(form.elements.package.value)send('package_selection');});
+ form?.addEventListener('wedditors:enquiry-saved',event=>{
+  const lead=event.detail?.id;
+  if(!enabled||typeof lead!=='string'||seen.has(lead))return;
+  try{if(sessionStorage.getItem('wedditors-lead-'+lead))return;sessionStorage.setItem('wedditors-lead-'+lead,'1');}catch{}
+  seen.add(lead);
+  send('generate_lead');
+  send('contact_form_success');
+ });
 })();

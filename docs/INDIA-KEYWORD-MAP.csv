@@ -1,0 +1,22 @@
+market,query,intent,target_path,status
+Global,wedding video editing services,commercial,/,existing
+Global,wedding film post production,commercial,/,existing
+Global,outsource wedding video editing,commercial,/outsource-wedding-video-editing/,existing
+Global,white label wedding film editing,commercial,/outsource-wedding-video-editing/,existing
+Global,wedding editing for filmmakers,commercial,/outsource-wedding-video-editing/,existing
+Global,wedding video editing packages,purchase,/packages/,existing
+Global,wedding video editing quote,purchase,/contact/,existing
+Global,wedding video editing portfolio,proof,/portfolio/,existing
+India,wedding video editing services India,commercial,/wedding-video-editing-india/,implemented
+India,outsource wedding video editing India,commercial,/wedding-video-editing-india/,implemented
+India,white label wedding editing India,commercial,/wedding-video-editing-india/,implemented
+India,Indian wedding video editor for studios,commercial,/wedding-video-editing-india/,implemented
+India,multi day Indian wedding film editing,commercial,/wedding-video-editing-india/,implemented
+India,traditional wedding video editing India,commercial,/wedding-video-editing-india/,implemented
+India,wedding video editing quote India,purchase,/wedding-video-editing-india/,implemented
+India,NRI wedding video editing,proof,/portfolio/#market-films,implemented
+Global,wedding teaser editing,proof,/portfolio/,existing
+Global,wedding highlight editing,proof,/portfolio/,existing
+Global,wedding documentary video editing,proof,/portfolio/,existing
+India,how to brief an Indian wedding editor,educational,/wedding-video-editing-india/,FAQ
+Global,how to outsource wedding film editing,educational,/outsource-wedding-video-editing/,existing

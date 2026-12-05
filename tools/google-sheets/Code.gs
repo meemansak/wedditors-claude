@@ -28,6 +28,25 @@ function doPost(e) {
   const safe=v=>{const s=Array.isArray(v)?v.join(', '):String(v??'');return /^[=+\-@\t\r]/.test(s)?"'"+s:s;};
   const values=[payload.id,payload.createdAt,d.firstName,d.lastName,d.company,d.email,d.phone,d.website,d.portfolio,d.package,d.services,d.weddings,d.availability,d.platform,d.edits,d.location,d.photo,d.message,'New','',''];
   stage='write';
+  const attribution=d.attribution||{}, first=attribution.first||{}, recent=attribution.recent||{}, channel=attribution.recent||first, campaign=channel.campaign||{};
+  const additional={
+   'WhatsApp Number':d.phone,'WhatsApp Country':d.phoneRegion,'WhatsApp Calling Code':d.phoneCallingCode,'Instagram Handle':d.instagram,
+   'Business Country':d.businessCountryName,'Business Country ISO Code':d.businessCountry,'Business City':d.businessCity,'Wedding Filming Locations':d.location,
+   'Lead Source':channel.source,'Source Medium':channel.medium,'Attribution Confidence':channel.confidence,
+   'UTM Source':campaign.utm_source,'UTM Medium':campaign.utm_medium,'UTM Campaign':campaign.utm_campaign,'UTM Content':campaign.utm_content,'UTM Term':campaign.utm_term,'Campaign ID':campaign.utm_id,
+   'Referring Domain':channel.referringDomain,'First Landing Page':first.path,'Last External Landing Page':recent.path,'Conversion Page':attribution.conversionPage,
+   'First Touch':[first.source,first.medium].filter(Boolean).join(' / '),'Last Non-Direct Touch':[recent.source,recent.medium].filter(Boolean).join(' / '),
+   'First Visit Timestamp':first.at,'Last Attributable Visit Timestamp':recent.at,'Conversion Timestamp':d.conversionAt,
+   'How Did You Hear About Us':d.discovery,'Referral Details':d.referralDetails,'Target Market':attribution.targetMarket
+  };
+  if(d.businessCountry){
+   const oldWidth=Math.max(values.length,sheet.getLastColumn());
+   const headers=sheet.getRange(1,1,1,oldWidth).getValues()[0];
+   Object.keys(additional).forEach(name=>{if(!headers.includes(name))headers.push(name);});
+   if(headers.length>sheet.getMaxColumns())sheet.insertColumnsAfter(sheet.getMaxColumns(),headers.length-sheet.getMaxColumns());
+   if(headers.length>oldWidth)sheet.getRange(1,oldWidth+1,1,headers.length-oldWidth).setValues([headers.slice(oldWidth)]);
+   for(let column=values.length;column<headers.length;column++)values[column]=additional[headers[column]]??'';
+  }
   sheet.appendRow(values.map(safe));return reply({ok:true,id:payload.id});
  }catch(error){console.error('Webhook error at '+stage+': '+error.name);return reply({ok:false});}finally{if(lock.hasLock())lock.releaseLock();}
 }

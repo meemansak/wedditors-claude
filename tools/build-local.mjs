@@ -5,6 +5,8 @@ import {enhanceExperience} from './experience.mjs';
 import {upgradeCinematic} from './cinematic.mjs';
 import {refineExperience,refineShell} from './refinements.mjs';
 import {buildOutsourcingPage,outsourcingRoute} from './outsourcing-page.mjs';
+import {buildEnquiryAssets,contactFields} from './enquiry-form.mjs';
+import {buildIndiaPage,indiaRoute} from './india-page.mjs';
 const root=process.argv[2]||process.cwd();
 const dist=path.join(root,'dist');
 const toolDir=path.dirname(fileURLToPath(import.meta.url));
@@ -40,7 +42,7 @@ await fs.mkdir(path.join(dist,'portfolio'),{recursive:true});await fs.mkdir(path
 const clients=`<section class="section clients"><p class="eyebrow">OUR CLIENTS</p><h2>Every client.<br><em>A long-term partner.</em></h2><div class="client-logos">${home.images.slice(20,32).map((a,i)=>{const file=assets.find(x=>x.url===a.src.split('/v1/')[0]);return `<img src="/${file.local}" alt="Client logo ${i+1} from the Wedditors client gallery" loading="lazy">`}).join('')}</div></section>`;
 await fs.writeFile(path.join(dist,'index.html'),page('Wedditors | Premium Wedding Film Editing for Filmmakers','Wedding films edited like you shot them. A trusted post-production partner for wedding filmmakers.',upgradeCinematic(enhanceExperience(homeBody,{films,filmCard,poster,img}),{poster,img,services}).replace('<section class="section founders">',clients+'<section class="section founders">').replace('<p class="quote-context">From a testimonial on our original website.</p>',''),'/'));
 await fs.writeFile(path.join(dist,'portfolio/index.html'),page('Wedditors Portfolio | Artistic Wedding Film Editing','Explore 35 wedding teasers, highlights, short films and documentary films edited by Wedditors.',portfolioBody,'/portfolio'));
-await fs.writeFile(path.join(dist,'contact/index.html'),page('Contact Wedditors | Wedding Film Editing Partner','Tell us about your films and meet your post-production partner.',contactBody,'/contact'));
+await fs.writeFile(path.join(dist,'contact/index.html'),page('Contact Wedditors | Wedding Film Editing Partner','Tell us about your films and meet your post-production partner.',contactFields(contactBody),'/contact'));
 await fs.writeFile(path.join(dist,'style.css'),await fs.readFile(path.join(toolDir,'style.css'),'utf8')+'\n'+await fs.readFile(path.join(toolDir,'experience.css'),'utf8')+'\n'+await fs.readFile(path.join(toolDir,'cinematic.css'),'utf8')+'\n'+await fs.readFile(path.join(toolDir,'refinements.css'),'utf8')+'\n'+await fs.readFile(path.join(toolDir,'typography.css'),'utf8'));
 await fs.writeFile(path.join(dist,'app.js'),await fs.readFile(path.join(toolDir,'app.js'),'utf8')+'\n'+await fs.readFile(path.join(toolDir,'refined-motion.js'),'utf8'));
 await fs.copyFile(path.join(toolDir,'cinema3d.js'),path.join(dist,'cinema3d.js'));
@@ -100,6 +102,8 @@ await fs.appendFile(path.join(dist,'app.js'),'\n'+await fs.readFile(path.join(to
 const {applyWebsiteContent}=await import('./website-content.mjs');
 await applyWebsiteContent(root);
 await buildOutsourcingPage(dist);
+await buildIndiaPage(dist);
+await buildEnquiryAssets(root,dist);
 
 // Shared Phase 1 accessibility, reading and responsive corrections.
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'phase-one.css'),'utf8'));
@@ -116,14 +120,27 @@ const cursorScripts = ['masthead-glow.js', 'vendor/gsap.min.js', 'vendor/Observe
 const cursorBundle = await Promise.all(cursorScripts.map(file => fs.readFile(path.join(toolDir, file), 'utf8')));
 await fs.appendFile(path.join(dist,'app.js'), '\n;\n' + cursorBundle.join('\n;\n'));
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'seo-growth.css'),'utf8'));
+await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'india-upgrade.css'),'utf8'));
 await fs.appendFile(path.join(dist,'app.js'),'\n;\n'+await fs.readFile(path.join(toolDir,'seo-events.js'),'utf8'));
 
 // Content-based versions prevent older cached form code surviving a deployment.
 const {createHash}=await import('node:crypto');
 const assetVersions={};
-for(const asset of ['app.js','style.css'])assetVersions[asset]=createHash('sha256').update(await fs.readFile(path.join(dist,asset))).digest('hex').slice(0,12);
-for(const route of ['index.html','contact/index.html','portfolio/index.html','packages/index.html',outsourcingRoute.slice(1)+'index.html','404.html']){
+for(const asset of ['app.js','style.css','enquiry-enhancements.js','attribution.js'])assetVersions[asset]=createHash('sha256').update(await fs.readFile(path.join(dist,asset))).digest('hex').slice(0,12);
+for(const route of ['index.html','contact/index.html','portfolio/index.html','packages/index.html',outsourcingRoute.slice(1)+'index.html',indiaRoute.slice(1)+'index.html','404.html']){
  const file=path.join(dist,route);let html=await fs.readFile(file,'utf8');
+ if(route!=='404.html'){
+  const formScript=route==='contact/index.html'?'<script src="/enquiry-enhancements.js" defer></script>':'';
+  html=html.replace('<script src="/app.js" defer>', '<script src="/attribution.js" defer></script>'+formScript+'<script src="/app.js" defer>');
+ }
+ const measurement=process.env.GA4_MEASUREMENT_ID;
+ if(route!=='404.html'&&/^G-[A-Z0-9]{5,20}$/.test(measurement??'')){
+  html=html.replace('</head>',`<meta name="wedditors-ga4" content="${measurement}"></head>`);
+ }
+ if(route!=='404.html'){
+  html=html.replace('</body>','<aside class="site-analytics-choice" data-analytics-choice hidden aria-label="Optional analytics"><p>Allow optional website analytics?</p><button type="button" data-analytics="allow">Allow</button><button type="button" data-analytics="decline">Decline</button></aside></body>');
+  html=html.replace('</footer>','<button type="button" class="analytics-preferences" data-analytics-preferences>Analytics preferences</button></footer>');
+ }
  for(const [asset,version]of Object.entries(assetVersions))html=html.replaceAll(`/${asset}"`,`/${asset}?v=${version}"`);
  html=html.replace('</head>',`<link rel="icon" type="image/png" href="${logo}"></head>`);
  if(route==='index.html'&&heroSrcset){

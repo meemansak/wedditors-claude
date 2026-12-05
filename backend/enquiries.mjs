@@ -1,9 +1,11 @@
 import {createHmac, randomBytes, timingSafeEqual} from 'node:crypto';
+import {businessCountries,discoveryChoices,normalizeInstagram,normalizePhone,phoneCountries} from './enquiry-fields.mjs';
+import {normalizeAttribution} from './enquiry-attribution.mjs';
 
 export class InputError extends Error {constructor(message,status=400){super(message);this.status=status;}}
-const singles={firstName:100,lastName:100,company:180,website:500,email:254,phone:60,portfolio:500,weddings:30,availability:1200,edits:10,location:500,photo:10,message:6000,package:80};
+const singles={firstName:100,lastName:100,company:180,website:500,email:254,phone:60,phoneRegion:2,instagram:220,businessCountry:2,businessCity:120,discovery:40,referralDetails:240,portfolio:500,weddings:30,availability:1200,edits:10,location:500,photo:10,message:6000,package:80};
 const options={services:['Filmmaking only','Film & Photo','Primarily photography, but I offer filmmaking as well'],platform:['Premiere','FCPX','Resolve','Doesn’t matter','Other']};
-export function validateEnquiry(raw){
+export function validateEnquiry(raw,{allowLegacy=false}={}){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new InputError('Please complete the form and try again.');
  if(typeof raw.requestId!=='string'||!/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(raw.requestId))throw new InputError('Please refresh the page and try again.');
  if(raw.companyFax)throw new InputError('Please try again.',400);
@@ -14,6 +16,19 @@ export function validateEnquiry(raw){
  }
  if(!data.firstName||!/^\S+@[^\s@]+\.[^\s@]+$/.test(data.email))throw new InputError('Please enter your first name and a valid email address.');
  data.email=data.email.toLowerCase();
+ if(!allowLegacy||raw.formVersion===2){
+ const phone=normalizePhone(data.phone,data.phoneRegion);
+ if(!phone)throw new InputError('Select a calling code and enter a valid WhatsApp number.');
+ data.phone=phone;
+ data.phoneCallingCode='+'+phoneCountries[data.phoneRegion];
+ data.instagram=normalizeInstagram(data.instagram);
+ if(!data.instagram)throw new InputError('Please enter a valid Instagram handle.');
+ if(!Object.hasOwn(businessCountries,data.businessCountry)||!data.businessCity)throw new InputError('Please select your business country and enter your city.');
+ data.businessCountryName=businessCountries[data.businessCountry];
+ }
+ if(data.discovery&&!discoveryChoices.includes(data.discovery))throw new InputError('Please check how you heard about us.');
+ if(!['Other','Existing Client / Referral'].includes(data.discovery))data.referralDetails='';
+ data.attribution=normalizeAttribution(raw.attribution);
  // Accept a website domain without requiring visitors to type the protocol.
  if(data.website&&!/^[a-z][a-z\d+.-]*:/i.test(data.website))data.website='https://'+data.website;
  for(const key of ['website','portfolio'])if(data[key]){try{const u=new URL(data[key]);if(!['https:','http:'].includes(u.protocol))throw Error();if(key==='website'&&(data.website.length>500||u.username||u.password||!u.hostname.includes('.')||u.hostname.split('.').some(label=>! /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))))throw Error();}catch{throw new InputError('Please enter a valid website domain (for example, wedditors.com) and a complete portfolio URL if provided.');}}
@@ -55,7 +70,8 @@ export function createMysqlStore(pool){
   if(old.length){if(old[0].fingerprint!==fingerprint)throw new InputError('This submission changed. Please refresh and try again.',409);return requestId;}
   const [count]=await pool.execute('SELECT COUNT(*) AS total FROM enquiries WHERE client_hash=? AND created_at>DATE_SUB(NOW(),INTERVAL 10 MINUTE)',[clientHash]);
   if(Number(count[0].total)>=5)throw new InputError('Please wait a few minutes before sending another enquiry.',429);
-  try{await pool.execute('INSERT INTO enquiries(request_id,first_name,email,payload,fingerprint,client_hash) VALUES(?,?,?,?,?,?)',[requestId,data.firstName,data.email,JSON.stringify(data),fingerprint,clientHash]);}
+  const payload={...data,conversionAt:new Date().toISOString()};
+  try{await pool.execute('INSERT INTO enquiries(request_id,first_name,email,payload,fingerprint,client_hash) VALUES(?,?,?,?,?,?)',[requestId,data.firstName,data.email,JSON.stringify(payload),fingerprint,clientHash]);}
   catch(error){if(error.code!=='ER_DUP_ENTRY')throw error;const [rows]=await pool.execute('SELECT fingerprint FROM enquiries WHERE request_id=?',[requestId]);if(rows[0]?.fingerprint!==fingerprint)throw new InputError('Please refresh and try again.',409);}
   return requestId;
  },async pending(){await ready();const [rows]=await pool.query('SELECT request_id,created_at,payload,status,sync_attempts FROM enquiries WHERE sheets_synced_at IS NULL AND sync_next_at<=NOW() ORDER BY id LIMIT 10');return rows;},

@@ -18,11 +18,15 @@
     "preview": "node server.mjs dist 4174",
     "check": "node --check dist/app.js",
     "start": "node app.mjs",
-    "test": "node --test backend/backend.test.mjs backend/receiver.test.mjs backend/seo.test.mjs",
+    "test": "node --test backend/*.test.mjs",
     "audit": "node tools/audit-site.mjs"
   },
   "dependencies": {
+    "esbuild": "^0.28.2",
     "express": "^5.3.0",
+    "flag-icons": "^7.6.0",
+    "i18n-iso-countries": "^7.14.0",
+    "libphonenumber-js": "^1.13.18",
     "mysql2": "^3.26.1"
   }
 }

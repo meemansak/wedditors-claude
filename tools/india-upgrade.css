@@ -1,0 +1,43 @@
+.enquiry-country,.enquiry-phone,.enquiry-phone-fields>*{min-width:0}
+.enquiry-phone{grid-column:1/-1}
+.enquiry-phone-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:end;gap:16px}
+.enquiry-country.is-enhanced select{display:none}
+.enquiry-picker-trigger,.enquiry-picker-dialog button{min-height:44px;font:inherit;cursor:pointer}
+.enquiry-picker-trigger{display:flex;align-items:center;gap:.65rem;width:100%;justify-content:flex-start;text-align:left;border:1px solid #14251b44;border-radius:6px;padding:.65rem;background:transparent;color:var(--green)}
+.enquiry-picker-dialog{color:var(--green);background:var(--cream);border:1px solid #14251b44;border-radius:16px;padding:18px;width:min(95vw,440px);max-height:80dvh;overflow:auto}
+.enquiry-picker-dialog::backdrop{background:#132319a6}
+.enquiry-picker-head{display:flex;gap:12px;align-items:end;position:sticky;top:-18px;padding:12px 0;background:var(--cream)}
+.enquiry-picker-head label{flex:1;min-width:0}
+.enquiry-picker-dialog ul{list-style:none;padding:0;margin:0}
+.enquiry-picker-dialog li button{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:8px}
+.enquiry-picker-dialog li button:is(:focus-visible,:hover){background:#14251b12}
+.enquiry-flag{width:24px;height:18px;flex:none}
+[data-referral-details][hidden]{display:none}
+.india-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);align-items:center;gap:clamp(24px,5vw,76px)}
+.india-intro h1{font-size:clamp(39px,5.8vw,90px);line-height:1.07}
+.india-intro p:not(.eyebrow){max-width:55ch;line-height:1.6}
+.india-intro img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px}
+.india-crosslink{padding-block:clamp(24px,4vw,48px);background:var(--cream);color:var(--green)}
+.site-analytics-choice{position:fixed;z-index:1000;inset:auto 16px 16px auto;padding:16px;background:var(--cream);color:var(--green);border:1px solid #13231944;border-radius:12px;max-width:calc(100% - 32px)}
+.site-analytics-choice button,.analytics-preferences{min-height:44px;margin-inline-end:8px;cursor:pointer}
+@media(max-width:780px){.india-intro{grid-template-columns:1fr}.india-intro img{aspect-ratio:4/3}}
+@media(max-width:430px){.enquiry-phone-fields{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:701px){
+ .cinema-motion .world-masthead{font-size:min(14.4vw,21svh)!important;padding-top:78px}
+ .cinema-motion .world-panel[data-world-panel="0"] h1{
+  max-width: min(88vw, 24ch);
+  font-size: clamp(34px,min(4.3vw,6.6svh),70px);
+  margin-bottom:clamp(12px,2.2svh,24px)
+ }
+ .cinema-motion .world-panel[data-world-panel="0"] .world-support{max-width:50ch}
+}
+@media(min-width:701px) and (max-height:800px){
+ .cinema-motion .world-panel[data-world-panel="0"]{padding-bottom:clamp(58px,11svh,95px)}
+ .cinema-motion .world-panel[data-world-panel="0"] .eyebrow{margin-bottom:12px}
+}
+@media(min-width:701px) and (max-height:550px){
+ .cinema-motion .world-masthead{font-size:min(10vw,13svh)!important;padding-top:52px}
+ .cinema-motion .world-panel[data-world-panel="0"] h1{font-size:clamp(23px,6.3svh,34px);margin-bottom:8px}
+ .cinema-motion .world-panel[data-world-panel="0"] .world-support{font-size:12px!important;line-height:1.35}
+ .cinema-motion .world-panel[data-world-panel="0"] .world-link{margin-top:5px!important}
+}

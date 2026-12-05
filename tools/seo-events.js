@@ -1,15 +1,68 @@
 (() => {
-  // The site's consent-managed analytics container can consume these events when installed.
-  function track(event, placement) {
-    if (!Array.isArray(window.dataLayer)) return;
-    window.dataLayer.push({event, ...(placement ? {placement} : {})});
-  }
-
-  document.addEventListener('click', event => {
-    const link = event.target.closest?.('a[data-seo-cta]');
-    if (link) track('wedditors_cta_click', link.dataset.seoCta);
-  });
-
-  const enquiry = document.querySelector('#enquiry-form');
-  enquiry?.addEventListener('wedditors:enquiry-saved', () => track('wedditors_enquiry_saved'));
+ const id=document.querySelector('meta[name="wedditors-ga4"]')?.content;
+ if(navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'){
+  document.querySelector('[data-analytics-preferences]')?.remove();
+  return;
+ }
+ const notice=document.querySelector('[data-analytics-choice]');
+ const preferenceKey='wedditors-analytics-choice';
+ const seen=new Set();
+ let enabled=false;
+ let initialized=false;
+ const page=location.origin+location.pathname;
+ const send=(event,details={})=>{
+  if(enabled)window.gtag('event',event,{page_location:page,page_referrer:'',...details});
+ };
+ function enable(){
+  if(!id)return;
+  enabled=true;
+  window['ga-disable-'+id]=false;
+  if(initialized)return;
+  initialized=true;
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){window.dataLayer.push(arguments);};
+  window.gtag('js',new Date());
+  window.gtag('config',id,{send_page_view:false,page_location:page,page_referrer:'',allow_google_signals:false,allow_ad_personalization_signals:false});
+  const script=document.createElement('script');
+  script.async=true;
+  script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);
+  document.head.append(script);
+  const touch=window.wedditorsAttribution?.recent??window.wedditorsAttribution?.first;
+  const campaign=touch?.confidence==='tagged'?Object.fromEntries(Object.entries({campaign_source:touch.campaign.utm_source,campaign_medium:touch.campaign.utm_medium,campaign_name:touch.campaign.utm_campaign,campaign_id:touch.campaign.utm_id}).filter(([,value])=>/^[a-z\d][a-z\d_-]{0,63}$/i.test(value))):{};
+  send('page_view',campaign);
+  if(location.pathname==='/portfolio/')send('portfolio_view');
+  if(location.pathname==='/wedding-video-editing-india/')send('india_landing_page_view');
+ }
+ let preference;
+ try{preference=localStorage.getItem(preferenceKey);}catch{}
+ if(preference==='allow')enable();
+ if(notice&&!preference)notice.hidden=false;
+ document.querySelector('[data-analytics-preferences]')?.addEventListener('click',()=>{notice.hidden=false;notice.querySelector('button').focus();});
+ notice?.addEventListener('click',event=>{
+  const choice=event.target.closest('button')?.dataset.analytics;
+  if(!choice)return;
+  try{localStorage.setItem(preferenceKey,choice);}catch{}
+  document.dispatchEvent(new Event('wedditors:analytics-choice'));
+  notice.hidden=true;
+  if(choice==='allow')enable();
+  else{enabled=false;if(id)window['ga-disable-'+id]=true;}
+ });
+ document.addEventListener('click',event=>{
+  const link=event.target.closest?.('a[href]');
+  if(!link)return;
+  const destination=new URL(link.href,location.origin);
+  if(['wa.me','api.whatsapp.com'].includes(destination.hostname))send('whatsapp_click');
+  if(['instagram.com','www.instagram.com'].includes(destination.hostname))send('instagram_click');
+  if(destination.origin===location.origin&&destination.pathname==='/contact/')send('enquiry_cta_click');
+ });
+ const form=document.querySelector('#enquiry-form');
+ form?.elements.package.addEventListener('change',()=>{if(form.elements.package.value)send('package_selection');});
+ form?.addEventListener('wedditors:enquiry-saved',event=>{
+  const lead=event.detail?.id;
+  if(!enabled||typeof lead!=='string'||seen.has(lead))return;
+  try{if(sessionStorage.getItem('wedditors-lead-'+lead))return;sessionStorage.setItem('wedditors-lead-'+lead,'1');}catch{}
+  seen.add(lead);
+  send('generate_lead');
+  send('contact_form_success');
+ });
 })();

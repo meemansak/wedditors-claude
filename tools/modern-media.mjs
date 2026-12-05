@@ -21,8 +21,9 @@ export function collectionViewer(content){
 }
 
 export function enhancePortfolio(html,content){
- const feature=content.filmCollections.find(c=>/feature/i.test(c.name));
- if(feature)html=html.replace(/(<div class="filters"[^>]*>[\s\S]*?)(<\/div>)/,(_,filters,end)=>filters+`<a class="portfolio-collection" href="https://www.youtube.com/playlist?list=${escape(feature.playlist)}" data-playlist="${escape(feature.playlist)}" data-collection-title="${escape(feature.name)}" aria-haspopup="dialog">Feature Films</a>`+end);
+ const marketCollections=content.filmCollections.filter(collection=>/feature|traditional/i.test(collection.name));
+ const collectionLinks=marketCollections.map(collection=>`<a class="portfolio-collection" href="https://www.youtube.com/playlist?list=${escape(collection.playlist)}" data-playlist="${escape(collection.playlist)}" data-collection-title="${escape(collection.name)}" aria-haspopup="dialog">${escape(collection.name)}</a>`).join('');
+ html=html.replace(/(<div class="filters"[^>]*>[\s\S]*?)(<\/div>)/,(_,filters,end)=>filters+collectionLinks+end);
  html=html.replace(/<section class="section portfolio-section"([^>]*)>/,'<section class="section portfolio-section"$1 aria-labelledby="portfolio-library"><h2 class="visually-hidden" id="portfolio-library">Wedding film library</h2>');
  return html.replace('</body>',collectionViewer(content)+'</body>');
 }
