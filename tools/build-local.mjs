@@ -126,6 +126,8 @@ await fs.appendFile(path.join(dist,'app.js'),'\n;\n'+await fs.readFile(path.join
 // Content-based versions prevent older cached form code surviving a deployment.
 const {createHash}=await import('node:crypto');
 const assetVersions={};
+const {ga4MeasurementId}=JSON.parse(await fs.readFile(path.join(root,'seo-config.json'),'utf8'));
+const measurement=process.env.GA4_MEASUREMENT_ID||ga4MeasurementId;
 for(const asset of ['app.js','style.css','enquiry-enhancements.js','attribution.js'])assetVersions[asset]=createHash('sha256').update(await fs.readFile(path.join(dist,asset))).digest('hex').slice(0,12);
 for(const route of ['index.html','contact/index.html','portfolio/index.html','packages/index.html',outsourcingRoute.slice(1)+'index.html',indiaRoute.slice(1)+'index.html','404.html']){
  const file=path.join(dist,route);let html=await fs.readFile(file,'utf8');
@@ -133,7 +135,6 @@ for(const route of ['index.html','contact/index.html','portfolio/index.html','pa
   const formScript=route==='contact/index.html'?'<script src="/enquiry-enhancements.js" defer></script>':'';
   html=html.replace('<script src="/app.js" defer>', '<script src="/attribution.js" defer></script>'+formScript+'<script src="/app.js" defer>');
  }
- const measurement=process.env.GA4_MEASUREMENT_ID;
  if(route!=='404.html'&&/^G-[A-Z0-9]{5,20}$/.test(measurement??'')){
   html=html.replace('</head>',`<meta name="wedditors-ga4" content="${measurement}"></head>`);
  }

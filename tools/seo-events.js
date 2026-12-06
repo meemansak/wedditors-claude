@@ -12,8 +12,13 @@
  let enabled=false;
  let initialized=false;
  const page=location.origin+location.pathname;
+ let referrer='';
+ try{
+  const previous=new URL(document.referrer);
+  if(['https:','http:'].includes(previous.protocol))referrer=previous.origin+'/';
+ }catch{}
  const send=(event,details={})=>{
-  if(enabled)window.gtag('event',event,{page_location:page,page_referrer:'',...details});
+  if(enabled)window.gtag('event',event,{page_location:page,page_referrer:referrer,...details});
  };
  function enable(){
   if(!id)return;
@@ -24,13 +29,17 @@
   window.dataLayer=window.dataLayer||[];
   window.gtag=function(){window.dataLayer.push(arguments);};
   window.gtag('js',new Date());
-  window.gtag('config',id,{send_page_view:false,page_location:page,page_referrer:'',allow_google_signals:false,allow_ad_personalization_signals:false});
+  const params=new URLSearchParams(location.search);
+  const fields={campaign_source:'utm_source',campaign_medium:'utm_medium',campaign_name:'utm_campaign',campaign_id:'utm_id'};
+  const campaign=Object.fromEntries(Object.entries(fields).flatMap(([field,key])=>{
+   const value=params.get(key);
+   return value&&/^[a-z\d][a-z\d_-]{0,63}$/i.test(value)?[[field,value]]:[];
+  }));
+  window.gtag('config',id,{send_page_view:false,page_location:page,page_referrer:referrer,allow_google_signals:false,allow_ad_personalization_signals:false,...campaign});
   const script=document.createElement('script');
   script.async=true;
   script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);
   document.head.append(script);
-  const touch=window.wedditorsAttribution?.recent??window.wedditorsAttribution?.first;
-  const campaign=touch?.confidence==='tagged'?Object.fromEntries(Object.entries({campaign_source:touch.campaign.utm_source,campaign_medium:touch.campaign.utm_medium,campaign_name:touch.campaign.utm_campaign,campaign_id:touch.campaign.utm_id}).filter(([,value])=>/^[a-z\d][a-z\d_-]{0,63}$/i.test(value))):{};
   send('page_view',campaign);
   if(location.pathname==='/portfolio/')send('portfolio_view');
   if(location.pathname==='/wedding-video-editing-india/')send('india_landing_page_view');
