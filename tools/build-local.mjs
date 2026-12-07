@@ -122,6 +122,10 @@ await fs.appendFile(path.join(dist,'app.js'), '\n;\n' + cursorBundle.join('\n;\n
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'seo-growth.css'),'utf8'));
 await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'india-upgrade.css'),'utf8'));
 await fs.appendFile(path.join(dist,'app.js'),'\n;\n'+await fs.readFile(path.join(toolDir,'seo-events.js'),'utf8'));
+// Premium layer (Claude upgrade, Dec 2026): WOFF2 fonts, Lenis smooth scroll, loader, reveals. Appended last.
+for(const name of ['italiana.woff2','manrope.woff2'])await fs.copyFile(path.join(toolDir,'fonts',name),path.join(dist,'assets',name));
+await fs.appendFile(path.join(dist,'style.css'),'\n'+await fs.readFile(path.join(toolDir,'premium.css'),'utf8'));
+await fs.appendFile(path.join(dist,'app.js'),'\n;\n'+await fs.readFile(path.join(toolDir,'vendor','lenis.min.js'),'utf8')+'\n;\n'+await fs.readFile(path.join(toolDir,'premium.js'),'utf8'));
 
 // Content-based versions prevent older cached form code surviving a deployment.
 const {createHash}=await import('node:crypto');
@@ -153,3 +157,5 @@ for(const route of ['index.html','contact/index.html','portfolio/index.html','pa
 // SEO is applied last, after every page/content refinement.
 const {applySeo}=await import('./seo.mjs');
 await applySeo(root,{heroImage,heroSrcset});
+const {applyPremium}=await import('./premium.mjs');
+await applyPremium(root,['index.html','contact/index.html','portfolio/index.html','packages/index.html',outsourcingRoute.slice(1)+'index.html',indiaRoute.slice(1)+'index.html','404.html']);

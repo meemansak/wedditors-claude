@@ -1,0 +1,15 @@
+{
+ "name": "Wedditors — Wedding Video Editing",
+ "short_name": "Wedditors",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#132319",
+ "theme_color": "#132319",
+ "icons": [
+  {
+   "src": "/assets/logo.png",
+   "sizes": "any",
+   "type": "image/png"
+  }
+ ]
+}

@@ -58,3 +58,13 @@ The homepage now uses an original Three.js film reel and a continuous five-scene
 ## Current owner corrections 27 October 2026
 The analogue reel and showreel/chapter controls are removed. The header follows each surface, content is borderless, and scroll-driven cards and light scenes are added. Owner data and future media are editable in site-content.json; see CONTENT-GUIDE.md. The full previous website is backed up in backups/before-premium-corrections-2026-10-27/. EXPERIENCE.md describes the current version.
 
+
+## Premium upgrade (wedditors-claude, December 2026)
+This repository is a duplicate of `wedditors-hostinger-live` used for the premium upgrade; the live Hostinger site is not connected to it. The upgrade is one final build layer, so every earlier layer and the brand (green #132319, cream #F4F1E8, logo, fonts) is unchanged:
+
+- `tools/premium.css`, `tools/premium.js`: timecode loader that "cuts" open (first visit per session), Lenis inertial scrolling on desktop, word-mask headline reveals, rolling + magnetic buttons, "Play"/"Explore" cursor label over films, header that hides while reading, static film grain, cross-page view transitions, mobile heading fix. All motion is off under `prefers-reduced-motion`.
+- `tools/premium.mjs`: runs after SEO. Adds intrinsic image sizes (less layout shift), WOFF2 font preload, YouTube image preconnect, web manifest, touch icon and og:locale.
+- Fonts: Italiana and Manrope now ship as WOFF2 (`tools/fonts/*.woff2`, TTF kept as fallback).
+- `tools/vendor/lenis.min.js`: Lenis 1.3.30 (MIT, see `LENIS-LICENSE.txt`).
+
+Design references: "Premium Website Build — Resource Guide (Montaj playbook)", adapted to a static multi-page site.

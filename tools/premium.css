@@ -1,0 +1,101 @@
+/* Premium layer (Claude upgrade, Dec 2026).
+   Applied last. Uses the individual `translate`/`rotate`/`scale` properties so it never
+   fights the transforms written by earlier scroll layers. Brand colours unchanged; the one
+   accent is the existing champagne focus gold. */
+:root{--pm-ease:cubic-bezier(.16,1,.3,1);--pm-ease-io:cubic-bezier(.87,0,.13,1);--pm-gold:#b39a62}
+
+/* Fonts: same families, WOFF2 files (about a third of the TTF size). */
+@font-face{font-family:WedditorsFashion;src:url('/assets/italiana.woff2') format('woff2'),url('/assets/italiana.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:WedditorsNavigation;src:url('/assets/manrope.woff2') format('woff2'),url('/assets/manrope.ttf') format('truetype');font-style:normal;font-weight:200 800;font-display:swap}
+
+/* Images: attributes reserve space (no layout shift) without overriding any sizing rule. */
+:where(img[width][height]){height:auto}
+
+/* Lenis owns smooth scrolling on desktop; native smooth-behaviour would double it. */
+html.lenis,html.lenis body{height:auto}
+html.lenis{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:clip}
+.lenis [data-lenis-prevent]{overscroll-behavior:contain}
+
+/* ---------- Branded loader: an edit timeline that cuts open ---------- */
+.pm-loader{display:none}
+html.pm-loading .pm-loader{display:block;position:fixed;inset:0;z-index:2147483000;pointer-events:all;color:var(--cream);font-family:var(--ui-font,WedditorsNavigation,Arial,sans-serif);animation:pm-loader-failsafe 0s 4.5s forwards}
+html.pm-loading{overflow:hidden}
+.pm-half{position:absolute;left:0;right:0;height:50.5%;background:var(--green);will-change:translate}
+.pm-half-top{top:0}.pm-half-bottom{bottom:0}
+.pm-loader-inner{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:26px;transition:opacity .35s ease}
+.pm-loader-logo{width:58px;height:auto;filter:brightness(0) invert(1);opacity:.95}
+.pm-timecode{font-size:13px;letter-spacing:.32em;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:14px;opacity:.9}
+.pm-rec{width:7px;height:7px;border-radius:50%;background:var(--pm-gold);box-shadow:0 0 14px var(--pm-gold);animation:pm-blink 1s steps(2,jump-none) infinite}
+.pm-loader-bar{width:min(240px,56vw);height:1px;background:#f4f1e826;overflow:hidden}
+.pm-loader-bar>span{display:block;height:100%;background:var(--pm-gold);transform-origin:left;scale:0 1}
+.pm-loader-label{font-size:9px;letter-spacing:.3em;text-transform:uppercase;opacity:.55}
+.pm-loader.pm-cut .pm-loader-inner{opacity:0}
+.pm-loader.pm-cut .pm-half-top{translate:0 -101%;transition:translate .95s var(--pm-ease-io) .08s}
+.pm-loader.pm-cut .pm-half-bottom{translate:0 101%;transition:translate .95s var(--pm-ease-io) .08s}
+.pm-loader.pm-cut{pointer-events:none}
+.pm-loader:before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--pm-gold);z-index:2;scale:0 1;opacity:0}
+.pm-loader.pm-cut:before{animation:pm-splice .55s var(--pm-ease) both}
+@keyframes pm-splice{0%{scale:0 1;opacity:1}60%{scale:1 1;opacity:1}100%{scale:1 1;opacity:0}}
+@keyframes pm-blink{50%{opacity:.15}}
+@keyframes pm-loader-failsafe{to{visibility:hidden;pointer-events:none}}
+
+/* ---------- Word-mask headline reveals ---------- */
+.pm-w{display:inline-block;overflow:clip;overflow-clip-margin:.06em;vertical-align:top;padding:0 .05em .1em 0;margin:0 -.05em -.1em 0}
+.pm-wi{display:inline-block;translate:0 112%;rotate:0 0 1 4deg;transform-origin:0 100%;transition:translate 1.15s var(--pm-ease),rotate 1.15s var(--pm-ease);transition-delay:calc(var(--i,0)*45ms)}
+.pm-in .pm-wi{translate:0 0;rotate:0 0 1 0deg}
+
+/* ---------- Rolling labels + magnetic pull ---------- */
+.pm-roll{display:inline-block;overflow:hidden;vertical-align:middle;height:1.3em;line-height:1.3}
+.pm-roll-in{display:block;transition:translate .6s var(--pm-ease)}
+.pm-rolling .pm-roll,.pm-rolling .pm-roll-in{margin:0;padding:0;border:0;background:none;width:auto;height:auto;position:static;transform:none;opacity:1;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+.pm-rolling .pm-roll{display:inline-block;height:1.3em;line-height:1.3;overflow:hidden;vertical-align:middle}
+.pm-rolling .pm-roll-in{display:block;line-height:1.3}
+.pm-roll-in:after{content:attr(data-text);display:block}
+@media (hover:hover) and (pointer:fine){
+ .pm-rolling:hover .pm-roll-in,.pm-rolling:focus-visible .pm-roll-in{translate:0 -50%}
+}
+.pm-magnetic{translate:var(--mx,0px) var(--my,0px)}
+html.pm-js .button:hover{transform:none}
+
+/* ---------- Header: steps aside while reading, returns on scroll up ---------- */
+html.pm-js header{transition:background-color 450ms var(--soft-ease,ease),color 450ms var(--soft-ease,ease),translate .7s var(--pm-ease)!important}
+html.pm-js header.pm-hide{translate:0 -110%}
+
+/* ---------- Cursor label (desktop media only) ---------- */
+.pm-cursor{position:fixed;left:0;top:0;z-index:2147482000;pointer-events:none;width:0;height:0}
+.pm-cursor-dot{position:absolute;width:92px;height:92px;left:-46px;top:-46px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--green);font:500 10px/1 var(--ui-font,WedditorsNavigation,Arial,sans-serif);letter-spacing:.2em;text-transform:uppercase;scale:0;opacity:0;transition:scale .55s var(--pm-ease),opacity .3s ease;box-shadow:0 18px 50px #07100b40}
+.pm-cursor.pm-on .pm-cursor-dot{scale:1;opacity:1}
+.pm-cursor-target,.pm-cursor-target *{cursor:none!important}
+
+/* ---------- Film grain: one static texture, desktop only ---------- */
+.pm-grain{display:none}
+@media (min-width:900px) and (hover:hover){
+ .pm-grain{display:block;position:fixed;inset:-50%;z-index:2147481000;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+}
+
+/* ---------- Image reveal: photographs develop in, like a fade from black ---------- */
+.pm-develop{clip-path:inset(8% 6% 8% 6% round 18px);scale:1.08;opacity:.4;transition:clip-path 1.4s var(--pm-ease),scale 1.6s var(--pm-ease),opacity 1s ease}
+.pm-develop.pm-in{clip-path:inset(0 0 0 0 round 0);scale:1;opacity:1}
+
+/* ---------- Page transitions between routes (Chromium, Safari 18+) ---------- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:pm-vt-out .45s var(--pm-ease-io) both}
+::view-transition-new(root){animation:pm-vt-in .8s var(--pm-ease) both}
+@keyframes pm-vt-out{to{opacity:0;translate:0 -24px}}
+@keyframes pm-vt-in{from{opacity:0;translate:0 36px}}
+
+/* ---------- Mobile polish ---------- */
+@media (max-width:760px){
+ .reel-heading{display:block}
+ .reel-heading>div+div{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:22px}
+ .reel-note{max-width:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+ html.pm-loading .pm-loader{display:none}
+ .pm-wi{translate:none;rotate:none;transition:none}
+ .pm-develop{clip-path:none;scale:1;opacity:1;transition:none}
+ .pm-roll-in,html.pm-js header{transition:none!important}
+ @view-transition{navigation:none}
+}
